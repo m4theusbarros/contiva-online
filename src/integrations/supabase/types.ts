@@ -14,13 +14,95 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      households: {
+        Row: {
+          created_at: string
+          data: Json
+          id: string
+          invite_code: string
+          owner_id: string
+          partner_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          data?: Json
+          id?: string
+          invite_code?: string
+          owner_id: string
+          partner_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          data?: Json
+          id?: string
+          invite_code?: string
+          owner_id?: string
+          partner_id?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: string
+          name: string
+          plan: string
+          trial_ends_at: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id: string
+          name?: string
+          plan?: string
+          trial_ends_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          name?: string
+          plan?: string
+          trial_ends_at?: string
+        }
+        Relationships: []
+      }
+      user_data: {
+        Row: {
+          data: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          data?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          data?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      invite_info: {
+        Args: { _code: string }
+        Returns: {
+          has_partner: boolean
+          owner_name: string
+        }[]
+      }
+      is_housemate: { Args: { _other: string }; Returns: boolean }
+      join_household: { Args: { _code: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never
