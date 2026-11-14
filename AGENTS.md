@@ -35,3 +35,4 @@ use the editor.
 - Edit the finance app's HTML directly in `public/financas/app.html`; keep its local cache key per user (`ctv_<uid>`). Why: shared browsers must not leak one account's data into another.
 - Partners join a household only through the `join_household` database function (invite code). Why: owner/partner columns are not client-writable.
 - Plan, price and trial rules live in `src/lib/plans.ts` (tested in `plans.test.ts`). Why: one source for the landing page, pricing and the trial banner.
+- App access is decided by the `my_access(check_env)` database function (paid / trial / expired; a Casal subscription covers the housemate); subscriptions are written only by the payment webhook at `src/routes/api/public/payments/webhook.ts`. Why: one server-side source of truth that clients cannot fake.
