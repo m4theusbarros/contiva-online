@@ -23,7 +23,7 @@ export function Pricing() {
             {b === "mensal" ? "Mensal" : "Anual"}
             {b === "anual" && (
               <span className={cn("ml-2 rounded-full px-2 py-0.5 text-xs", billing === b ? "bg-leaf text-accent-foreground" : "bg-secondary text-secondary-foreground")}>
-                -{yearlySavingsPct(PLANS[0])}%
+                -{yearlySavingsPct(PLANS[0]!)}%
               </span>
             )}
           </button>

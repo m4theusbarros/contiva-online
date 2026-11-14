@@ -121,23 +121,23 @@ function AppPage() {
         case "user.id":
           return uid;
         case "user.profiles": {
-          const ids = (Array.isArray(args.ids) ? args.ids : []).filter((x): x is string => typeof x === "string");
+          const ids = (Array.isArray(args["ids"]) ? (args["ids"] as unknown[]) : []).filter((x): x is string => typeof x === "string");
           if (!ids.length) return {};
           const { data } = await supabase.from("profiles").select("id, name").in("id", ids);
           return Object.fromEntries((data ?? []).map((p) => [p.id, { name: p.name }]));
         }
         case "doc.sub":
-          await pushSnap(String(args.path), true);
+          await pushSnap(String(args["path"]), true);
           return true;
         case "doc.set":
-          await setDoc(String(args.path), args.data);
+          await setDoc(String(args["path"]), args["data"]);
           return true;
         case "invite": {
           if (!st.invite) await loadHouse();
           return st.invite ? `${window.location.origin}/convite/${st.invite}` : null;
         }
         case "ai.json":
-          return await runAi({ data: { prompt: String(args.prompt ?? "") } });
+          return JSON.parse(await runAi({ data: { prompt: String(args["prompt"] ?? "") } })) as unknown;
         default:
           throw new Error("unknown_op");
       }

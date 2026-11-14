@@ -21,12 +21,13 @@ export const Route = createFileRoute("/convite/$code")({
   component: InvitePage,
 });
 
-const ERRORS: Record<string, string> = {
+const ERRORS = {
   invalid_code: "Esse convite não existe ou foi trocado.",
   household_full: "Essa casa já tem duas pessoas.",
   already_shared: "Você já divide sua casa com outra pessoa.",
   already_member: "Você já faz parte de outra casa.",
-};
+} as const;
+type ErrKey = keyof typeof ERRORS;
 
 function InvitePage() {
   const { code } = Route.useParams();
@@ -53,8 +54,9 @@ function InvitePage() {
     const { error } = await supabase.rpc("join_household", { _code: code });
     setBusy(false);
     if (error) {
-      const key = Object.keys(ERRORS).find((k) => error.message.includes(k));
-      return toast.error(key ? ERRORS[key] : "Não foi possível aceitar o convite.");
+      const key = (Object.keys(ERRORS) as ErrKey[]).find((k) => error.message.includes(k));
+      toast.error(key ? ERRORS[key] : "Não foi possível aceitar o convite.");
+      return;
     }
     toast.success("Pronto! Agora vocês dividem a casa.");
     navigate({ to: "/app" });

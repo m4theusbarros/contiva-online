@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 // Assistant used by the finance app ("Comprei um tênis de R$ 600 em 3x...").
-// Returns the parsed JSON the app's prompt asks for ({ acoes, duvida }).
+// Returns the JSON text the app's prompt asks for ({ acoes, duvida }); the caller parses it.
 export const aiJson = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ prompt: z.string().min(1).max(20000) }).parse(input))
@@ -28,14 +28,15 @@ export const aiJson = createServerFn({ method: "POST" })
         for (const c of item.content ?? []) if (c.type === "output_text" && c.text) text += c.text;
       }
       try {
-        return JSON.parse(text) as Record<string, unknown>;
+        JSON.parse(text);
+        return text;
       } catch {
-        return { acoes: [], duvida: "Não consegui entender. Pode reformular com valor, cartão e parcelas?" };
+        return JSON.stringify({ acoes: [], duvida: "Não consegui entender. Pode reformular com valor, cartão e parcelas?" });
       }
     } catch (e) {
       if (e instanceof GatewayError) {
         console.error("AI gateway error", e.code, e.httpStatus);
-        return { acoes: [], duvida: "O assistente está indisponível agora. Tente de novo em instantes." };
+        return JSON.stringify({ acoes: [], duvida: "O assistente está indisponível agora. Tente de novo em instantes." });
       }
       throw e;
     }

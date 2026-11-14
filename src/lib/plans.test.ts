@@ -12,7 +12,7 @@ describe("planos Contiva", () => {
 
   it("anual sai mais barato que 12 meses no mensal", () => {
     for (const p of PLANS) expect(p.yearly).toBeLessThan(p.monthly * 12);
-    expect(yearlySavingsPct(PLANS[0])).toBe(17);
+    expect(yearlySavingsPct(PLANS[0]!)).toBe(17);
   });
 
   it("conta os dias restantes do teste", () => {
