@@ -92,7 +92,7 @@ export function Pricing() {
                 </Button>
               ) : (
                 <Button asChild size="lg" variant={p.highlight ? "leaf" : "default"} className="mt-8 w-full">
-                  <Link to="/auth" search={{ modo: "cadastro" }}>Começar {TRIAL_DAYS} dias grátis</Link>
+                  <Link to="/auth" search={{ modo: "cadastro", redirect: "/planos" }}>Começar {TRIAL_DAYS} dias grátis</Link>
                 </Button>
               )}
             </div>
