@@ -18,6 +18,9 @@ export function SiteHeader() {
           <a href="/#duvidas" className="hover:text-foreground">Dúvidas</a>
         </nav>
         <div className="flex items-center gap-2">
+          <Button variant="outline" asChild className="md:hidden">
+            <Link to="/planos">Planos</Link>
+          </Button>
           {session ? (
             <Button asChild>
               <Link to="/app">Abrir meu painel</Link>
