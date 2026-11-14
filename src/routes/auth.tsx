@@ -72,6 +72,11 @@ function AuthPage() {
           options: { emailRedirectTo: window.location.origin + target, data: { name } },
         });
         if (error) throw error;
+        if (data.user && (data.user.identities ?? []).length === 0) {
+          toast.error("Esse e-mail já tem uma conta. Clique em Entrar — ou use \"Esqueci a senha\" se criou a conta pelo Google ou Lovable.");
+          setMode("entrar");
+          return;
+        }
         if (!data.session) setSent("Enviamos um link de confirmação para " + email + ". Abra seu e-mail para ativar a conta.");
       } else if (mode === "entrar") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
