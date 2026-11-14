@@ -1,0 +1,43 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+// Assistant used by the finance app ("Comprei um tênis de R$ 600 em 3x...").
+// Returns the JSON text the app's prompt asks for ({ acoes, duvida }); the caller parses it.
+export const aiJson = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ prompt: z.string().min(1).max(20000) }).parse(input))
+  .handler(async ({ data }) => {
+    const { generateResponse, GatewayError } = await import("@lovable.dev/ai-gateway");
+    try {
+      const res = await generateResponse({
+        model: "openai/gpt-6-astra",
+        instructions:
+          "Você é o assistente financeiro da Contiva. Responda sempre e somente com um objeto JSON válido, sem texto extra.",
+        input: [
+          {
+            role: "user",
+            content: data.prompt + "\n\nResponda apenas com JSON.",
+          },
+        ],
+        text: { format: { type: "json_object" } },
+      });
+      let text = "";
+      for (const item of (res as { output?: Array<{ type: string; content?: Array<{ type: string; text?: string }> }> }).output ?? []) {
+        if (item.type !== "message") continue;
+        for (const c of item.content ?? []) if (c.type === "output_text" && c.text) text += c.text;
+      }
+      try {
+        JSON.parse(text);
+        return text;
+      } catch {
+        return JSON.stringify({ acoes: [], duvida: "Não consegui entender. Pode reformular com valor, cartão e parcelas?" });
+      }
+    } catch (e) {
+      if (e instanceof GatewayError) {
+        console.error("AI gateway error", e.code, e.httpStatus);
+        return JSON.stringify({ acoes: [], duvida: "O assistente está indisponível agora. Tente de novo em instantes." });
+      }
+      throw e;
+    }
+  });

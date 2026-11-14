@@ -1,0 +1,216 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useRef } from "react";
+import type { Json } from "@/integrations/supabase/types";
+import { supabase } from "@/integrations/supabase/client";
+import { aiJson } from "@/lib/ai.functions";
+import { stableJson } from "@/lib/stable-json";
+import { trialDaysLeft } from "@/lib/plans";
+import { Mark } from "@/components/site/Logo";
+
+export const Route = createFileRoute("/_authenticated/app")({
+  head: () => ({
+    meta: [
+      { title: "Meu painel — Contiva" },
+      { name: "description", content: "Seu painel de finanças na Contiva." },
+      { property: "og:title", content: "Meu painel — Contiva" },
+      { property: "og:description", content: "Seu painel de finanças na Contiva." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: AppPage,
+});
+
+type Msg = { __ctv: 1; t: string; id?: number; op?: string; args?: Record<string, unknown>; to?: string };
+
+const isEmpty = (d: unknown) => !d || (typeof d === "object" && Object.keys(d as object).length === 0);
+
+function AppPage() {
+  const { user } = Route.useRouteContext();
+  const uid = user.id;
+  const frame = useRef<HTMLIFrameElement>(null);
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const runAi = useServerFn(aiJson);
+
+  const profile = useQuery({
+    queryKey: ["profile", uid],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("profiles").select("name, plan, trial_ends_at").eq("id", uid).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  useEffect(() => {
+    const HOUSE = "casal/main";
+    const PRIV = `data/users/${uid}/dados`;
+    const st = { householdId: null as string | null, invite: null as string | null, last: {} as Record<string, string> };
+    let alive = true;
+
+    const post = (m: Record<string, unknown>) =>
+      frame.current?.contentWindow?.postMessage({ __ctv: 1, ...m }, window.location.origin);
+
+    async function loadHouse() {
+      const { data, error } = await supabase
+        .from("households")
+        .select("id, data, invite_code")
+        .or(`owner_id.eq.${uid},partner_id.eq.${uid}`)
+        .order("created_at", { ascending: true })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      st.householdId = data?.id ?? null;
+      st.invite = data?.invite_code ?? null;
+      return data;
+    }
+    async function loadPriv() {
+      const { data, error } = await supabase.from("user_data").select("data").eq("user_id", uid).maybeSingle();
+      if (error) throw error;
+      return data;
+    }
+    async function pushSnap(path: string, force = false) {
+      try {
+        const row = path === HOUSE ? await loadHouse() : await loadPriv();
+        if (!alive) return;
+        const data = (row?.data ?? null) as unknown;
+        const key = stableJson(data);
+        if (!force && key === st.last[path]) return;
+        st.last[path] = key;
+        post({ t: "snap", path, exists: !isEmpty(data), data: isEmpty(data) ? null : data });
+      } catch (e) {
+        post({ t: "snaperr", path, error: e instanceof Error ? e.message : "erro" });
+      }
+    }
+    async function setDoc(path: string, data: unknown) {
+      const json = data as Json;
+      if (path === HOUSE) {
+        if (!st.householdId) await loadHouse();
+        if (st.householdId) {
+          const { error } = await supabase
+            .from("households")
+            .update({ data: json, updated_at: new Date().toISOString() })
+            .eq("id", st.householdId);
+          if (error) throw error;
+        } else {
+          const { data: row, error } = await supabase
+            .from("households")
+            .insert({ owner_id: uid, data: json })
+            .select("id, invite_code")
+            .single();
+          if (error) throw error;
+          st.householdId = row.id;
+          st.invite = row.invite_code;
+        }
+      } else if (path === PRIV) {
+        const { error } = await supabase
+          .from("user_data")
+          .upsert({ user_id: uid, data: json, updated_at: new Date().toISOString() });
+        if (error) throw error;
+      } else {
+        throw new Error("invalid_argument");
+      }
+      st.last[path] = stableJson(data);
+    }
+
+    async function handle(op: string, args: Record<string, unknown>) {
+      switch (op) {
+        case "user.id":
+          return uid;
+        case "user.profiles": {
+          const ids = (Array.isArray(args["ids"]) ? (args["ids"] as unknown[]) : []).filter((x): x is string => typeof x === "string");
+          if (!ids.length) return {};
+          const { data } = await supabase.from("profiles").select("id, name").in("id", ids);
+          return Object.fromEntries((data ?? []).map((p) => [p.id, { name: p.name }]));
+        }
+        case "doc.sub":
+          await pushSnap(String(args["path"]), true);
+          return true;
+        case "doc.set":
+          await setDoc(String(args["path"]), args["data"]);
+          return true;
+        case "invite": {
+          if (!st.invite) await loadHouse();
+          return st.invite ? `${window.location.origin}/convite/${st.invite}` : null;
+        }
+        case "ai.json":
+          return JSON.parse(await runAi({ data: { prompt: String(args["prompt"] ?? "") } })) as unknown;
+        default:
+          throw new Error("unknown_op");
+      }
+    }
+
+    async function signOut() {
+      await queryClient.cancelQueries();
+      queryClient.clear();
+      await supabase.auth.signOut();
+      navigate({ to: "/auth", replace: true });
+    }
+
+    function onMessage(e: MessageEvent) {
+      if (e.origin !== window.location.origin || e.source !== frame.current?.contentWindow) return;
+      const m = e.data as Msg;
+      if (!m || m.__ctv !== 1) return;
+      if (m.t === "nav") {
+        if (m.to === "planos") navigate({ to: "/planos" });
+        if (m.to === "sair") void signOut();
+        return;
+      }
+      if (m.t !== "req" || typeof m.id !== "number" || !m.op) return;
+      const id = m.id;
+      handle(m.op, m.args ?? {}).then(
+        (value) => post({ t: "res", id, ok: true, value }),
+        (err) => post({ t: "res", id, ok: false, error: err instanceof Error ? err.message : "erro", code: err?.code }),
+      );
+    }
+    window.addEventListener("message", onMessage);
+
+    const channel = supabase
+      .channel(`ctv-${uid}-${Math.random().toString(36).slice(2)}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "households" }, () => void pushSnap(HOUSE))
+      .on("postgres_changes", { event: "*", schema: "public", table: "user_data", filter: `user_id=eq.${uid}` }, () =>
+        void pushSnap(PRIV),
+      )
+      .subscribe();
+
+    return () => {
+      alive = false;
+      window.removeEventListener("message", onMessage);
+      supabase.removeChannel(channel);
+    };
+  }, [uid, navigate, queryClient, runAi]);
+
+  const days = profile.data ? trialDaysLeft(profile.data.trial_ends_at) : null;
+  const onTrial = profile.data?.plan === "trial";
+
+  return (
+    <div className="flex h-dvh flex-col bg-background">
+      <div className="flex h-10 shrink-0 items-center justify-between gap-3 bg-deep px-4 text-xs text-deep-foreground">
+        <Link to="/" className="flex items-center gap-2 font-semibold">
+          <Mark className="h-5 w-5" /> contiva<span className="-ml-2 text-leaf">.</span>
+        </Link>
+        {onTrial && days !== null && (
+          <p className="truncate">
+            {days > 0 ? (
+              <>Teste grátis: <b>{days} {days === 1 ? "dia restante" : "dias restantes"}</b></>
+            ) : (
+              <b>Seu teste grátis terminou</b>
+            )}
+            <Link to="/planos" className="ml-3 rounded-full bg-leaf px-3 py-1 font-semibold text-accent-foreground">
+              Ver planos
+            </Link>
+          </p>
+        )}
+      </div>
+      <iframe
+        ref={frame}
+        title="Contiva — painel de finanças"
+        src={`/financas/app.html#u=${uid}`}
+        className="w-full flex-1 border-0"
+      />
+    </div>
+  );
+}
