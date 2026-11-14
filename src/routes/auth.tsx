@@ -77,7 +77,7 @@ function AuthPage() {
           setMode("entrar");
           return;
         }
-        if (!data.session) setSent("Enviamos um link de confirmação para " + email + ". Abra seu e-mail para ativar a conta.");
+        if (!data.session) setSent("Enviamos um link de confirmação para " + email + ". Abra seu e-mail para ativar a conta (pode levar alguns minutos — confira também o spam).");
       } else if (mode === "entrar") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
