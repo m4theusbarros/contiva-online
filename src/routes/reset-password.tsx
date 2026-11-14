@@ -25,18 +25,39 @@ function ResetPassword() {
   const navigate = useNavigate();
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    setMsg(null);
     setBusy(true);
-    const { error } = await supabase.auth.updateUser({ password });
-    setBusy(false);
-    if (error) {
-      toast.error("Não foi possível trocar a senha. Abra o link do e-mail de novo.");
-      return;
+    try {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) {
+        setMsg({ ok: false, text: "Este link expirou ou já foi usado. Peça um novo em \"Esqueci a senha\"." });
+        return;
+      }
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) {
+        const m = error.message.toLowerCase();
+        setMsg({
+          ok: false,
+          text: m.includes("weak") || m.includes("easy to guess")
+            ? "Essa senha é muito fácil de adivinhar. Escolha outra, com letras, números e símbolos."
+            : m.includes("different")
+              ? "A nova senha precisa ser diferente da atual."
+              : m.includes("at least")
+                ? "A senha precisa ter pelo menos 6 caracteres."
+                : "Não foi possível trocar a senha. Peça um novo link em \"Esqueci a senha\".",
+        });
+        return;
+      }
+      setMsg({ ok: true, text: "Senha atualizada com sucesso! Abrindo seu painel…" });
+      toast.success("Senha atualizada!");
+      setTimeout(() => navigate({ to: "/app" }), 1500);
+    } finally {
+      setBusy(false);
     }
-    toast.success("Senha atualizada!");
-    navigate({ to: "/app" });
   }
 
   return (
@@ -48,6 +69,11 @@ function ResetPassword() {
           <Label htmlFor="pw">Nova senha</Label>
           <Input id="pw" type="password" minLength={6} required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
         </div>
+        {msg && (
+          <p role="status" className={msg.ok ? "mt-4 rounded-xl bg-secondary p-3 text-sm text-secondary-foreground" : "mt-4 rounded-xl bg-destructive/10 p-3 text-sm text-destructive"}>
+            {msg.text}
+          </p>
+        )}
         <Button type="submit" size="lg" className="mt-6 w-full" disabled={busy}>
           {busy ? "Salvando…" : "Salvar senha"}
         </Button>
