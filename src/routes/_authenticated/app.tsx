@@ -7,6 +7,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { aiJson } from "@/lib/ai.functions";
 import { stableJson } from "@/lib/stable-json";
 import { trialDaysLeft } from "@/lib/plans";
+import { getPaddleEnvironment } from "@/lib/paddle";
+import { customerPortal } from "@/utils/payments.functions";
+import { Pricing } from "@/components/site/Pricing";
+import { toast } from "sonner";
 import { Mark } from "@/components/site/Logo";
 
 export const Route = createFileRoute("/_authenticated/app")({
@@ -45,7 +49,35 @@ function AppPage() {
     },
   });
 
+  const access = useQuery({
+    queryKey: ["access", uid],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("my_access", { check_env: getPaddleEnvironment() });
+      if (error) throw error;
+      return data as "paid" | "trial" | "expired" | "none";
+    },
+    refetchInterval: (q) => (q.state.data === "paid" ? false : 8000),
+  });
+  const portal = useServerFn(customerPortal);
+  async function openPortal() {
+    try {
+      const url = await portal({ data: { environment: getPaddleEnvironment() } });
+      window.open(url, "_blank");
+    } catch {
+      toast.error("Não foi possível abrir sua assinatura agora.");
+    }
+  }
+  const paid = access.data === "paid";
+  const expired = access.data === "expired";
+
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("assinatura") === "ok") {
+      toast.success("Pagamento recebido! Sua assinatura será ativada em instantes.");
+    }
+  }, []);
+
+  useEffect(() => {
+    if (expired) return;
     const HOUSE = "casal/main";
     const PRIV = `data/users/${uid}/dados`;
     const st = { householdId: null as string | null, invite: null as string | null, last: {} as Record<string, string> };
@@ -181,7 +213,7 @@ function AppPage() {
       window.removeEventListener("message", onMessage);
       supabase.removeChannel(channel);
     };
-  }, [uid, navigate, queryClient, runAi]);
+  }, [uid, navigate, queryClient, runAi, expired]);
 
   const days = profile.data ? trialDaysLeft(profile.data.trial_ends_at) : null;
   const onTrial = profile.data?.plan === "trial";
@@ -192,7 +224,12 @@ function AppPage() {
         <Link to="/" className="flex items-center gap-2 font-semibold">
           <Mark className="h-5 w-5" /> contiva<span className="-ml-2 text-leaf">.</span>
         </Link>
-        {onTrial && days !== null && (
+        {paid && (
+          <button type="button" onClick={() => void openPortal()} className="rounded-full border border-deep-foreground/30 px-3 py-1 font-semibold">
+            Minha assinatura
+          </button>
+        )}
+        {!paid && onTrial && days !== null && (
           <p className="truncate">
             {days > 0 ? (
               <>Teste grátis: <b>{days} {days === 1 ? "dia restante" : "dias restantes"}</b></>
@@ -205,12 +242,28 @@ function AppPage() {
           </p>
         )}
       </div>
+      {expired ? (
+        <div className="flex-1 overflow-auto grid-paper px-5 py-14">
+          <div className="mx-auto max-w-2xl text-center">
+            <h1 className="text-3xl font-bold md:text-4xl">Seu teste grátis terminou</h1>
+            <p className="mt-3 text-muted-foreground">
+              Seus dados estão guardados. Escolha um plano para continuar usando a Contiva.
+            </p>
+          </div>
+          <div className="mt-10">
+            <Pricing />
+          </div>
+        </div>
+      ) : access.isPending ? (
+        <div className="flex-1" />
+      ) : (
       <iframe
         ref={frame}
         title="Contiva — painel de finanças"
         src={`/financas/app.html#u=${uid}`}
         className="w-full flex-1 border-0"
       />
+      )}
     </div>
   );
 }

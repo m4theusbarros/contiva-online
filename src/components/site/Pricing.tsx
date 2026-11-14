@@ -3,10 +3,27 @@ import { Link } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { PLANS, TRIAL_DAYS, brl, yearlyPerMonth, yearlySavingsPct, type Billing } from "@/lib/plans";
+import { toast } from "sonner";
+import { useSession } from "@/hooks/session-context";
+import { openCheckout } from "@/lib/paddle";
+import { PLANS, PRICE_IDS, TRIAL_DAYS, brl, yearlyPerMonth, yearlySavingsPct, type Billing } from "@/lib/plans";
 
 export function Pricing() {
   const [billing, setBilling] = useState<Billing>("anual");
+  const [busy, setBusy] = useState<string | null>(null);
+  const { session } = useSession();
+  const user = session?.user;
+  async function buy(priceId: string) {
+    if (!user) return;
+    setBusy(priceId);
+    try {
+      await openCheckout({ priceId, userId: user.id, email: user.email });
+    } catch {
+      toast.error("Não foi possível abrir o pagamento. Tente de novo.");
+    } finally {
+      setBusy(null);
+    }
+  }
   return (
     <div>
       <div className="mx-auto flex w-fit items-center gap-1 rounded-full border border-border bg-card p-1 shadow-soft">
@@ -63,9 +80,21 @@ export function Pricing() {
                   </li>
                 ))}
               </ul>
-              <Button asChild size="lg" variant={p.highlight ? "leaf" : "default"} className="mt-8 w-full">
-                <Link to="/auth" search={{ modo: "cadastro" }}>Começar {TRIAL_DAYS} dias grátis</Link>
-              </Button>
+              {user ? (
+                <Button
+                  size="lg"
+                  variant={p.highlight ? "leaf" : "default"}
+                  className="mt-8 w-full"
+                  disabled={busy !== null}
+                  onClick={() => void buy(PRICE_IDS[p.id][billing])}
+                >
+                  {busy === PRICE_IDS[p.id][billing] ? "Abrindo…" : `Assinar ${p.name}`}
+                </Button>
+              ) : (
+                <Button asChild size="lg" variant={p.highlight ? "leaf" : "default"} className="mt-8 w-full">
+                  <Link to="/auth" search={{ modo: "cadastro" }}>Começar {TRIAL_DAYS} dias grátis</Link>
+                </Button>
+              )}
             </div>
           );
         })}
