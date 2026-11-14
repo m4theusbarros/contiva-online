@@ -1,6 +1,6 @@
 import { resolvePaddlePrice } from "@/utils/payments.functions";
 
-const clientToken = import.meta.env.VITE_PAYMENTS_CLIENT_TOKEN as string | undefined;
+const clientToken = import.meta.env["VITE_PAYMENTS_CLIENT_TOKEN"] as string | undefined;
 
 declare global {
   interface Window {
@@ -38,7 +38,7 @@ export function getPaddlePriceId(priceId: string): Promise<string> {
   return resolvePaddlePrice({ data: { priceId, environment: getPaddleEnvironment() } });
 }
 
-export async function openCheckout(o: { priceId: string; userId: string; email?: string }) {
+export async function openCheckout(o: { priceId: string; userId: string; email?: string | undefined }) {
   await initializePaddle();
   const paddlePriceId = await getPaddlePriceId(o.priceId);
   window.Paddle.Checkout.open({
