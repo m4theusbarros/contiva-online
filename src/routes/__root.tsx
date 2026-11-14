@@ -14,6 +14,7 @@ import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { SessionContext } from "@/hooks/session-context";
 import { Toaster } from "@/components/ui/sonner";
+import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -146,6 +147,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <SessionContext.Provider value={{ session, ready }}>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <PaymentTestModeBanner />
         <Outlet />
         <Toaster richColors position="top-center" />
       </SessionContext.Provider>

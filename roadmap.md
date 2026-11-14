@@ -6,4 +6,4 @@
 - [x] Convite do parceiro por link
 - [x] Assistente IA via Lovable AI
 - [x] Teste grátis 7 dias (contador)
-- [ ] Cobrança automática — bloqueado: plano Free da Lovable (precisa Pro) e preços reais
+- [x] Cobrança automática (teste). Falta para cobrar de verdade: páginas de Termos, Reembolso e Privacidade + verificação de identidade

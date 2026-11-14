@@ -22,3 +22,13 @@ describe("planos Contiva", () => {
     expect(trialDaysLeft(new Date(now.getTime() - 1000), now)).toBe(0);
   });
 });
+
+import { PRICE_IDS as _P } from "./plans";
+describe("checkout price ids", () => {
+  it("maps each plan and billing to its catalog price", () => {
+    expect(_P).toEqual({
+      individual: { mensal: "individual_monthly", anual: "individual_yearly" },
+      casal: { mensal: "casal_monthly", anual: "casal_yearly" },
+    });
+  });
+});

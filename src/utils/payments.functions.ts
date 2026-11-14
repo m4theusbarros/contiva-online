@@ -1,0 +1,39 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+type Env = "sandbox" | "live";
+const PRICE_IDS = ["individual_monthly", "individual_yearly", "casal_monthly", "casal_yearly"];
+
+export const resolvePaddlePrice = createServerFn({ method: "GET" })
+  .inputValidator((data: { priceId: string; environment: Env }) => {
+    if (!PRICE_IDS.includes(data.priceId)) throw new Error("Preço inválido");
+    if (data.environment !== "sandbox" && data.environment !== "live") throw new Error("Ambiente inválido");
+    return data;
+  })
+  .handler(async ({ data }) => {
+    const { gatewayFetch } = await import("@/lib/paddle.server");
+    const response = await gatewayFetch(data.environment, `/prices?external_id=${encodeURIComponent(data.priceId)}`);
+    const result = (await response.json()) as { data?: { id: string }[] };
+    if (!result.data?.length) throw new Error("Price not found");
+    return result.data[0]!.id;
+  });
+
+/** Opens the customer portal (cancel, change card, invoices) for the caller's latest subscription. */
+export const customerPortal = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { environment: Env }) => data)
+  .handler(async ({ data, context }) => {
+    const { data: sub } = await context.supabase
+      .from("subscriptions")
+      .select("paddle_customer_id, paddle_subscription_id, environment")
+      .eq("user_id", context.userId)
+      .eq("environment", data.environment)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (!sub) throw new Error("Nenhuma assinatura encontrada");
+    const { getPaddleClient } = await import("@/lib/paddle.server");
+    const paddle = getPaddleClient(sub.environment as Env);
+    const s = await paddle.customerPortalSessions.create(sub.paddle_customer_id, [sub.paddle_subscription_id]);
+    return s.urls.general.overview;
+  });

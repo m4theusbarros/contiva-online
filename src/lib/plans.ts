@@ -46,6 +46,12 @@ export const PLANS: Plan[] = [
   },
 ];
 
+/** Checkout price IDs (must match the payment catalog). */
+export const PRICE_IDS: Record<PlanId, Record<Billing, string>> = {
+  individual: { mensal: "individual_monthly", anual: "individual_yearly" },
+  casal: { mensal: "casal_monthly", anual: "casal_yearly" },
+};
+
 export const brl = (n: number) =>
   n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
