@@ -132,7 +132,7 @@ function AuthPage() {
                     type="button"
                     variant="outline"
                     size="lg"
-                    className="w-full border-[#747775] bg-[#FFFFFF] text-[#1F1F1F] hover:bg-[#FFFFFF]"
+                    className="h-11 w-full rounded-lg border-[#747775] bg-[#FFFFFF] text-[#1F1F1F] hover:bg-[#FFFFFF]"
                     onClick={() => social("google")}
                   >
                     <GoogleIcon /> Continuar com Google
