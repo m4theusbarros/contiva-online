@@ -9,9 +9,9 @@ export function HeroMock() {
         <div className="flex items-center justify-between">
           <div>
             <p className="text-xs font-medium text-muted-foreground">Saldo previsto · Novembro</p>
-            <p className="font-display text-4xl font-bold tracking-tight">R$ 3.482,90</p>
+            <p className="whitespace-nowrap font-display text-3xl font-bold tracking-tight sm:text-4xl">R$ 3.482,90</p>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
+          <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
             <ArrowUpRight className="h-3.5 w-3.5" /> 12% vs. outubro
           </span>
         </div>

@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- The finance app itself is the static page `public/financas/app.html` (ported from the user's original HTML), embedded in an iframe by `src/routes/_authenticated/app.tsx`. Why: keeps every original feature intact while the React shell owns auth, data and AI.
+- `public/financas/bridge.js` replaces the original `claude.use("db"|"user"|"sample")` APIs with postMessage calls to the parent page; the parent maps `casal/main` → `households` row and `data/users/<uid>/dados` → `user_data` row, and AI → `aiJson` server function. Why: all data access stays in the signed-in React page under RLS.
+- Edit the finance app's HTML directly in `public/financas/app.html`; keep its local cache key per user (`ctv_<uid>`). Why: shared browsers must not leak one account's data into another.
+- Partners join a household only through the `join_household` database function (invite code). Why: owner/partner columns are not client-writable.
+- Plan, price and trial rules live in `src/lib/plans.ts` (tested in `plans.test.ts`). Why: one source for the landing page, pricing and the trial banner.
