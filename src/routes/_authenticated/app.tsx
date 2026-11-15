@@ -247,6 +247,7 @@ function AppPage() {
         <Link to="/" className="flex items-center gap-2 font-semibold">
           <Mark className="h-5 w-5" /> contiva<span className="-ml-2 text-leaf">.</span>
         </Link>
+        <Link to="/empresas" className="rounded-full border px-3 py-1 font-semibold">Empresas</Link>
         {!paid && !onTrial && (
           <Link to="/planos" className="rounded-full bg-leaf px-3 py-1 font-semibold text-accent-foreground">
             Planos
