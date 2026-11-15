@@ -55,6 +55,418 @@ export type Database = {
           },
         ]
       }
+      hosp_charges: {
+        Row: {
+          amount: number
+          category: string
+          created_at: string
+          description: string
+          id: string
+          org_id: string
+          reservation_id: string
+        }
+        Insert: {
+          amount: number
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          org_id: string
+          reservation_id: string
+        }
+        Update: {
+          amount?: number
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          org_id?: string
+          reservation_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hosp_charges_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hosp_charges_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "hosp_reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hosp_expenses: {
+        Row: {
+          amount: number
+          category: string
+          description: string
+          id: string
+          org_id: string
+          spent_on: string
+        }
+        Insert: {
+          amount: number
+          category?: string
+          description?: string
+          id?: string
+          org_id: string
+          spent_on?: string
+        }
+        Update: {
+          amount?: number
+          category?: string
+          description?: string
+          id?: string
+          org_id?: string
+          spent_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hosp_expenses_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hosp_guests: {
+        Row: {
+          address: string
+          birth_date: string | null
+          created_at: string
+          document: string
+          email: string
+          full_name: string
+          id: string
+          notes: string
+          org_id: string
+          phone: string
+          preferences: string
+        }
+        Insert: {
+          address?: string
+          birth_date?: string | null
+          created_at?: string
+          document?: string
+          email?: string
+          full_name: string
+          id?: string
+          notes?: string
+          org_id: string
+          phone?: string
+          preferences?: string
+        }
+        Update: {
+          address?: string
+          birth_date?: string | null
+          created_at?: string
+          document?: string
+          email?: string
+          full_name?: string
+          id?: string
+          notes?: string
+          org_id?: string
+          phone?: string
+          preferences?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hosp_guests_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hosp_payments: {
+        Row: {
+          amount: number
+          fee: number
+          id: string
+          kind: string
+          method: string
+          org_id: string
+          paid_at: string
+          reservation_id: string
+        }
+        Insert: {
+          amount: number
+          fee?: number
+          id?: string
+          kind?: string
+          method?: string
+          org_id: string
+          paid_at?: string
+          reservation_id: string
+        }
+        Update: {
+          amount?: number
+          fee?: number
+          id?: string
+          kind?: string
+          method?: string
+          org_id?: string
+          paid_at?: string
+          reservation_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hosp_payments_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hosp_payments_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "hosp_reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hosp_rates: {
+        Row: {
+          ends_on: string
+          id: string
+          org_id: string
+          rate: number
+          room_id: string
+          starts_on: string
+        }
+        Insert: {
+          ends_on: string
+          id?: string
+          org_id: string
+          rate: number
+          room_id: string
+          starts_on: string
+        }
+        Update: {
+          ends_on?: string
+          id?: string
+          org_id?: string
+          rate?: number
+          room_id?: string
+          starts_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hosp_rates_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hosp_rates_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "hosp_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hosp_reservations: {
+        Row: {
+          adults: number
+          cancelled_at: string | null
+          check_in: string
+          check_out: string
+          checked_in_at: string | null
+          checked_out_at: string | null
+          children: number
+          created_at: string
+          daily_rate: number
+          discount: number
+          fees: number
+          guest_id: string
+          id: string
+          notes: string
+          org_id: string
+          payment_method: string
+          room_id: string
+          status: Database["public"]["Enums"]["hosp_res_status"]
+        }
+        Insert: {
+          adults?: number
+          cancelled_at?: string | null
+          check_in: string
+          check_out: string
+          checked_in_at?: string | null
+          checked_out_at?: string | null
+          children?: number
+          created_at?: string
+          daily_rate: number
+          discount?: number
+          fees?: number
+          guest_id: string
+          id?: string
+          notes?: string
+          org_id: string
+          payment_method?: string
+          room_id: string
+          status?: Database["public"]["Enums"]["hosp_res_status"]
+        }
+        Update: {
+          adults?: number
+          cancelled_at?: string | null
+          check_in?: string
+          check_out?: string
+          checked_in_at?: string | null
+          checked_out_at?: string | null
+          children?: number
+          created_at?: string
+          daily_rate?: number
+          discount?: number
+          fees?: number
+          guest_id?: string
+          id?: string
+          notes?: string
+          org_id?: string
+          payment_method?: string
+          room_id?: string
+          status?: Database["public"]["Enums"]["hosp_res_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hosp_reservations_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
+            referencedRelation: "hosp_guests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hosp_reservations_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hosp_reservations_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "hosp_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hosp_rooms: {
+        Row: {
+          amenities: string[]
+          base_rate: number
+          beds: number
+          category: string
+          created_at: string
+          id: string
+          max_guests: number
+          name: string
+          notes: string
+          number: string
+          org_id: string
+          photos: string[]
+          status: Database["public"]["Enums"]["hosp_room_status"]
+        }
+        Insert: {
+          amenities?: string[]
+          base_rate?: number
+          beds?: number
+          category?: string
+          created_at?: string
+          id?: string
+          max_guests?: number
+          name: string
+          notes?: string
+          number?: string
+          org_id: string
+          photos?: string[]
+          status?: Database["public"]["Enums"]["hosp_room_status"]
+        }
+        Update: {
+          amenities?: string[]
+          base_rate?: number
+          beds?: number
+          category?: string
+          created_at?: string
+          id?: string
+          max_guests?: number
+          name?: string
+          notes?: string
+          number?: string
+          org_id?: string
+          photos?: string[]
+          status?: Database["public"]["Enums"]["hosp_room_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hosp_rooms_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hosp_tasks: {
+        Row: {
+          assignee: string
+          closed_at: string | null
+          description: string
+          id: string
+          kind: Database["public"]["Enums"]["hosp_task_kind"]
+          opened_at: string
+          org_id: string
+          room_id: string
+          status: Database["public"]["Enums"]["hosp_task_status"]
+        }
+        Insert: {
+          assignee?: string
+          closed_at?: string | null
+          description?: string
+          id?: string
+          kind: Database["public"]["Enums"]["hosp_task_kind"]
+          opened_at?: string
+          org_id: string
+          room_id: string
+          status?: Database["public"]["Enums"]["hosp_task_status"]
+        }
+        Update: {
+          assignee?: string
+          closed_at?: string | null
+          description?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["hosp_task_kind"]
+          opened_at?: string
+          org_id?: string
+          room_id?: string
+          status?: Database["public"]["Enums"]["hosp_task_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hosp_tasks_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hosp_tasks_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "hosp_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       households: {
         Row: {
           created_at: string
@@ -296,6 +708,10 @@ export type Database = {
       }
       current_invite: { Args: { _renew?: boolean }; Returns: string }
       has_access: { Args: never; Returns: boolean }
+      hosp_check_in: { Args: { _res: string }; Returns: undefined }
+      hosp_check_out: { Args: { _res: string }; Returns: undefined }
+      hosp_finish_task: { Args: { _task: string }; Returns: undefined }
+      hosp_total: { Args: { _res: string }; Returns: number }
       invite_guard: { Args: never; Returns: undefined }
       invite_info: {
         Args: { _code: string }
@@ -336,6 +752,16 @@ export type Database = {
       }
     }
     Enums: {
+      hosp_res_status: "booked" | "checked_in" | "checked_out" | "cancelled"
+      hosp_room_status:
+        | "available"
+        | "reserved"
+        | "occupied"
+        | "cleaning"
+        | "maintenance"
+        | "blocked"
+      hosp_task_kind: "cleaning" | "maintenance"
+      hosp_task_status: "open" | "in_progress" | "done"
       org_kind: "hospitality" | "restaurant" | "business"
       org_role: "owner" | "manager" | "finance" | "operator" | "viewer"
     }
@@ -465,6 +891,17 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      hosp_res_status: ["booked", "checked_in", "checked_out", "cancelled"],
+      hosp_room_status: [
+        "available",
+        "reserved",
+        "occupied",
+        "cleaning",
+        "maintenance",
+        "blocked",
+      ],
+      hosp_task_kind: ["cleaning", "maintenance"],
+      hosp_task_status: ["open", "in_progress", "done"],
       org_kind: ["hospitality", "restaurant", "business"],
       org_role: ["owner", "manager", "finance", "operator", "viewer"],
     },
