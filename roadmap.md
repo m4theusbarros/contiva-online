@@ -1,4 +1,5 @@
 # Contiva roadmap
+- [ ] Restaurante: cardápio e mesas editáveis por dono/gerente; pedidos operacionais e fechamento conforme papel, isolamento no banco, testes sem alterar dados existentes; sem IA ou publicação.
 - [x] Apresentar Restaurante, Hospedagem e Finanças (Individual ou Casal) na página inicial; escolhas verificadas no celular e computador, preservando destino no login, sem publicar ou alterar dados. Restaurante sinalizado como em preparação.
 - [x] Tornar entrada da Hospedagem explícita, retirar fotos e permitir cadastro de quantidade de quartos e edição; 9 testes passaram e telas verificadas com dados simulados sem gravar dados atuais.
 - [ ] Confirmar o problema de acesso com a conta do usuário: sessão indisponível para teste autenticado real; acesso sem login redireciona corretamente para entrar.
