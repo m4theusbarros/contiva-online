@@ -134,11 +134,11 @@ function Reservas({ d, org, reload }: P) {
   const rateFor = (room: string, date: string) => { const r = d.rates.find((x) => x.room_id === room && x.starts_on <= date && x.ends_on >= date); return r ? Number(r.rate) : Number(d.rooms.find((x) => x.id === room)?.base_rate ?? 0); };
   const rate = f.daily_rate === "" ? rateFor(f.room_id, f.check_in) : Number(f.daily_rate);
   const save = async () => {
-    if (!f.room_id || !f.guest_id) return toast.error("Escolha o quarto e o hóspede.");
+    if (!f.room_id || !f.guest_id) { toast.error("Escolha o quarto e o hóspede."); return; }
     const room = d.rooms.find((x) => x.id === f.room_id)!;
-    if (f.adults + f.children > room.max_guests) return toast.error(`Esse quarto aceita até ${room.max_guests} hóspedes.`);
+    if (f.adults + f.children > room.max_guests) { toast.error(`Esse quarto aceita até ${room.max_guests} hóspedes.`); return; }
     const { error } = await db.from("hosp_reservations").insert({ ...f, org_id: org, daily_rate: rate });
-    if (error) return toast.error(errMsg(error));
+    if (error) { toast.error(errMsg(error)); return; }
     toast.success("Reserva criada."); reload();
   };
   const act = async (fn: () => Promise<{ error: unknown }>, ok: string) => { const { error } = await fn(); if (error) toast.error(errMsg(error as never)); else { toast.success(ok); reload(); } };
@@ -222,9 +222,9 @@ function Quartos({ d, org, reload }: P) {
   const blank = { name: "", number: "", category: "Quarto", beds: 1, max_guests: 2, amenities: "", base_rate: 0, photos: "", notes: "" };
   const [f, setF] = useState(blank); const [rate, setRate] = useState({ room_id: "", starts_on: today(), ends_on: addDays(today(), 30), rate: "" });
   const save = async () => {
-    if (!f.name.trim()) return toast.error("Dê um nome ao quarto.");
+    if (!f.name.trim()) { toast.error("Dê um nome ao quarto."); return; }
     const { error } = await db.from("hosp_rooms").insert({ ...f, org_id: org, amenities: f.amenities.split(",").map((s) => s.trim()).filter(Boolean), photos: f.photos.split(/\s+|,/).filter((s) => /^https:\/\//.test(s)) });
-    if (error) return toast.error(errMsg(error)); setF(blank); toast.success("Quarto cadastrado."); reload();
+    if (error) { toast.error(errMsg(error)); return; } setF(blank); toast.success("Quarto cadastrado."); reload();
   };
   const setStatus = async (id: string, status: string) => { const { error } = await db.from("hosp_rooms").update({ status }).eq("id", id); if (error) toast.error(errMsg(error)); else reload(); };
   const addRate = async () => { const { error } = await db.from("hosp_rates").insert({ ...rate, rate: +rate.rate, org_id: org }); if (error) toast.error(errMsg(error)); else { toast.success("Tarifa salva."); reload(); } };
@@ -264,7 +264,7 @@ function Hospedes({ d, org, reload }: P) {
   const [f, setF] = useState(blank); const [s, setS] = useState("");
   const m = money(d);
   if (d.guestsHidden) return <p className="p-4 text-sm text-muted-foreground">Seu papel nesta empresa não permite ver dados de hóspedes.</p>;
-  const save = async () => { if (!f.full_name.trim()) return toast.error("Informe o nome."); const { error } = await db.from("hosp_guests").insert({ ...f, birth_date: f.birth_date || null, org_id: org }); if (error) return toast.error(errMsg(error)); setF(blank); toast.success("Hóspede cadastrado."); reload(); };
+  const save = async () => { if (!f.full_name.trim()) { toast.error("Informe o nome."); return; } const { error } = await db.from("hosp_guests").insert({ ...f, birth_date: f.birth_date || null, org_id: org }); if (error) { toast.error(errMsg(error)); return; } setF(blank); toast.success("Hóspede cadastrado."); reload(); };
   const norm = (x: string) => x.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   const list = d.guests.filter((g) => !s || norm(`${g.full_name} ${g.document} ${g.phone} ${g.email}`).includes(norm(s)));
   return <div className="space-y-4">
@@ -286,7 +286,7 @@ function Hospedes({ d, org, reload }: P) {
 function Limpeza({ d, org, reload }: P) {
   const [f, setF] = useState({ room_id: "", kind: "maintenance", assignee: "", description: "" });
   const room = (id: string) => d.rooms.find((r) => r.id === id)?.name ?? "";
-  const add = async () => { if (!f.room_id) return toast.error("Escolha o quarto."); const { error } = await db.from("hosp_tasks").insert({ ...f, org_id: org }); if (error) return toast.error(errMsg(error));
+  const add = async () => { if (!f.room_id) { toast.error("Escolha o quarto."); return; } const { error } = await db.from("hosp_tasks").insert({ ...f, org_id: org }); if (error) { toast.error(errMsg(error)); return; }
     await db.from("hosp_rooms").update({ status: f.kind === "cleaning" ? "cleaning" : "maintenance" }).eq("id", f.room_id); toast.success("Tarefa aberta."); reload(); };
   const start = async (id: string) => { await db.from("hosp_tasks").update({ status: "in_progress" }).eq("id", id); reload(); };
   const done = async (id: string) => { const { error } = await db.rpc("hosp_finish_task", { _task: id }); if (error) toast.error(errMsg(error)); else { toast.success("Concluída; quarto liberado."); reload(); } };
@@ -320,7 +320,7 @@ function Financeiro({ d, org, reload }: P) {
   const resIn = d.res.filter((r) => r.status !== "cancelled" && inRange(r.check_in, a, b));
   const stay = resIn.reduce((s, r) => s + resTotal(r as never, 0), 0); const extra = resIn.reduce((s, r) => s + m.chargeBy(r.id), 0);
   const pending = d.res.filter((r) => r.status !== "cancelled").reduce((s, r) => s + Math.max(0, m.balance(r)), 0);
-  const add = async () => { if (!(+e.amount > 0)) return; const { error } = await db.from("hosp_expenses").insert({ ...e, amount: +e.amount, org_id: org }); if (error) return toast.error(errMsg(error)); toast.success("Despesa lançada."); setE({ ...e, description: "", amount: "" }); reload(); };
+  const add = async () => { if (!(+e.amount > 0)) return; const { error } = await db.from("hosp_expenses").insert({ ...e, amount: +e.amount, org_id: org }); if (error) { toast.error(errMsg(error)); return; } toast.success("Despesa lançada."); setE({ ...e, description: "", amount: "" }); reload(); };
   return <div className="space-y-4">
     <Period a={a} b={b} set={(x, y) => { setA(x); setB(y); }} />
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
