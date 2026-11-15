@@ -1,23 +1,30 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { PaddleEnv } from "@/lib/paddle.server";
+import { creationDecision, subscriptionEvent } from "@/lib/payment-event";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 async function db() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   return supabaseAdmin;
 }
 
-async function onCreated(data: any, env: PaddleEnv) {
+async function onCreated(input: unknown, env: PaddleEnv) {
+  const data = subscriptionEvent(input);
   const { verifyPaymentBinding } = await import("@/lib/payment-binding.server");
   const { getWebhookSecret } = await import("@/lib/paddle.server");
   const binding = await verifyPaymentBinding(data.customData, getWebhookSecret(env));
   const userId = binding.userId;
-  const item = data.items?.[0];
-  const priceId = item?.price?.importMeta?.externalId;
-  const productId = item?.product?.importMeta?.externalId;
+  const { priceId, productId } = data;
   const expectedProduct = binding.priceId.startsWith("casal_") ? "casal_plan" : "individual_plan";
   if (binding.environment !== env || binding.priceId !== priceId || productId !== expectedProduct) throw new Error("Invalid subscription catalog binding");
-  const { error } = await (await db()).from("subscriptions").upsert(
+  const client = await db();
+  const { data: existing, error: lookupError } = await client.from("subscriptions")
+    .select("user_id, environment").eq("paddle_subscription_id", data.id).maybeSingle();
+  if (lookupError) throw lookupError;
+  if (creationDecision(existing, userId, env) === "ignore_replay") {
+    // A replay of creation must not reset a later cancellation or state change.
+    return;
+  }
+  const { error } = await client.from("subscriptions").insert(
     {
       user_id: userId,
       paddle_subscription_id: data.id,
@@ -25,42 +32,44 @@ async function onCreated(data: any, env: PaddleEnv) {
       product_id: productId,
       price_id: priceId,
       status: data.status,
-      current_period_start: data.currentBillingPeriod?.startsAt,
-      current_period_end: data.currentBillingPeriod?.endsAt,
+      current_period_start: data.currentBillingPeriod?.startsAt ?? null,
+      current_period_end: data.currentBillingPeriod?.endsAt ?? null,
       environment: env,
       updated_at: new Date().toISOString(),
     },
-    { onConflict: "paddle_subscription_id" },
   );
   if (error) throw error;
 }
 
-async function onUpdated(data: any, env: PaddleEnv) {
-  const item = data.items?.[0];
-  const priceId = item?.price?.importMeta?.externalId;
-  const productId = item?.product?.importMeta?.externalId;
-  const { error } = await (await db())
+async function onUpdated(input: unknown, env: PaddleEnv) {
+  const data = subscriptionEvent(input);
+  const { priceId, productId } = data;
+  const { data: written, error } = await (await db())
     .from("subscriptions")
     .update({
       status: data.status,
-      current_period_start: data.currentBillingPeriod?.startsAt,
-      current_period_end: data.currentBillingPeriod?.endsAt,
+      current_period_start: data.currentBillingPeriod?.startsAt ?? null,
+      current_period_end: data.currentBillingPeriod?.endsAt ?? null,
       cancel_at_period_end: data.scheduledChange?.action === "cancel",
-      ...(priceId && productId ? { price_id: priceId, product_id: productId } : {}),
+      price_id: priceId, product_id: productId,
       updated_at: new Date().toISOString(),
     })
     .eq("paddle_subscription_id", data.id)
-    .eq("environment", env);
+    .eq("environment", env).select("id");
   if (error) throw error;
+  if (!written?.length) throw new Error("Subscription not registered; retry required");
 }
 
-async function onCanceled(data: any, env: PaddleEnv) {
-  const { error } = await (await db())
+async function onCanceled(input: unknown, env: PaddleEnv) {
+  const data = subscriptionEvent(input);
+  if (data.status !== "canceled") throw new Error("Invalid canceled status");
+  const { data: written, error } = await (await db())
     .from("subscriptions")
     .update({ status: "canceled", updated_at: new Date().toISOString() })
     .eq("paddle_subscription_id", data.id)
-    .eq("environment", env);
+    .eq("environment", env).select("id");
   if (error) throw error;
+  if (!written?.length) throw new Error("Subscription not registered; retry required");
 }
 
 export const Route = createFileRoute("/api/public/payments/webhook")({

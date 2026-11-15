@@ -39,3 +39,5 @@ use the editor.
 - Financial file parsing/export uses the shared browser-safe ContivaIO module and vendored Papa Parse from the installed dependency; test the same shipped code. Why: avoid divergent import handlers and external parser services.
 - AI server responses pass a discriminated action schema before reaching confirmation controls. Why: syntactically valid JSON is not sufficient financial validation.
 - New checkout metadata is signed server-side with a domain-separated HMAC and verified against the webhook catalog and environment. Why: client-supplied user IDs must not assign subscriptions.
+- Financial JSON writes compare the accepted persisted document revision atomically and preserve dirty local data on conflict; keep the iframe bridge revision contract. Why: clocks and read-before-write alone cannot prevent lost updates.
+- Validate all subscription event catalogs and immutable account/environment bindings; creation replay never overwrites existing subscription state. Why: signed provider events still need domain validation; persistent event ordering remains a separate database requirement.

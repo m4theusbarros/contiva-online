@@ -1,7 +1,7 @@
 /* Contiva bridge: connects the finance app (this frame) to the signed-in Contiva page around it. */
 (function () {
   var ORIGIN = location.origin;
-  var pend = {}, seq = 0, subs = {};
+  var pend = {}, seq = 0, subs = {}, revisions = {};
   var hash = new URLSearchParams(location.hash.slice(1));
   window.__CUID = hash.get("u") || "";
   function call(op, args) {
@@ -30,7 +30,7 @@
     } else if (m.t === "snap") {
       (subs[m.path] || []).forEach(function (s) {
         var d = m.data;
-        s.cb({ exists: !!m.exists, data: function () { return d; } });
+        s.cb({ exists: !!m.exists, data: function () { return d; }, accept: function () { revisions[m.path] = m.revision; } });
       });
     } else if (m.t === "snaperr") {
       (subs[m.path] || []).forEach(function (s) { if (s.err) s.err(new Error(m.error)); });
@@ -39,7 +39,7 @@
   var db = {
     doc: function (path) {
       return {
-        set: function (data) { return call("doc.set", { path: path, data: data }); },
+        set: function (data) { return call("doc.set", { path: path, data: data, revision: revisions[path] }).then(function (result) { revisions[path] = result.revision; return result; }); },
         onSnapshot: function (cb, err) {
           var subscription = { cb: cb, err: err };
           (subs[path] = subs[path] || []).push(subscription);

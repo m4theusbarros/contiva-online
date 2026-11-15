@@ -54,3 +54,30 @@ Nenhum novo serviço pago foi contratado. Custos de ambiente isolado e consumo d
 
 ## Recomendação
 Não publicar estas correções como preparação final antes de resolver riscos críticos e testar em ambiente isolado. Não restaurar o banco compartilhado para testar: restauração reverte dados/esquema e perde alterações posteriores. Exportação oficial preserva o estado atual; backups não incluem arquivos de armazenamento.
+
+## Fase 1 — rascunho isolado, 15/11/2026, 20:19 UTC
+**Resultado parcial, não concluído.** O ambiente deste pedido tem banco próprio de testes; consultas psql foram locais. Backup/ponto de restauração não foi confirmado: nenhuma migração foi criada/aplicada, nem mudanças de permissões/funções executadas. Nenhuma publicação ou aceitação do rascunho. As contas utilizadas são exemplos fictícios gerados neste rascunho; não são dados de clientes.
+
+### Permissões reavaliadas
+Em `profiles`, `households`, `subscriptions`, `user_data`, anon e authenticated têm SELECT/INSERT/UPDATE/DELETE/TRUNCATE efetivos. Cinco campos sensíveis permitem UPDATE por authenticated: profiles.plan, profiles.trial_ends_at, households.owner_id, partner_id e invite_code. São privilégios de metadados, não prova de leitura anônima de linhas; RLS continua relevante, mas TRUNCATE não é protegido por RLS. Esses riscos permanecem abertos.
+
+### Correções independentes de migração
+- Salvamentos do iframe transportam a revisão do documento efetivamente aceito. O shell compara revisão e realiza UPDATE condicional sobre o JSON persistido; zero linhas atualizadas vira conflito. Inserção de dado privado deixa de usar upsert, recusando corrida de criação em vez de sobrescrever. Solicitações locais do mesmo documento são serializadas.
+- Snapshots não substituem alterações locais pendentes. Em conflito, sincronização automática para, dados locais permanecem e a tela orienta exportar antes de recarregar. Exportação CSV continua parcial, não é backup completo; recuperação/mesclagem automática ainda não existe.
+- Isso é comparação otimista compatível com o esquema atual, não coluna de versão monotônica: não detecta ciclo A→B→A e não protege clientes antigos/diretos que ignoram o contrato. Operações compartilhada/pessoal continuam separadas, não são uma transação conjunta. Unicidade de primeira criação da casa ainda depende de mudança no banco.
+- Eventos de criação/atualização/cancelamento passam validação de catálogo (quatro preços atuais), estado, período e item único. HMAC permanece. Replay de criação não altera assinatura já existente e não reatribui conta/ambiente. Atualização/cancelamento sem assinatura registrada gera erro para nova tentativa, não confirma processamento vazio.
+- Idempotência persistente por evento, precedência temporal entre atualizações/cancelamentos e reconciliação permanecem pendentes do banco. Não simulei ledger em memória, nem usei data de chegada como se fosse data do evento. Compra e webhook completos com Paddle não foram acionados.
+
+### Evidências
+Navegador autenticado em `/app`, conta fictícia deste rascunho: criou conta pessoal “Teste seguro de conflito” R$37,50, salvou e releu pelo acesso autenticado. Alteração concorrente do documento pessoal foi recusada; valor remoto permaneceu e alteração local não foi descartada. Aviso de conflito visível e CSV baixado contendo o lançamento. Nenhum erro JavaScript nesse fluxo. Captura: `/tmp/browser/security/conflict.png` (temporária, não documento entregue).
+
+Resultado final: 37 testes passaram em 7 arquivos. Testes adicionais cobrem revisão ausente/antiga, caminhos de outra conta, ordem de propriedades, fila após falha; catálogo incompatível/desconhecido, múltiplos itens, período invertido, estado desconhecido, identidade/ambiente e decisão de replay. Requisição HTTP ao webhook sem assinatura retornou 400, sem criar assinatura. Última compilação automática em 20:22:58 UTC: build OK. Preços e trial de sete dias não foram alterados. MCP permaneceu intocado; nenhum serviço novo contratado.
+
+### Bloqueios
+1. Backup/restauração comprovados antes das migrações, conforme exigência explícita deste pedido; isolamento já disponível não foi usado para contornar essa condição.
+2. Revogar privilégios e proteger campos sensíveis no banco; código do shell não fecha acesso direto.
+3. Convites: função existente continua sem bloqueio transacional, validade/revogação e pode excluir casa individual ao entrar; não invoquei entrada por convite para não executar essa exclusão. Prazo comercial não inventado. Limitação de tentativas não implementada: backend sem mecanismo padrão e alternativa ad hoc exige confirmação.
+4. Ledger transacional de pagamentos e versões monotônicas/mesclagem; testes negativos no banco dessas regras aguardam migrações.
+5. Política de leitura/exportação após inadimplência e limites de IA ainda a definir; mantida a regra existente, sem novos limites.
+
+Não construir Hospedagem/Restaurante enquanto os riscos críticos permanecerem. Este relatório não declara a fase 1 concluída nem a aplicação segura para produção.
