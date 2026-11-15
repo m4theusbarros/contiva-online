@@ -730,7 +730,7 @@ if($("tema"))$("tema").onclick=()=>{
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{showView("geral");const t=$("sec-"+b.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>showView(b.dataset.view));
 const _r=render;render=function(){_r();renderOv();if(V==="inv")renderInv();if(V==="reemb")renderReemb();if(V==="fluxo")renderFluxo();if(V==="prog")renderProg();if(V==="plan")renderPlan();if(V==="rel")renderRel();if(V==="res")renderRes()};
-let SY=false,ROLE=null,S=null,P=null,sRef,pRef,uid,gotS=false,gotP=false,lastS="",lastP="",tm,busy=false,OID="",PID="";
+let SY=false,ROLE=null,S=null,P=null,sRef,pRef,uid,gotS=false,gotP=false,lastS="",lastP="",tm,busy=false,OID="",PID="",conflicted=false;
 const setSync=(t,ok)=>{papel();const e=$("sync");if(e){e.textContent=(ok?"● ":"○ ")+t;e.style.color=ok?"var(--green)":""}};
 const fl=()=>ROLE==="B";
 function toShared(){const f=fl(),m={};for(const k in G.meses){const x=G.meses[k];m[k]={sa:(f?x.salP:x.sal)||0,sb:(f?x.sal:x.salP)||0,ok:!!x.ok,casa:x.itens.filter(i=>i.casa).map(i=>({...i,pg:(i.pg==="eu")===!f?"a":"b"}))}}return{ownerId:OID,partnerId:PID,metas:G.metas||[],perfis:{...(G.perfis||{}),[uid]:{nome:(G.perfil||{}).nome||"",foto:(G.perfil||{}).foto||""}},cfg:{a:f?G.cfg.par:G.cfg.eu,b:f?G.cfg.eu:G.cfg.par,modo:G.cfg.modo},meses:m}}
@@ -741,7 +741,7 @@ function merge(){
   const c=S.cfg||{};
   G={cfg:{eu:(f?c.b:c.a)||"Você",par:(f?c.a:c.b)||"Parceiro(a)",modo:c.modo||"sal",mor:(P.cfg||{}).mor||"eu"},cards:P.cards||[],compras:P.compras||[],inv:P.inv||{ini:0,pct:50},prog:P.prog||[],orc:P.orc||{},guard:P.guard||(P.inv&&P.inv.ini>0?[{id:1,nome:"Já guardado",saldo:P.inv.ini}]:[]),metas:S.metas||[],perfil:P.perfil||{nome:"",foto:""},perfis:S.perfis||{},meses:m};
 }
-function push(now){clearTimeout(tm);tm=setTimeout(async()=>{if(busy)return push();busy=true;try{const s=toShared(),p=toPriv(),sj=JSON.stringify(s),pj=JSON.stringify(p);if(sj!==lastS){await sRef.set(JSON.parse(sj));lastS=sj}if(pj!==lastP){await pRef.set(JSON.parse(pj));lastP=pj}setSync("Sincronizado",1)}catch(e){setSync(e&&e.code==="invalid_argument"?"Sem permissão para salvar":"Erro ao sincronizar — dados mantidos neste aparelho",0)}busy=false},now?0:500)}
+function push(now){clearTimeout(tm);if(conflicted)return;tm=setTimeout(async()=>{if(busy)return push();busy=true;try{const s=toShared(),p=toPriv(),sj=JSON.stringify(s),pj=JSON.stringify(p);if(sj!==lastS){await sRef.set(JSON.parse(sj));lastS=sj}if(pj!==lastP){await pRef.set(JSON.parse(pj));lastP=pj}setSync("Sincronizado",1)}catch(e){if(e&&e.code==="sync_conflict"){conflicted=true;setSync("Conflito: mudanças locais preservadas. Exporte antes de recarregar.",0)}else setSync(e&&e.code==="invalid_argument"?"Sem permissão para salvar":"Erro ao sincronizar — dados mantidos neste aparelho",0)}busy=false},now?0:500)}
 window.addEventListener("online",()=>{if(SY)push(true)});
 function syncReady(){
   if(!gotS||!gotP)return;
@@ -761,8 +761,9 @@ async function initSync(){
     uid=await us.id();if(!uid)return setSync("Só neste aparelho",0);
     sRef=db.doc("casal/main");pRef=db.doc("data/users/"+uid+"/dados");
     const er=()=>setSync("Sem conexão",0);
-    sRef.onSnapshot(sn=>{S=sn.exists?JSON.parse(JSON.stringify(sn.data())):null;gotS=true;syncReady()},er);
-    pRef.onSnapshot(sn=>{P=sn.exists?JSON.parse(JSON.stringify(sn.data())):null;gotP=true;syncReady()},er);
+    function receive(sn,shared){if(conflicted)return;if(SY&&(busy||JSON.stringify(toShared())!==lastS||JSON.stringify(toPriv())!==lastP))return;sn.accept();if(shared){S=sn.exists?JSON.parse(JSON.stringify(sn.data())):null;gotS=true}else{P=sn.exists?JSON.parse(JSON.stringify(sn.data())):null;gotP=true}syncReady()}
+    sRef.onSnapshot(sn=>receive(sn,true),er);
+    pRef.onSnapshot(sn=>receive(sn,false),er);
   }catch(e){setSync("Só neste aparelho",0)}
 }
 const IC={"▦":'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',"⇄":'<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>',"🗓":'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',"▭":'<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6 15h4"/>',"▥":'<path d="M4 21V7l8-4 8 4v14M9 21v-5h6v5M9 10h.01M15 10h.01"/>',"◫":'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.500c-.5-1-1.600-1.500-3-1.500-1.700 0-3 .8-3 2s1.300 1.700 3 2 3 .8 3 2-1.300 2-3 2c-1.400 0-2.500-.5-3-1.500"/>',"▤":'<rect x="2.5" y="6" width="19" height="12" rx="3"/><circle cx="12" cy="12" r="2.500"/><path d="M6 12h.01M18 12h.01"/>',"⌂":'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',"☺":'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.500-6 8-6s8 2 8 6"/>'};

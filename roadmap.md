@@ -15,6 +15,12 @@
 - [x] Criar rascunho “Contiva — segurança e expansão”; ferramenta confirmou banco próprio de testes, sem dados de produção.
 - [ ] Confirmar data UTC do backup com o usuário; iniciar correções no chat do rascunho, não no projeto principal.
 - [ ] Correções da fase 1 iniciadas automaticamente no rascunho “Contiva — correções em execução”; aguardar resultados, sem aceitar/publicar e sem alterações em produção.
+- [x] Fase 1 neste rascunho isolado: reavaliar privilégios efetivos; confirmar permissões excessivas em 4 tabelas e 5 campos sensíveis, somente leitura.
+- [x] Salvamento condicional por revisão do JSON e fila por documento; conflitos preservam alterações locais, com aviso e exportação.
+- [x] Validar catálogo/estado/período de todos os eventos de assinatura; criação repetida não sobrescreve estado existente; manter HMAC.
+- [x] Executar 37 testes; verificar `/app` autenticado com conta fictícia, salvamento/releitura/conflito/exportação, webhook sem assinatura 400 e compilação automática sem erros.
+- [ ] Migrações de privilégios, campos sensíveis, convites e ledger de pagamentos bloqueadas: backup/ponto de restauração não confirmado, mesmo com isolamento disponível.
+- [ ] Convites: concorrência/validade/revogação aguardam banco; proteção de tentativas exige confirmação da alternativa sem mecanismo padrão.
 - [ ] Corrigir privilégios, isolamento, convites e proteção do teste grátis; testar com contas isoladas.
 - [ ] Corrigir autorização premium, associação de pagamentos e processamento idempotente de eventos.
 - [ ] Aprovar limites comerciais de IA e implementar controle persistente de consumo.

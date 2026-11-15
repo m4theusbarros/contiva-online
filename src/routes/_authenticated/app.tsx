@@ -13,6 +13,7 @@ import { Pricing } from "@/components/site/Pricing";
 import { toast } from "sonner";
 import { Mark } from "@/components/site/Logo";
 import { Button } from "@/components/ui/button";
+import { assertDocumentPath, assertRevision, documentRevision, documentWriteQueue, SyncConflict } from "@/lib/document-sync";
 
 export const Route = createFileRoute("/_authenticated/app")({
   staticData: { sitemap: false },
@@ -85,6 +86,7 @@ function AppPage() {
     const PRIV = `data/users/${uid}/dados`;
     const st = { householdId: null as string | null, invite: null as string | null, last: {} as Record<string, string> };
     let alive = true;
+    const enqueue = documentWriteQueue();
 
     const post = (m: Record<string, unknown>) =>
       frame.current?.contentWindow?.postMessage({ __ctv: 1, ...m }, window.location.origin);
@@ -109,46 +111,60 @@ function AppPage() {
     }
     async function pushSnap(path: string, force = false) {
       try {
+        assertDocumentPath(path, uid);
         const row = path === HOUSE ? await loadHouse() : await loadPriv();
         if (!alive) return;
         const data = (row?.data ?? null) as unknown;
         const key = stableJson(data);
         if (!force && key === st.last[path]) return;
         st.last[path] = key;
-        post({ t: "snap", path, exists: !isEmpty(data), data: isEmpty(data) ? null : data });
+        post({ t: "snap", path, revision: documentRevision(data), exists: !isEmpty(data), data: isEmpty(data) ? null : data });
       } catch (e) {
         post({ t: "snaperr", path, error: e instanceof Error ? e.message : "erro" });
       }
     }
-    async function setDoc(path: string, data: unknown) {
+    async function setDoc(path: string, data: unknown, expected: unknown) {
+      assertDocumentPath(path, uid);
+      const current = path === HOUSE ? await loadHouse() : await loadPriv();
+      assertRevision(expected, current?.data ?? null);
       const json = data as Json;
       if (path === HOUSE) {
         if (!st.householdId) await loadHouse();
         if (st.householdId) {
-          const { error } = await supabase
+          const { data: written, error } = await supabase
             .from("households")
             .update({ data: json, updated_at: new Date().toISOString() })
-            .eq("id", st.householdId);
+            .eq("id", st.householdId)
+            .eq("data", JSON.stringify(current?.data))
+            .select("id");
           if (error) throw error;
+          if (!written?.length) throw new SyncConflict();
         } else {
           const { data: row, error } = await supabase
             .from("households")
             .insert({ owner_id: uid, data: json })
             .select("id, invite_code")
             .single();
-          if (error) throw error;
+          if (error) { if (error.code === "23505") throw new SyncConflict(); throw error; }
           st.householdId = row.id;
           st.invite = row.invite_code;
         }
       } else if (path === PRIV) {
-        const { error } = await supabase
-          .from("user_data")
-          .upsert({ user_id: uid, data: json, updated_at: new Date().toISOString() });
-        if (error) throw error;
+        if (current) {
+          const { data: written, error } = await supabase.from("user_data")
+            .update({ data: json, updated_at: new Date().toISOString() })
+            .eq("user_id", uid).eq("data", JSON.stringify(current.data)).select("user_id");
+          if (error) throw error;
+          if (!written?.length) throw new SyncConflict();
+        } else {
+          const { error } = await supabase.from("user_data").insert({ user_id: uid, data: json });
+          if (error) { if (error.code === "23505") throw new SyncConflict(); throw error; }
+        }
       } else {
         throw new Error("invalid_argument");
       }
       st.last[path] = stableJson(data);
+      return { revision: documentRevision(data) };
     }
 
     async function handle(op: string, args: Record<string, unknown>) {
@@ -165,8 +181,7 @@ function AppPage() {
           await pushSnap(String(args["path"]), true);
           return true;
         case "doc.set":
-          await setDoc(String(args["path"]), args["data"]);
-          return true;
+          return enqueue(String(args["path"]), () => setDoc(String(args["path"]), args["data"], args["revision"]));
         case "invite":
         case "invite.revoke": {
           if (!st.householdId) await loadHouse();
