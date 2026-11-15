@@ -55,6 +55,104 @@ export type Database = {
           },
         ]
       }
+      biz_contacts: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          kind: string
+          name: string
+          notes: string
+          org_id: string
+          phone: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string
+          id?: string
+          kind: string
+          name: string
+          notes?: string
+          org_id: string
+          phone?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          kind?: string
+          name?: string
+          notes?: string
+          org_id?: string
+          phone?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "biz_contacts_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      biz_entries: {
+        Row: {
+          amount: number
+          contact_id: string | null
+          created_at: string
+          description: string
+          due_on: string
+          id: string
+          kind: string
+          method: string
+          org_id: string
+          settled_at: string | null
+          status: string
+        }
+        Insert: {
+          amount: number
+          contact_id?: string | null
+          created_at?: string
+          description: string
+          due_on: string
+          id?: string
+          kind: string
+          method?: string
+          org_id: string
+          settled_at?: string | null
+          status?: string
+        }
+        Update: {
+          amount?: number
+          contact_id?: string | null
+          created_at?: string
+          description?: string
+          due_on?: string
+          id?: string
+          kind?: string
+          method?: string
+          org_id?: string
+          settled_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "biz_entries_org_id_contact_id_fkey"
+            columns: ["org_id", "contact_id"]
+            isOneToOne: false
+            referencedRelation: "biz_contacts"
+            referencedColumns: ["org_id", "id"]
+          },
+          {
+            foreignKeyName: "biz_entries_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hosp_charges: {
         Row: {
           amount: number
@@ -131,6 +229,57 @@ export type Database = {
             columns: ["org_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hosp_guest_links: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          org_id: string
+          reservation_id: string
+          revoked_at: string | null
+          submission: Json | null
+          submitted_at: string | null
+          token_hash: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at: string
+          id?: string
+          org_id: string
+          reservation_id: string
+          revoked_at?: string | null
+          submission?: Json | null
+          submitted_at?: string | null
+          token_hash: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          org_id?: string
+          reservation_id?: string
+          revoked_at?: string | null
+          submission?: Json | null
+          submitted_at?: string | null
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hosp_guest_links_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hosp_guest_links_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "hosp_reservations"
             referencedColumns: ["id"]
           },
         ]
@@ -360,6 +509,51 @@ export type Database = {
           },
         ]
       }
+      hosp_room_blocks: {
+        Row: {
+          active: boolean
+          ends_on: string
+          id: string
+          org_id: string
+          reason: string
+          room_id: string
+          starts_on: string
+        }
+        Insert: {
+          active?: boolean
+          ends_on: string
+          id?: string
+          org_id: string
+          reason: string
+          room_id: string
+          starts_on: string
+        }
+        Update: {
+          active?: boolean
+          ends_on?: string
+          id?: string
+          org_id?: string
+          reason?: string
+          room_id?: string
+          starts_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hosp_room_blocks_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hosp_room_blocks_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "hosp_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hosp_rooms: {
         Row: {
           amenities: string[]
@@ -517,6 +711,50 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      org_invites: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          created_by: string
+          expires_at: string
+          id: string
+          org_id: string
+          revoked_at: string | null
+          role: Database["public"]["Enums"]["org_role"]
+          token_hash: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          created_by: string
+          expires_at?: string
+          id?: string
+          org_id: string
+          revoked_at?: string | null
+          role: Database["public"]["Enums"]["org_role"]
+          token_hash: string
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          id?: string
+          org_id?: string
+          revoked_at?: string | null
+          role?: Database["public"]["Enums"]["org_role"]
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_invites_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       organization_members: {
         Row: {
@@ -881,6 +1119,21 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      biz_create_entry: {
+        Args: {
+          _amount: number
+          _contact: string
+          _description: string
+          _due: string
+          _kind: string
+          _org: string
+        }
+        Returns: string
+      }
+      biz_entry_status: {
+        Args: { _id: string; _method: string; _status: string }
+        Returns: undefined
+      }
       create_organization: {
         Args: { _kind: Database["public"]["Enums"]["org_kind"]; _name: string }
         Returns: string
@@ -890,6 +1143,16 @@ export type Database = {
       hosp_check_in: { Args: { _res: string }; Returns: undefined }
       hosp_check_out: { Args: { _res: string }; Returns: undefined }
       hosp_finish_task: { Args: { _task: string }; Returns: undefined }
+      hosp_guest_link_create: {
+        Args: { _reservation: string }
+        Returns: string
+      }
+      hosp_guest_link_info: { Args: { _token: string }; Returns: Json }
+      hosp_guest_link_revoke: { Args: { _id: string }; Returns: undefined }
+      hosp_guest_link_submit: {
+        Args: { _data: Json; _token: string }
+        Returns: undefined
+      }
       hosp_total: { Args: { _res: string }; Returns: number }
       invite_guard: { Args: never; Returns: undefined }
       invite_info: {
@@ -909,6 +1172,12 @@ export type Database = {
         }
         Returns: boolean
       }
+      org_invite_accept: { Args: { _token: string }; Returns: string }
+      org_invite_create: {
+        Args: { _org: string; _role: Database["public"]["Enums"]["org_role"] }
+        Returns: string
+      }
+      org_invite_revoke: { Args: { _id: string }; Returns: undefined }
       org_role_of: {
         Args: { _org: string }
         Returns: Database["public"]["Enums"]["org_role"]
