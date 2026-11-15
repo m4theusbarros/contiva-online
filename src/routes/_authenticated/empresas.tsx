@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
+import { z } from "zod";
 
 const KINDS = { hospitality: "Hospedagem", restaurant: "Restaurante", business: "Gestão empresarial" } as const;
 type Kind = keyof typeof KINDS;
@@ -13,6 +14,7 @@ const ROLES: Record<string, string> = { owner: "Dono", manager: "Gerente", finan
 
 export const Route = createFileRoute("/_authenticated/empresas")({
   staticData: { sitemap: false },
+  validateSearch: (s) => z.object({ tipo: z.enum(["hospitality", "restaurant", "business"]).optional() }).parse(s),
   head: () => ({
     meta: [
       { title: "Minhas empresas — Contiva" },
@@ -28,10 +30,11 @@ export const Route = createFileRoute("/_authenticated/empresas")({
 });
 
 function Empresas() {
+  const { tipo } = Route.useSearch();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [name, setName] = useState("");
-  const [kind, setKind] = useState<Kind>("hospitality");
+  const [kind, setKind] = useState<Kind>(tipo ?? "hospitality");
   const orgs = useQuery({
     queryKey: ["orgs"],
     queryFn: async () => {
@@ -54,9 +57,10 @@ function Empresas() {
   return (
     <main className="mx-auto max-w-3xl p-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Minhas empresas</h1>
+        <h1 className="text-2xl font-bold">{tipo ? KINDS[tipo] : "Minhas empresas"}</h1>
         <Link to="/app" className="text-sm text-muted-foreground underline">Voltar ao painel</Link>
       </div>
+      {tipo === "restaurant" && <p className="text-sm text-muted-foreground">O módulo Restaurante está em preparação. O cadastro da empresa já está disponível.</p>}
       <section className="space-y-3 border-y py-4">
         <h2 className="font-semibold">Nova empresa</h2>
         <form className="flex flex-col gap-3 sm:flex-row" onSubmit={(e) => { e.preventDefault(); if (name.trim()) create.mutate(); }}>
