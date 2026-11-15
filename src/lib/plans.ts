@@ -5,8 +5,8 @@ export type Billing = "mensal" | "anual";
 
 /** Public business offers; not yet connected to a payment catalog. */
 export const BUSINESS_PLANS = {
-  restaurant: { name: "Restaurante", monthly: 99.9, yearly: 799 },
-  hospitality: { name: "Hospedagem", monthly: 129.9, yearly: 999 },
+  restaurant: { name: "Restaurante", monthly: 59.9, yearly: 599, teamLimit: null },
+  hospitality: { name: "Hospedagem", monthly: 79.9, yearly: 799, teamLimit: null, roomLimit: null },
 } as const;
 
 export interface Plan {
