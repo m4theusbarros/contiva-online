@@ -73,10 +73,6 @@ function PrivacidadePage() {
             ferramentas de análise, que tratam dados apenas seguindo nossas instruções;
           </li>
           <li>
-            <strong>Assistente de IA:</strong> quando você usa o assistente financeiro, os dados
-            necessários para responder são processados por provedores de inteligência artificial;
-          </li>
-          <li>
             <strong>Autoridades:</strong> quando exigido por lei ou ordem judicial.
           </li>
         </ul>

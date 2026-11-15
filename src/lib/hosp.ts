@@ -1,0 +1,22 @@
+export type Res = { check_in: string; check_out: string; daily_rate: number; discount: number; fees: number; status: string };
+const day = (s: string) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+export const nights = (a: string, b: string) => Math.max(0, Math.round((day(b) - day(a)) / 864e5));
+export const resTotal = (r: Res, charges = 0) => nights(r.check_in, r.check_out) * Number(r.daily_rate) - Number(r.discount) + Number(r.fees) + charges;
+/** Paid = payments − refunds; balance = total − paid. */
+export const resBalance = (total: number, pays: { kind: string; amount: number }[]) =>
+  total - pays.reduce((s, p) => s + (p.kind === "refund" ? -1 : 1) * Number(p.amount), 0);
+/** Room-nights occupied in [from, to) ÷ (rooms × nights). Cancelled ignored. */
+export function occupancy(rs: Res[], rooms: number, from: string, to: string) {
+  const total = rooms * nights(from, to);
+  if (!total) return 0;
+  let used = 0;
+  for (const r of rs) {
+    if (r.status === "cancelled") continue;
+    const a = r.check_in > from ? r.check_in : from, b = r.check_out < to ? r.check_out : to;
+    used += nights(a, b);
+  }
+  return used / total;
+}
+export const overlaps = (a: { check_in: string; check_out: string }, b: { check_in: string; check_out: string }) =>
+  a.check_in < b.check_out && b.check_in < a.check_out;
+export const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });

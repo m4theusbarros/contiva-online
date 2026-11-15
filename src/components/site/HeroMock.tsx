@@ -79,10 +79,10 @@ export function HeroMock() {
 
       <div className="animate-float absolute -bottom-6 -right-4 hidden max-w-[15rem] rounded-2xl bg-deep p-3.5 text-deep-foreground shadow-lift sm:block" style={{ animationDelay: "1.5s" }}>
         <div className="flex items-center gap-2 text-xs font-semibold text-leaf">
-          <Sparkles className="h-4 w-4" /> Assistente
+          <Sparkles className="h-4 w-4" /> Fatura importada
         </div>
-        <p className="mt-1 text-xs text-deep-foreground/80">“Comprei um tênis de R$ 600 em 3x no cartão”</p>
-        <p className="mt-1.5 text-xs font-semibold">✓ 3 parcelas de R$ 200 lançadas</p>
+        <p className="mt-1 text-xs text-deep-foreground/80">12 compras organizadas por categoria</p>
+        <p className="mt-1.5 text-xs font-semibold">✓ Mercado, Transporte e Lazer</p>
       </div>
     </div>
   );

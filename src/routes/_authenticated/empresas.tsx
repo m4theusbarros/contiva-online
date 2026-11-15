@@ -71,7 +71,7 @@ function Empresas() {
           {orgs.data!.map((o) => (
             <Card key={o.id} className="p-4 flex justify-between">
               <div><p className="font-medium">{o.name}</p><p className="text-sm text-muted-foreground">{KINDS[o.kind as Kind]} · {o.organization_members.length} pessoa(s)</p></div>
-              <span className="text-sm">{ROLES[o.myRole ?? ""] ?? ""}</span>
+              <div className="flex items-center gap-3"><span className="text-sm">{ROLES[o.myRole ?? ""] ?? ""}</span>{o.kind === "hospitality" && <Link to="/hospedagem/$orgId" params={{ orgId: o.id }} className="text-sm font-medium text-primary underline">Abrir</Link>}</div>
             </Card>
           ))}
         </ul>

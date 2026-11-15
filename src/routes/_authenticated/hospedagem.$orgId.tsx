@@ -1,0 +1,369 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo, useState, type ReactNode } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { brl, nights, occupancy, resBalance, resTotal } from "@/lib/hosp";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const db = supabase as any;
+const ROOM_ST: Record<string, string> = { available: "Disponível", reserved: "Reservada", occupied: "Ocupada", cleaning: "Em limpeza", maintenance: "Em manutenção", blocked: "Bloqueada" };
+const RES_ST: Record<string, string> = { booked: "Reservada", checked_in: "Hospedado", checked_out: "Finalizada", cancelled: "Cancelada" };
+const CHARGE_CATS = ["Restaurante", "Bebidas", "Frigobar", "Lavanderia", "Serviços", "Produtos", "Outros"];
+const today = () => new Date().toISOString().slice(0, 10);
+const addDays = (s: string, n: number) => { const d = new Date(s + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const ERR: Record<string, string> = { hosp_no_overlap: "Esse quarto já está reservado nessas datas.", forbidden: "Seu papel não permite essa ação.", invalid_status: "Essa ação não vale para o status atual." };
+const errMsg = (e: { message?: string; code?: string } | null) => { const m = e?.message ?? ""; for (const k in ERR) if (m.includes(k)) return ERR[k]; if (e?.code === "42501" || m.includes("row-level")) return ERR["forbidden"]; return "Não foi possível salvar."; };
+
+export const Route = createFileRoute("/_authenticated/hospedagem/$orgId")({
+  staticData: { sitemap: false },
+  head: () => ({ meta: [
+    { title: "Hospedagem — Contiva" }, { name: "description", content: "Quartos, reservas, hóspedes e financeiro da sua hospedagem." },
+    { property: "og:title", content: "Hospedagem — Contiva" }, { property: "og:description", content: "Quartos, reservas, hóspedes e financeiro da sua hospedagem." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" },
+  ] }),
+  component: Hosp,
+});
+
+type Row = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+
+function useHosp(org: string) {
+  return useQuery({
+    queryKey: ["hosp", org],
+    queryFn: async () => {
+      const t = ["hosp_rooms", "hosp_rates", "hosp_guests", "hosp_reservations", "hosp_charges", "hosp_payments", "hosp_expenses", "hosp_tasks"];
+      const rs = await Promise.all([db.from("organizations").select("name").eq("id", org).single(), ...t.map((x) => db.from(x).select("*").eq("org_id", org))]);
+      const [o, rooms, rates, guests, res, charges, pays, exps, tasks] = rs;
+      if (o.error || rooms.error) throw o.error ?? rooms.error;
+      return { name: o.data.name as string, rooms: (rooms.data ?? []) as Row[], rates: (rates.data ?? []) as Row[], guests: (guests.data ?? []) as Row[], guestsHidden: !!guests.error,
+        res: (res.data ?? []) as Row[], charges: (charges.data ?? []) as Row[], pays: (pays.data ?? []) as Row[], exps: (exps.data ?? []) as Row[], tasks: (tasks.data ?? []) as Row[] };
+    },
+  });
+}
+
+function Hosp() {
+  const { orgId } = Route.useParams();
+  const q = useHosp(orgId);
+  const qc = useQueryClient();
+  const reload = () => qc.invalidateQueries({ queryKey: ["hosp", orgId] });
+  if (q.isLoading) return <main className="p-6 text-muted-foreground">Carregando…</main>;
+  if (q.error || !q.data) return <main className="p-6 text-destructive">Não foi possível abrir esta empresa.</main>;
+  const d = q.data;
+  const p = { d, org: orgId, reload };
+  return (
+    <main className="mx-auto max-w-6xl space-y-4 p-4 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div><p className="text-sm text-muted-foreground">Contiva Hospedagem</p><h1 className="text-2xl font-bold">{d.name}</h1></div>
+        <Link to="/empresas" className="text-sm text-muted-foreground underline">Minhas empresas</Link>
+      </div>
+      <Tabs defaultValue="painel">
+        <TabsList className="flex h-auto w-full flex-wrap justify-start">
+          {([["painel", "Painel"], ["reservas", "Reservas"], ["calendario", "Calendário"], ["quartos", "Quartos"], ["hospedes", "Hóspedes"], ["limpeza", "Limpeza e manutenção"], ["financeiro", "Financeiro"], ["relatorios", "Relatórios"]] as const).map(([v, l]) => <TabsTrigger key={v} value={v}>{l}</TabsTrigger>)}
+        </TabsList>
+        <TabsContent value="painel"><Painel {...p} /></TabsContent>
+        <TabsContent value="reservas"><Reservas {...p} /></TabsContent>
+        <TabsContent value="calendario"><Calendario {...p} /></TabsContent>
+        <TabsContent value="quartos"><Quartos {...p} /></TabsContent>
+        <TabsContent value="hospedes"><Hospedes {...p} /></TabsContent>
+        <TabsContent value="limpeza"><Limpeza {...p} /></TabsContent>
+        <TabsContent value="financeiro"><Financeiro {...p} /></TabsContent>
+        <TabsContent value="relatorios"><Relatorios {...p} /></TabsContent>
+      </Tabs>
+    </main>
+  );
+}
+type P = { d: NonNullable<ReturnType<typeof useHosp>["data"]>; org: string; reload: () => void };
+
+const Stat = ({ l, v }: { l: string; v: ReactNode }) => <Card className="p-3"><p className="text-xs text-muted-foreground">{l}</p><p className="text-lg font-semibold">{v}</p></Card>;
+const Field = ({ l, children }: { l: string; children: ReactNode }) => <label className="flex flex-col gap-1 text-xs text-muted-foreground">{l}{children}</label>;
+const Sel = (props: React.SelectHTMLAttributes<HTMLSelectElement>) => <select {...props} className="h-9 rounded-md border border-input bg-background px-2 text-sm text-foreground" />;
+const Bars = ({ items }: { items: [string, number][] }) => { const max = Math.max(1, ...items.map((i) => i[1])); return (
+  <div className="space-y-1">{items.map(([k, v]) => <div key={k} className="flex items-center gap-2 text-xs"><span className="w-28 truncate">{k}</span><div className="h-3 flex-1 rounded bg-muted"><div className="h-3 rounded bg-primary" style={{ width: `${(v / max) * 100}%` }} /></div><span className="w-24 text-right">{brl(v)}</span></div>)}</div>); };
+
+function money(d: P["d"]) {
+  const chargeBy = (id: string) => d.charges.filter((c) => c.reservation_id === id).reduce((s, c) => s + Number(c.amount), 0);
+  const total = (r: Row) => resTotal(r as never, chargeBy(r.id));
+  const paysOf = (id: string) => d.pays.filter((p) => p.reservation_id === id) as { kind: string; amount: number }[];
+  return { chargeBy, total, paysOf, balance: (r: Row) => resBalance(r.status === "cancelled" ? 0 : total(r), paysOf(r.id)) };
+}
+const inRange = (iso: string, a: string, b: string) => iso.slice(0, 10) >= a && iso.slice(0, 10) <= b;
+function Period({ a, b, set }: { a: string; b: string; set: (a: string, b: string) => void }) {
+  return <div className="flex flex-wrap items-end gap-2">
+    <Field l="De"><Input type="date" value={a} onChange={(e) => set(e.target.value, b)} /></Field>
+    <Field l="Até"><Input type="date" value={b} onChange={(e) => set(a, e.target.value)} /></Field>
+    {[["Hoje", 0], ["7 dias", 6], ["30 dias", 29]].map(([l, n]) => <Button key={l} size="sm" variant="outline" onClick={() => set(addDays(today(), -(n as number)), today())}>{l}</Button>)}
+  </div>;
+}
+
+function Painel({ d }: P) {
+  const [a, setA] = useState(addDays(today(), -29)); const [b, setB] = useState(today());
+  const m = money(d); const t = today();
+  const sumPays = (x: string, y: string) => d.pays.filter((p) => inRange(p.paid_at, x, y)).reduce((s, p) => s + (p.kind === "refund" ? -1 : 1) * Number(p.amount), 0);
+  const active = d.res.filter((r) => r.status !== "cancelled");
+  const st = (s: string) => d.rooms.filter((r) => r.status === s).length;
+  const closed = active.filter((r) => inRange(r.check_in, a, b));
+  const ticket = closed.length ? closed.reduce((s, r) => s + m.total(r), 0) / closed.length : 0;
+  const revenue = sumPays(a, b);
+  return <div className="space-y-4">
+    <Period a={a} b={b} set={(x, y) => { setA(x); setB(y); }} />
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <Stat l="Total de quartos" v={d.rooms.length} /><Stat l="Ocupados" v={st("occupied")} /><Stat l="Disponíveis" v={st("available")} /><Stat l="Em manutenção" v={st("maintenance")} />
+      <Stat l="Taxa de ocupação (período)" v={`${Math.round(occupancy(d.res as never, d.rooms.length, a, addDays(b, 1)) * 100)}%`} />
+      <Stat l="Reservas feitas hoje" v={d.res.filter((r) => r.created_at.slice(0, 10) === t).length} />
+      <Stat l="Check-ins previstos hoje" v={active.filter((r) => r.check_in === t && r.status === "booked").length} />
+      <Stat l="Check-outs previstos hoje" v={active.filter((r) => r.check_out === t && r.status === "checked_in").length} />
+      <Stat l="Receita hoje" v={brl(sumPays(t, t))} /><Stat l="Receita 7 dias" v={brl(sumPays(addDays(t, -6), t))} /><Stat l="Receita 30 dias" v={brl(sumPays(addDays(t, -29), t))} />
+      <Stat l="Receita no período" v={brl(revenue)} />
+      <Stat l="Receita por quarto" v={brl(d.rooms.length ? revenue / d.rooms.length : 0)} /><Stat l="Canceladas no período" v={d.res.filter((r) => r.status === "cancelled" && inRange(r.check_in, a, b)).length} />
+      <Stat l="Ticket médio" v={brl(ticket)} />
+    </div>
+    <Card className="p-4"><h3 className="mb-2 font-semibold">Receita por dia (pagamentos recebidos)</h3>
+      <Bars items={Array.from({ length: Math.min(31, nights(a, addDays(b, 1))) }, (_, i) => { const x = addDays(b, -i); return [x.slice(8, 10) + "/" + x.slice(5, 7), sumPays(x, x)] as [string, number]; }).reverse()} />
+    </Card>
+  </div>;
+}
+
+function Reservas({ d, org, reload }: P) {
+  const m = money(d);
+  const [f, setF] = useState({ room_id: "", guest_id: "", check_in: today(), check_out: addDays(today(), 1), adults: 1, children: 0, daily_rate: "", discount: 0, fees: 0, payment_method: "", notes: "" });
+  const [open, setOpen] = useState<string | null>(null);
+  const rateFor = (room: string, date: string) => { const r = d.rates.find((x) => x.room_id === room && x.starts_on <= date && x.ends_on >= date); return r ? Number(r.rate) : Number(d.rooms.find((x) => x.id === room)?.base_rate ?? 0); };
+  const rate = f.daily_rate === "" ? rateFor(f.room_id, f.check_in) : Number(f.daily_rate);
+  const save = async () => {
+    if (!f.room_id || !f.guest_id) { toast.error("Escolha o quarto e o hóspede."); return; }
+    const room = d.rooms.find((x) => x.id === f.room_id)!;
+    if (f.adults + f.children > room.max_guests) { toast.error(`Esse quarto aceita até ${room.max_guests} hóspedes.`); return; }
+    const { error } = await db.from("hosp_reservations").insert({ ...f, org_id: org, daily_rate: rate });
+    if (error) { toast.error(errMsg(error)); return; }
+    toast.success("Reserva criada."); reload();
+  };
+  const act = async (fn: () => Promise<{ error: unknown }>, ok: string) => { const { error } = await fn(); if (error) toast.error(errMsg(error as never)); else { toast.success(ok); reload(); } };
+  const guest = (id: string) => d.guests.find((g) => g.id === id)?.full_name ?? "Hóspede";
+  const room = (id: string) => d.rooms.find((g) => g.id === id)?.name ?? "";
+  const list = [...d.res].sort((x, y) => (y.check_in as string).localeCompare(x.check_in));
+  return <div className="space-y-4">
+    <Card className="space-y-3 p-4"><h3 className="font-semibold">Nova reserva</h3>
+      {d.rooms.length === 0 || d.guests.length === 0 ? <p className="text-sm text-muted-foreground">Cadastre primeiro um quarto e um hóspede.</p> : <>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <Field l="Quarto"><Sel value={f.room_id} onChange={(e) => setF({ ...f, room_id: e.target.value, daily_rate: "" })}><option value="">Escolha</option>{d.rooms.map((r) => <option key={r.id} value={r.id}>{r.name} {r.number}</option>)}</Sel></Field>
+        <Field l="Hóspede"><Sel value={f.guest_id} onChange={(e) => setF({ ...f, guest_id: e.target.value })}><option value="">Escolha</option>{d.guests.map((g) => <option key={g.id} value={g.id}>{g.full_name}</option>)}</Sel></Field>
+        <Field l="Entrada"><Input type="date" value={f.check_in} onChange={(e) => setF({ ...f, check_in: e.target.value })} /></Field>
+        <Field l="Saída"><Input type="date" value={f.check_out} onChange={(e) => setF({ ...f, check_out: e.target.value })} /></Field>
+        <Field l="Adultos"><Input type="number" min={1} value={f.adults} onChange={(e) => setF({ ...f, adults: +e.target.value })} /></Field>
+        <Field l="Crianças"><Input type="number" min={0} value={f.children} onChange={(e) => setF({ ...f, children: +e.target.value })} /></Field>
+        <Field l="Diária (R$)"><Input type="number" min={0} step="0.01" value={f.daily_rate === "" ? rate : f.daily_rate} onChange={(e) => setF({ ...f, daily_rate: e.target.value })} /></Field>
+        <Field l="Desconto (R$)"><Input type="number" min={0} step="0.01" value={f.discount} onChange={(e) => setF({ ...f, discount: +e.target.value })} /></Field>
+        <Field l="Taxas adicionais (R$)"><Input type="number" min={0} step="0.01" value={f.fees} onChange={(e) => setF({ ...f, fees: +e.target.value })} /></Field>
+        <Field l="Forma de pagamento"><Input value={f.payment_method} onChange={(e) => setF({ ...f, payment_method: e.target.value })} placeholder="Pix, cartão…" /></Field>
+        <Field l="Observações"><Input value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></Field>
+      </div>
+      <div className="flex items-center justify-between"><p className="text-sm">{nights(f.check_in, f.check_out)} diária(s) · Total {brl(nights(f.check_in, f.check_out) * rate - f.discount + f.fees)}</p><Button onClick={save}>Salvar reserva</Button></div></>}
+    </Card>
+    <div className="space-y-2">{list.map((r) => { const tot = m.total(r); const bal = m.balance(r); return <Card key={r.id} className="p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div><p className="font-medium">{guest(r.guest_id)} · {room(r.room_id)}</p><p className="text-xs text-muted-foreground">{r.check_in.split("-").reverse().join("/")} → {r.check_out.split("-").reverse().join("/")} · {r.adults} adulto(s), {r.children} criança(s) · {RES_ST[r.status]}</p></div>
+        <div className="text-right text-sm"><p>Total {brl(tot)}</p><p className={bal > 0.004 ? "text-destructive" : "text-muted-foreground"}>Saldo {brl(bal)}</p></div>
+      </div>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {r.status === "booked" && <Button size="sm" onClick={() => act(() => db.rpc("hosp_check_in", { _res: r.id }), "Check-in feito.")}>Fazer check-in</Button>}
+        {r.status === "checked_in" && <Button size="sm" onClick={() => { if (bal > 0.004 && !confirm(`Ainda há ${brl(bal)} pendente. Fazer check-out mesmo assim?`)) return; act(() => db.rpc("hosp_check_out", { _res: r.id }), "Check-out feito; quarto enviado para limpeza."); }}>Fazer check-out</Button>}
+        {r.status === "booked" && <Button size="sm" variant="outline" onClick={() => confirm("Cancelar esta reserva?") && act(() => db.from("hosp_reservations").update({ status: "cancelled", cancelled_at: new Date().toISOString() }).eq("id", r.id), "Reserva cancelada.")}>Cancelar</Button>}
+        <Button size="sm" variant="ghost" onClick={() => setOpen(open === r.id ? null : r.id)}>{open === r.id ? "Fechar conta" : "Conta do hóspede"}</Button>
+      </div>
+      {open === r.id && <Conta r={r} d={d} org={org} reload={reload} />}
+    </Card>; })}</div>
+  </div>;
+}
+
+function Conta({ r, d, org, reload }: P & { r: Row }) {
+  const [c, setC] = useState({ category: "Frigobar", description: "", amount: "" });
+  const [p, setP] = useState({ kind: "payment", method: r.payment_method || "Pix", amount: "", fee: "" });
+  const charges = d.charges.filter((x) => x.reservation_id === r.id); const pays = d.pays.filter((x) => x.reservation_id === r.id);
+  const add = async (t: string, v: Row) => { const { error } = await db.from(t).insert({ ...v, org_id: org, reservation_id: r.id }); if (error) toast.error(errMsg(error)); else { toast.success("Lançado."); reload(); } };
+  return <div className="mt-3 grid gap-3 border-t pt-3 sm:grid-cols-2">
+    <div className="space-y-2"><p className="text-sm font-semibold">Consumos · {nights(r.check_in, r.check_out)} diária(s) de {brl(Number(r.daily_rate))}</p>
+      {charges.map((x) => <p key={x.id} className="text-xs">{x.category} — {x.description} · {brl(Number(x.amount))}</p>)}
+      {r.status !== "cancelled" && r.status !== "checked_out" && <div className="flex flex-wrap gap-1">
+        <Sel value={c.category} onChange={(e) => setC({ ...c, category: e.target.value })}>{CHARGE_CATS.map((x) => <option key={x}>{x}</option>)}</Sel>
+        <Input className="w-32" placeholder="Descrição" value={c.description} onChange={(e) => setC({ ...c, description: e.target.value })} />
+        <Input className="w-24" type="number" step="0.01" placeholder="R$" value={c.amount} onChange={(e) => setC({ ...c, amount: e.target.value })} />
+        <Button size="sm" onClick={() => +c.amount > 0 && add("hosp_charges", { ...c, amount: +c.amount }).then(() => setC({ ...c, description: "", amount: "" }))}>Lançar</Button></div>}
+    </div>
+    <div className="space-y-2"><p className="text-sm font-semibold">Pagamentos e estornos</p>
+      {pays.map((x) => <p key={x.id} className="text-xs">{x.kind === "refund" ? "Estorno" : "Pagamento"} · {x.method} · {brl(Number(x.amount))}{Number(x.fee) ? ` (taxa ${brl(Number(x.fee))})` : ""} · {new Date(x.paid_at).toLocaleDateString("pt-BR")}</p>)}
+      <div className="flex flex-wrap gap-1">
+        <Sel value={p.kind} onChange={(e) => setP({ ...p, kind: e.target.value })}><option value="payment">Pagamento</option><option value="refund">Estorno/reembolso</option></Sel>
+        <Input className="w-24" placeholder="Forma" value={p.method} onChange={(e) => setP({ ...p, method: e.target.value })} />
+        <Input className="w-24" type="number" step="0.01" placeholder="R$" value={p.amount} onChange={(e) => setP({ ...p, amount: e.target.value })} />
+        <Input className="w-20" type="number" step="0.01" placeholder="Taxa" value={p.fee} onChange={(e) => setP({ ...p, fee: e.target.value })} />
+        <Button size="sm" onClick={() => +p.amount > 0 && add("hosp_payments", { kind: p.kind, method: p.method, amount: +p.amount, fee: +p.fee || 0 }).then(() => setP({ ...p, amount: "", fee: "" }))}>Registrar</Button></div>
+      <p className="text-xs text-muted-foreground">Pagamentos não podem ser apagados; para corrigir, registre um estorno.</p>
+    </div>
+  </div>;
+}
+
+function Calendario({ d }: P) {
+  const [start, setStart] = useState(today()); const days = Array.from({ length: 14 }, (_, i) => addDays(start, i));
+  const at = (room: string, day: string) => d.res.find((r) => r.room_id === room && r.status !== "cancelled" && r.check_in <= day && r.check_out > day);
+  const guest = (id: string) => d.guests.find((g) => g.id === id)?.full_name ?? "Reservado";
+  return <Card className="space-y-2 overflow-x-auto p-3">
+    <div className="flex items-center gap-2"><Button size="sm" variant="outline" onClick={() => setStart(addDays(start, -7))}>‹ Semana</Button><Input type="date" className="w-40" value={start} onChange={(e) => setStart(e.target.value)} /><Button size="sm" variant="outline" onClick={() => setStart(addDays(start, 7))}>Semana ›</Button></div>
+    <table className="text-xs"><thead><tr><th className="p-1 text-left">Quarto</th>{days.map((x) => <th key={x} className="w-16 p-1">{x.slice(8)}/{x.slice(5, 7)}</th>)}</tr></thead>
+      <tbody>{d.rooms.map((rm) => <tr key={rm.id}><td className="whitespace-nowrap p-1 font-medium">{rm.name}</td>{days.map((x) => { const r = at(rm.id, x); return <td key={x} className="p-0.5"><div title={r ? guest(r.guest_id) : ""} className={`h-7 truncate rounded px-1 leading-7 ${r ? (r.status === "checked_in" ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground") : "bg-muted"}`}>{r && (r.check_in === x || x === start) ? guest(r.guest_id).split(" ")[0] : ""}</div></td>; })}</tr>)}</tbody></table>
+    <p className="text-xs text-muted-foreground">Verde escuro: hospedado agora · claro: reservado.</p>
+  </Card>;
+}
+
+function Quartos({ d, org, reload }: P) {
+  const blank = { name: "", number: "", category: "Quarto", beds: 1, max_guests: 2, amenities: "", base_rate: 0, photos: "", notes: "" };
+  const [f, setF] = useState(blank); const [rate, setRate] = useState({ room_id: "", starts_on: today(), ends_on: addDays(today(), 30), rate: "" });
+  const save = async () => {
+    if (!f.name.trim()) { toast.error("Dê um nome ao quarto."); return; }
+    const { error } = await db.from("hosp_rooms").insert({ ...f, org_id: org, amenities: f.amenities.split(",").map((s) => s.trim()).filter(Boolean), photos: f.photos.split(/\s+|,/).filter((s) => /^https:\/\//.test(s)) });
+    if (error) { toast.error(errMsg(error)); return; } setF(blank); toast.success("Quarto cadastrado."); reload();
+  };
+  const setStatus = async (id: string, status: string) => { const { error } = await db.from("hosp_rooms").update({ status }).eq("id", id); if (error) toast.error(errMsg(error)); else reload(); };
+  const addRate = async () => { const { error } = await db.from("hosp_rates").insert({ ...rate, rate: +rate.rate, org_id: org }); if (error) toast.error(errMsg(error)); else { toast.success("Tarifa salva."); reload(); } };
+  return <div className="space-y-4">
+    <Card className="space-y-3 p-4"><h3 className="font-semibold">Nova acomodação</h3>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <Field l="Nome"><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Suíte Mar" /></Field>
+        <Field l="Número"><Input value={f.number} onChange={(e) => setF({ ...f, number: e.target.value })} /></Field>
+        <Field l="Categoria"><Sel value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>{["Quarto", "Suíte", "Chalé", "Dormitório", "Apartamento"].map((x) => <option key={x}>{x}</option>)}</Sel></Field>
+        <Field l="Diária padrão (R$)"><Input type="number" min={0} step="0.01" value={f.base_rate} onChange={(e) => setF({ ...f, base_rate: +e.target.value })} /></Field>
+        <Field l="Camas"><Input type="number" min={0} value={f.beds} onChange={(e) => setF({ ...f, beds: +e.target.value })} /></Field>
+        <Field l="Máx. hóspedes"><Input type="number" min={1} value={f.max_guests} onChange={(e) => setF({ ...f, max_guests: +e.target.value })} /></Field>
+        <Field l="Comodidades (vírgula)"><Input value={f.amenities} onChange={(e) => setF({ ...f, amenities: e.target.value })} placeholder="Wi-Fi, ar, frigobar" /></Field>
+        <Field l="Links das fotos"><Input value={f.photos} onChange={(e) => setF({ ...f, photos: e.target.value })} placeholder="https://…" /></Field>
+      </div><Button onClick={save}>Cadastrar</Button>
+    </Card>
+    <Card className="space-y-2 p-4"><h3 className="font-semibold">Tarifa por período</h3>
+      <div className="flex flex-wrap items-end gap-2">
+        <Field l="Quarto"><Sel value={rate.room_id} onChange={(e) => setRate({ ...rate, room_id: e.target.value })}><option value="">Escolha</option>{d.rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Sel></Field>
+        <Field l="De"><Input type="date" value={rate.starts_on} onChange={(e) => setRate({ ...rate, starts_on: e.target.value })} /></Field>
+        <Field l="Até"><Input type="date" value={rate.ends_on} onChange={(e) => setRate({ ...rate, ends_on: e.target.value })} /></Field>
+        <Field l="Diária (R$)"><Input type="number" step="0.01" value={rate.rate} onChange={(e) => setRate({ ...rate, rate: e.target.value })} /></Field>
+        <Button onClick={() => rate.room_id && +rate.rate >= 0 && addRate()}>Salvar tarifa</Button></div>
+    </Card>
+    <div className="grid gap-2 sm:grid-cols-2">{d.rooms.map((r) => <Card key={r.id} className="space-y-1 p-3">
+      {r.photos?.[0] && <img src={r.photos[0]} alt={r.name} className="h-32 w-full rounded object-cover" loading="lazy" />}
+      <div className="flex justify-between"><p className="font-medium">{r.name} {r.number && `· nº ${r.number}`}</p><Sel value={r.status} onChange={(e) => setStatus(r.id, e.target.value)}>{Object.entries(ROOM_ST).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Sel></div>
+      <p className="text-xs text-muted-foreground">{r.category} · {r.beds} cama(s) · até {r.max_guests} · {brl(Number(r.base_rate))}/noite</p>
+      {r.amenities?.length > 0 && <p className="text-xs">{r.amenities.join(" · ")}</p>}
+      {d.rates.filter((x) => x.room_id === r.id).map((x) => <p key={x.id} className="text-xs text-muted-foreground">{x.starts_on.split("-").reverse().join("/")}–{x.ends_on.split("-").reverse().join("/")}: {brl(Number(x.rate))}</p>)}
+    </Card>)}</div>
+  </div>;
+}
+
+function Hospedes({ d, org, reload }: P) {
+  const blank = { full_name: "", document: "", phone: "", email: "", address: "", birth_date: "", preferences: "", notes: "" };
+  const [f, setF] = useState(blank); const [s, setS] = useState("");
+  const m = money(d);
+  if (d.guestsHidden) return <p className="p-4 text-sm text-muted-foreground">Seu papel nesta empresa não permite ver dados de hóspedes.</p>;
+  const save = async () => { if (!f.full_name.trim()) { toast.error("Informe o nome."); return; } const { error } = await db.from("hosp_guests").insert({ ...f, birth_date: f.birth_date || null, org_id: org }); if (error) { toast.error(errMsg(error)); return; } setF(blank); toast.success("Hóspede cadastrado."); reload(); };
+  const norm = (x: string) => x.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const list = d.guests.filter((g) => !s || norm(`${g.full_name} ${g.document} ${g.phone} ${g.email}`).includes(norm(s)));
+  return <div className="space-y-4">
+    <Card className="space-y-3 p-4"><h3 className="font-semibold">Novo hóspede</h3>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {([["full_name", "Nome completo"], ["document", "CPF ou documento"], ["phone", "Telefone"], ["email", "E-mail"], ["address", "Endereço"], ["preferences", "Preferências"], ["notes", "Observações"]] as const).map(([k, l]) => <Field key={k} l={l}><Input value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></Field>)}
+        <Field l="Nascimento"><Input type="date" value={f.birth_date} onChange={(e) => setF({ ...f, birth_date: e.target.value })} /></Field>
+      </div><Button onClick={save}>Cadastrar</Button>
+    </Card>
+    <Input placeholder="Buscar por nome, documento, telefone ou e-mail" value={s} onChange={(e) => setS(e.target.value)} />
+    <div className="space-y-2">{list.map((g) => { const st = d.res.filter((r) => r.guest_id === g.id && r.status !== "cancelled"); return <Card key={g.id} className="p-3">
+      <p className="font-medium">{g.full_name}</p><p className="text-xs text-muted-foreground">{[g.document, g.phone, g.email].filter(Boolean).join(" · ")}</p>
+      {g.preferences && <p className="text-xs">Preferências: {g.preferences}</p>}
+      <p className="text-xs">{st.length} hospedagem(ns) · {brl(st.reduce((x, r) => x + m.total(r), 0))}</p>
+    </Card>; })}</div>
+  </div>;
+}
+
+function Limpeza({ d, org, reload }: P) {
+  const [f, setF] = useState({ room_id: "", kind: "maintenance", assignee: "", description: "" });
+  const room = (id: string) => d.rooms.find((r) => r.id === id)?.name ?? "";
+  const add = async () => { if (!f.room_id) { toast.error("Escolha o quarto."); return; } const { error } = await db.from("hosp_tasks").insert({ ...f, org_id: org }); if (error) { toast.error(errMsg(error)); return; }
+    await db.from("hosp_rooms").update({ status: f.kind === "cleaning" ? "cleaning" : "maintenance" }).eq("id", f.room_id); toast.success("Tarefa aberta."); reload(); };
+  const start = async (id: string) => { await db.from("hosp_tasks").update({ status: "in_progress" }).eq("id", id); reload(); };
+  const done = async (id: string) => { const { error } = await db.rpc("hosp_finish_task", { _task: id }); if (error) toast.error(errMsg(error)); else { toast.success("Concluída; quarto liberado."); reload(); } };
+  const tasks = [...d.tasks].sort((a, b) => (b.opened_at as string).localeCompare(a.opened_at));
+  return <div className="space-y-4">
+    <Card className="flex flex-wrap items-end gap-2 p-4">
+      <Field l="Quarto"><Sel value={f.room_id} onChange={(e) => setF({ ...f, room_id: e.target.value })}><option value="">Escolha</option>{d.rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Sel></Field>
+      <Field l="Tipo"><Sel value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}><option value="cleaning">Limpeza</option><option value="maintenance">Manutenção</option></Sel></Field>
+      <Field l="Responsável"><Input value={f.assignee} onChange={(e) => setF({ ...f, assignee: e.target.value })} /></Field>
+      <Field l="Descrição"><Input value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
+      <Button onClick={add}>Abrir tarefa</Button>
+    </Card>
+    {(["open", "in_progress", "done"] as const).map((s) => <div key={s} className="space-y-2"><h3 className="font-semibold">{{ open: "A fazer", in_progress: "Em andamento", done: "Concluídas (histórico)" }[s]}</h3>
+      {tasks.filter((t) => t.status === s).map((t) => <Card key={t.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
+        <div><p>{t.kind === "cleaning" ? "Limpeza" : "Manutenção"} · {room(t.room_id)} {t.description && `— ${t.description}`}</p><p className="text-xs text-muted-foreground">{t.assignee || "Sem responsável"} · aberta {new Date(t.opened_at).toLocaleString("pt-BR")}{t.closed_at ? ` · concluída ${new Date(t.closed_at).toLocaleString("pt-BR")}` : ""}</p></div>
+        {s === "open" && <Button size="sm" variant="outline" onClick={() => start(t.id)}>Iniciar</Button>}
+        {s !== "done" && <Button size="sm" onClick={() => done(t.id)}>Concluir</Button>}
+      </Card>)}</div>)}
+  </div>;
+}
+
+function Financeiro({ d, org, reload }: P) {
+  const [a, setA] = useState(addDays(today(), -29)); const [b, setB] = useState(today());
+  const [e, setE] = useState({ category: "Operacional", description: "", amount: "", spent_on: today() });
+  const m = money(d);
+  const pays = d.pays.filter((p) => inRange(p.paid_at, a, b));
+  const recv = pays.filter((p) => p.kind === "payment").reduce((s, p) => s + Number(p.amount), 0);
+  const refunds = pays.filter((p) => p.kind === "refund").reduce((s, p) => s + Number(p.amount), 0);
+  const fees = pays.reduce((s, p) => s + Number(p.fee), 0);
+  const exps = d.exps.filter((x) => inRange(x.spent_on, a, b)); const expT = exps.reduce((s, x) => s + Number(x.amount), 0);
+  const resIn = d.res.filter((r) => r.status !== "cancelled" && inRange(r.check_in, a, b));
+  const stay = resIn.reduce((s, r) => s + resTotal(r as never, 0), 0); const extra = resIn.reduce((s, r) => s + m.chargeBy(r.id), 0);
+  const pending = d.res.filter((r) => r.status !== "cancelled").reduce((s, r) => s + Math.max(0, m.balance(r)), 0);
+  const add = async () => { if (!(+e.amount > 0)) return; const { error } = await db.from("hosp_expenses").insert({ ...e, amount: +e.amount, org_id: org }); if (error) { toast.error(errMsg(error)); return; } toast.success("Despesa lançada."); setE({ ...e, description: "", amount: "" }); reload(); };
+  return <div className="space-y-4">
+    <Period a={a} b={b} set={(x, y) => { setA(x); setB(y); }} />
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <Stat l="Receita de hospedagem (reservas)" v={brl(stay)} /><Stat l="Receitas adicionais" v={brl(extra)} />
+      <Stat l="Pagamentos recebidos" v={brl(recv)} /><Stat l="Estornos e reembolsos" v={brl(refunds)} />
+      <Stat l="Taxas de pagamento" v={brl(fees)} /><Stat l="Despesas operacionais" v={brl(expT)} />
+      <Stat l="Valores pendentes (todas)" v={brl(pending)} /><Stat l="Resultado (caixa)" v={brl(recv - refunds - fees - expT)} />
+    </div>
+    <p className="text-xs text-muted-foreground">O caixa conta só o dinheiro recebido; a receita por reserva mostra o que foi vendido. Um não soma no outro, então não há duplicidade.</p>
+    <Card className="flex flex-wrap items-end gap-2 p-4"><h3 className="w-full font-semibold">Nova despesa</h3>
+      <Field l="Categoria"><Sel value={e.category} onChange={(x) => setE({ ...e, category: x.target.value })}>{["Operacional", "Limpeza", "Manutenção", "Pessoal", "Energia e água", "Marketing", "Outros"].map((x) => <option key={x}>{x}</option>)}</Sel></Field>
+      <Field l="Descrição"><Input value={e.description} onChange={(x) => setE({ ...e, description: x.target.value })} /></Field>
+      <Field l="Valor"><Input type="number" step="0.01" value={e.amount} onChange={(x) => setE({ ...e, amount: x.target.value })} /></Field>
+      <Field l="Data"><Input type="date" value={e.spent_on} onChange={(x) => setE({ ...e, spent_on: x.target.value })} /></Field>
+      <Button onClick={add}>Lançar</Button></Card>
+    <Card className="p-4"><h3 className="mb-2 font-semibold">Fluxo de caixa</h3>
+      {[...pays.map((p) => ({ dt: p.paid_at.slice(0, 10), l: p.kind === "refund" ? `Estorno · ${p.method}` : `Recebimento · ${p.method}`, v: (p.kind === "refund" ? -1 : 1) * Number(p.amount) - Number(p.fee) })), ...exps.map((x) => ({ dt: x.spent_on, l: `${x.category} · ${x.description}`, v: -Number(x.amount) }))]
+        .sort((x, y) => y.dt.localeCompare(x.dt)).map((x, i) => <p key={i} className="flex justify-between text-xs"><span>{x.dt.split("-").reverse().join("/")} — {x.l}</span><span className={x.v < 0 ? "text-destructive" : ""}>{brl(x.v)}</span></p>)}
+    </Card>
+  </div>;
+}
+
+function Relatorios({ d }: P) {
+  const [a, setA] = useState(addDays(today(), -89)); const [b, setB] = useState(today());
+  const m = money(d);
+  const rs = d.res.filter((r) => inRange(r.check_in, a, b)); const ok = rs.filter((r) => r.status !== "cancelled");
+  const byRoom = useMemo(() => d.rooms.map((rm) => { const x = ok.filter((r) => r.room_id === rm.id); return { rm, rev: x.reduce((s, r) => s + m.total(r), 0), n: x.reduce((s, r) => s + nights(r.check_in, r.check_out), 0), occ: occupancy(d.res.filter((r) => r.room_id === rm.id) as never, 1, a, addDays(b, 1)) }; }), [d, a, b]); // eslint-disable-line react-hooks/exhaustive-deps
+  const byMonth: Record<string, number> = {}; ok.forEach((r) => { const k = r.check_in.slice(0, 7); byMonth[k] = (byMonth[k] ?? 0) + m.total(r); });
+  const counts: Record<string, number> = {}; d.res.filter((r) => r.status !== "cancelled").forEach((r) => (counts[r.guest_id] = (counts[r.guest_id] ?? 0) + 1));
+  const recurring = d.guests.filter((g) => (counts[g.id] ?? 0) > 1);
+  const expBy: Record<string, number> = {}; d.exps.filter((x) => inRange(x.spent_on, a, b)).forEach((x) => (expBy[x.category] = (expBy[x.category] ?? 0) + Number(x.amount)));
+  const cash = d.pays.filter((p) => inRange(p.paid_at, a, b)).reduce((s, p) => s + (p.kind === "refund" ? -1 : 1) * Number(p.amount) - Number(p.fee), 0);
+  const expT = Object.values(expBy).reduce((s, v) => s + v, 0);
+  return <div className="space-y-4">
+    <Period a={a} b={b} set={(x, y) => { setA(x); setB(y); }} />
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <Stat l="Reservas" v={rs.length} /><Stat l="Cancelamentos" v={`${rs.length - ok.length} (${rs.length ? Math.round(((rs.length - ok.length) / rs.length) * 100) : 0}%)`} />
+      <Stat l="Ocupação" v={`${Math.round(occupancy(d.res as never, d.rooms.length, a, addDays(b, 1)) * 100)}%`} /><Stat l="Resultado financeiro" v={brl(cash - expT)} />
+    </div>
+    <Card className="p-4"><h3 className="mb-2 font-semibold">Receita por quarto e desempenho</h3>
+      {byRoom.map(({ rm, rev, n, occ }) => <p key={rm.id} className="flex justify-between text-xs"><span>{rm.name}</span><span>{n} diária(s) · ocupação {Math.round(occ * 100)}% · {brl(rev)}</span></p>)}</Card>
+    <Card className="p-4"><h3 className="mb-2 font-semibold">Receita por mês</h3><Bars items={Object.entries(byMonth).sort()} /></Card>
+    <Card className="p-4"><h3 className="mb-2 font-semibold">Despesas por categoria</h3><Bars items={Object.entries(expBy)} /></Card>
+    <Card className="p-4"><h3 className="mb-2 font-semibold">Hóspedes recorrentes</h3>{d.guestsHidden ? <p className="text-xs text-muted-foreground">Sem permissão.</p> : recurring.length ? recurring.map((g) => <p key={g.id} className="text-xs">{g.full_name} · {counts[g.id]} hospedagens</p>) : <p className="text-xs text-muted-foreground">Nenhum ainda.</p>}</Card>
+  </div>;
+}

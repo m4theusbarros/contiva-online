@@ -46,3 +46,6 @@
 - [ ] Teste clicando nas telas do app logado
 - [x] Expansão fase 1: empresas, papéis, auditoria
 - [ ] Expansão fase 2+: hospedagem, restaurante, gestão
+
+- [x] Hospedagem completa (sem IA) e IA removida do site
+- [ ] Restaurante (próxima fase)
