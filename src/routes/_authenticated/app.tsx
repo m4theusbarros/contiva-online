@@ -167,8 +167,13 @@ function AppPage() {
         case "doc.set":
           await setDoc(String(args["path"]), args["data"]);
           return true;
-        case "invite": {
-          if (!st.invite) await loadHouse();
+        case "invite":
+        case "invite.revoke": {
+          if (!st.householdId) await loadHouse();
+          if (!st.householdId) return null;
+          const { data, error } = await supabase.rpc("current_invite", { _renew: op === "invite.revoke" });
+          if (error) throw error;
+          st.invite = data ?? null;
           return st.invite ? `${window.location.origin}/convite/${st.invite}` : null;
         }
         case "ai.json":

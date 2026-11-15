@@ -437,6 +437,7 @@ h1,h2,.brand b{font-family:"Outfit","Plus Jakarta Sans",sans-serif;letter-spacin
     <li>Ao aceitar o convite, ela entra na casa e vocês passam a ver os mesmos gastos da casa.</li>
   </ol>
   <div style="display:flex;gap:8px"><input id="shLink" readonly style="flex:1" aria-label="Link da casa"><button class="pri" id="shCopy">Copiar</button></div>
+  <p class="sub" style="margin:6px 0 0">O link vale 7 dias. <button type="button" id="shRevoke" style="background:none;border:0;padding:0;color:var(--red,#c0392b);text-decoration:underline;cursor:pointer">Cancelar link e gerar outro</button></p>
   <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><a class="btnA" id="shWa" target="_blank" rel="noopener">WhatsApp</a><button id="shNat">Enviar…</button></div>
   <div style="text-align:right;margin-top:14px"><button id="shX">Fechar</button></div>
 </dialog>
@@ -972,6 +973,7 @@ $("shCopy").onclick=async()=>{try{await navigator.clipboard.writeText(LINK)}catc
 $("shWa").href="https://wa.me/?text="+encodeURIComponent("Entra na nossa casa na Contiva: "+LINK);
 if(navigator.share)$("shNat").onclick=()=>navigator.share({title:"Contiva",text:"Entra na nossa casa na Contiva",url:LINK}).catch(()=>{});else $("shNat").hidden=true;
 load();render();setSync("Conectando…",0);initSync();aiInit();
+$("shRevoke")&&($("shRevoke").onclick=async()=>{if(!confirm("Cancelar o link atual? Quem tiver o link antigo não conseguirá entrar."))return;try{const u=await ctv.call("invite.revoke");if(u){LINK=u;$("shLink").value=u;$("shWa").href="https://wa.me/?text="+encodeURIComponent("Entra na nossa casa na Contiva: "+u)}}catch(e){alert("Não foi possível cancelar o link.")}});
 async function ctvInvite(){try{const u=await ctv.call("invite");if(!u){$("shLink").value="Salvando sua casa… tente de novo em instantes";return}LINK=u;$("shLink").value=u;$("shWa").href="https://wa.me/?text="+encodeURIComponent("Entra na nossa casa na Contiva: "+u)}catch(e){}}
 document.querySelectorAll("[data-share]").forEach(b=>b.addEventListener("click",ctvInvite));
 $("ctvExport").onclick=()=>{const rows=[["Mês","Tipo","Descrição","Categoria","Valor","Dia","Situação"]];for(const [k,m] of Object.entries(G.meses)){rows.push([k,"Renda","Salário pessoal","",m.sal,"",""]);for(const x of m.itens||[])rows.push([k,x.casa?"Conta compartilhada":"Conta pessoal",x.nome,x.cat||"Outros",x.valor,x.dia,x.pago?"Pago":"Pendente"]);for(const x of m.reemb||[])rows.push([k,"Entrada",x.nome,"",x.valor,x.dia,x.ok?"Recebido":"Pendente"])}for(const x of G.compras)rows.push([x.mes,"Cartão",x.nome,x.cat||"Cartão",x.valor,"",""]);const u=URL.createObjectURL(new Blob([ContivaIO.csv(rows)],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download="contiva-financas.csv";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
