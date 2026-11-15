@@ -67,7 +67,10 @@ export const brl = (n: number) =>
 export const yearlyPerMonth = (p: Plan) => Math.round((p.yearly / 12) * 100) / 100;
 
 /** % saved by paying yearly instead of 12 monthly payments. */
-export const yearlySavingsPct = (p: Plan) => Math.round((1 - p.yearly / (p.monthly * 12)) * 100);
+export const yearlySavings = (p: Pick<Plan, "monthly" | "yearly">) =>
+  Math.max(0, Math.round((p.monthly * 12 - p.yearly) * 100) / 100);
+export const yearlySavingsPct = (p: Pick<Plan, "monthly" | "yearly">) =>
+  Math.floor((yearlySavings(p) / (p.monthly * 12)) * 100);
 
 /** Whole days left in the free trial (0 when it has ended). */
 export function trialDaysLeft(trialEndsAt: string | Date, now: Date = new Date()): number {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BUSINESS_PLANS, PLANS, TRIAL_DAYS, trialDaysLeft, yearlySavingsPct } from "./plans";
+import { BUSINESS_PLANS, PLANS, TRIAL_DAYS, trialDaysLeft, yearlySavings, yearlySavingsPct } from "./plans";
 
 describe("planos Contiva", () => {
   it("teste grátis dura 7 dias", () => {
@@ -14,7 +14,7 @@ describe("planos Contiva", () => {
     for (const p of PLANS) expect(p.yearly).toBeLessThan(p.monthly * 12);
     const individual = PLANS.find(p => p.id === "individual");
     expect(individual).toBeDefined();
-    if (individual) expect(yearlySavingsPct(individual)).toBe(17);
+    if (individual) expect(yearlySavingsPct(individual)).toBe(16);
   });
 
   it("conta os dias restantes do teste", () => {
@@ -26,6 +26,18 @@ describe("planos Contiva", () => {
 });
 
 describe("preços empresariais iniciais", () => {
+  it("Restaurante economiza R$119,80 por ano, pelo menos 16%", () => {
+    expect(yearlySavings(BUSINESS_PLANS.restaurant)).toBe(119.8);
+    expect(yearlySavingsPct(BUSINESS_PLANS.restaurant)).toBe(16);
+  });
+  it("Hospedagem economiza R$159,80 por ano, pelo menos 16%", () => {
+    expect(yearlySavings(BUSINESS_PLANS.hospitality)).toBe(159.8);
+    expect(yearlySavingsPct(BUSINESS_PLANS.hospitality)).toBe(16);
+  });
+  it("Individual economiza R$39,80 e Casal R$59,80 por ano", () => {
+    expect(PLANS.map(yearlySavings)).toEqual([39.8, 59.8]);
+    expect(PLANS.map(yearlySavingsPct)).toEqual([16, 16]);
+  });
   it("Restaurante custa R$59,90 por mês", () => expect(BUSINESS_PLANS.restaurant.monthly).toBe(59.9));
   it("Restaurante custa R$599 por ano", () => expect(BUSINESS_PLANS.restaurant.yearly).toBe(599));
   it("Hospedagem custa R$79,90 por mês", () => expect(BUSINESS_PLANS.hospitality.monthly).toBe(79.9));
