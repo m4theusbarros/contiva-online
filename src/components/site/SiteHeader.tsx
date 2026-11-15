@@ -8,7 +8,7 @@ export function SiteHeader() {
   const back = useLocation({ select: (l) => (l.pathname === "/planos" ? "/planos" : undefined) });
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+      <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3">
         <Link to="/" aria-label="Contiva, início">
           <Logo />
         </Link>
@@ -18,13 +18,13 @@ export function SiteHeader() {
           <Link to="/planos" className="hover:text-foreground">Planos</Link>
           <a href="/#duvidas" className="hover:text-foreground">Dúvidas</a>
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" asChild><Link to="/empresas">Hospedagem</Link></Button>
           <Button variant="outline" asChild className="md:hidden">
             <Link to="/planos">Planos</Link>
           </Button>
           {session ? (
             <>
-            <Button variant="outline" asChild><Link to="/empresas">Hospedagem</Link></Button>
             <Button asChild>
               <Link to="/app">Abrir meu painel</Link>
             </Button>
