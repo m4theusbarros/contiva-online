@@ -1,5 +1,5 @@
 # Contiva roadmap
-- [x] Preços iniciais exibidos e troca mensal/anual testada: Restaurante R$79,90/mês ou R$799/ano; Hospedagem R$99,90/mês ou R$999/ano. Cobranças não ativadas.
+- [ ] Elevar os mensais empresariais e verificar exibição: Restaurante R$99,90/mês ou R$799/ano; Hospedagem R$129,90/mês ou R$999/ano. Cobranças não ativadas.
 - [x] Páginas públicas de planos Restaurante e Hospedagem, ligadas ao início, menu, rodapé e página de planos; celular/computador e destino após login verificados, sem checkout empresarial fictício.
 
 ## Melhorias concluídas nesta etapa
