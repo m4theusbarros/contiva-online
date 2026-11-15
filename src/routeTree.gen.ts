@@ -14,6 +14,8 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PlanosRouteImport } from './routes/planos'
+import { Route as PlanosHospedagemRouteImport } from './routes/planos-hospedagem'
+import { Route as PlanosRestauranteRouteImport } from './routes/planos-restaurante'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as ReembolsoRouteImport } from './routes/reembolso'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -57,6 +59,16 @@ const McpRoute = McpRouteImport.update({
 const PlanosRoute = PlanosRouteImport.update({
   id: '/planos',
   path: '/planos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlanosHospedagemRoute = PlanosHospedagemRouteImport.update({
+  id: '/planos-hospedagem',
+  path: '/planos-hospedagem',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlanosRestauranteRoute = PlanosRestauranteRouteImport.update({
+  id: '/planos-restaurante',
+  path: '/planos-restaurante',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacidadeRoute = PrivacidadeRouteImport.update({
@@ -171,6 +183,8 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/mcp': typeof McpRoute
   '/planos': typeof PlanosRoute
+  '/planos-hospedagem': typeof PlanosHospedagemRoute
+  '/planos-restaurante': typeof PlanosRestauranteRoute
   '/privacidade': typeof PrivacidadeRoute
   '/reembolso': typeof ReembolsoRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -197,6 +211,8 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/mcp': typeof McpRoute
   '/planos': typeof PlanosRoute
+  '/planos-hospedagem': typeof PlanosHospedagemRoute
+  '/planos-restaurante': typeof PlanosRestauranteRoute
   '/privacidade': typeof PrivacidadeRoute
   '/reembolso': typeof ReembolsoRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -225,6 +241,8 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/mcp': typeof McpRoute
   '/planos': typeof PlanosRoute
+  '/planos-hospedagem': typeof PlanosHospedagemRoute
+  '/planos-restaurante': typeof PlanosRestauranteRoute
   '/privacidade': typeof PrivacidadeRoute
   '/reembolso': typeof ReembolsoRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -253,6 +271,8 @@ export interface FileRouteTypes {
     | '/auth'
     | '/mcp'
     | '/planos'
+    | '/planos-hospedagem'
+    | '/planos-restaurante'
     | '/privacidade'
     | '/reembolso'
     | '/reset-password'
@@ -279,6 +299,8 @@ export interface FileRouteTypes {
     | '/auth'
     | '/mcp'
     | '/planos'
+    | '/planos-hospedagem'
+    | '/planos-restaurante'
     | '/privacidade'
     | '/reembolso'
     | '/reset-password'
@@ -306,6 +328,8 @@ export interface FileRouteTypes {
     | '/auth'
     | '/mcp'
     | '/planos'
+    | '/planos-hospedagem'
+    | '/planos-restaurante'
     | '/privacidade'
     | '/reembolso'
     | '/reset-password'
@@ -334,6 +358,8 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   McpRoute: typeof McpRoute
   PlanosRoute: typeof PlanosRoute
+  PlanosHospedagemRoute: typeof PlanosHospedagemRoute
+  PlanosRestauranteRoute: typeof PlanosRestauranteRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
   ReembolsoRoute: typeof ReembolsoRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -384,6 +410,20 @@ declare module '@tanstack/react-router' {
       path: '/planos'
       fullPath: '/planos'
       preLoaderRoute: typeof PlanosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/planos-hospedagem': {
+      id: '/planos-hospedagem'
+      path: '/planos-hospedagem'
+      fullPath: '/planos-hospedagem'
+      preLoaderRoute: typeof PlanosHospedagemRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/planos-restaurante': {
+      id: '/planos-restaurante'
+      path: '/planos-restaurante'
+      fullPath: '/planos-restaurante'
+      preLoaderRoute: typeof PlanosRestauranteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacidade': {
@@ -558,6 +598,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   McpRoute: McpRoute,
   PlanosRoute: PlanosRoute,
+  PlanosHospedagemRoute: PlanosHospedagemRoute,
+  PlanosRestauranteRoute: PlanosRestauranteRoute,
   PrivacidadeRoute: PrivacidadeRoute,
   ReembolsoRoute: ReembolsoRoute,
   ResetPasswordRoute: ResetPasswordRoute,
