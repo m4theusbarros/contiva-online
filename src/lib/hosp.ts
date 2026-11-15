@@ -20,3 +20,11 @@ export function occupancy(rs: Res[], rooms: number, from: string, to: string) {
 export const overlaps = (a: { check_in: string; check_out: string }, b: { check_in: string; check_out: string }) =>
   a.check_in < b.check_out && b.check_in < a.check_out;
 export const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+/** Generate the contractor's requested rooms without changing existing rooms. */
+export function roomNumbers(quantity: number, existing: string[]) {
+  if (!Number.isSafeInteger(quantity) || quantity < 1) throw new Error("Informe uma quantidade inteira maior que zero.");
+  const taken = new Set(existing);
+  const numbers: string[] = [];
+  for (let n = 1; numbers.length < quantity; n++) if (!taken.has(String(n))) numbers.push(String(n));
+  return numbers;
+}
