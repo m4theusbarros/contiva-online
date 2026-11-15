@@ -1,4 +1,5 @@
 # Contiva roadmap
+- [ ] Detalhar os serviços realmente disponíveis em todos os planos, sem prometer integrações ou cobranças ainda não ativadas.
 - [ ] Reduzir preços empresariais, explicitar ausência de limites de equipe/quartos e recuperar acesso do solicitante sem substituir conta existente.
 - [x] Mensais empresariais elevados e exibição verificada: Restaurante R$99,90/mês ou R$799/ano; Hospedagem R$129,90/mês ou R$999/ano. Cobranças não ativadas.
 - [x] Páginas públicas de planos Restaurante e Hospedagem, ligadas ao início, menu, rodapé e página de planos; celular/computador e destino após login verificados, sem checkout empresarial fictício.
