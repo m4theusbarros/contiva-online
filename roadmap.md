@@ -14,6 +14,7 @@
 - [ ] Confirmar backup e obter ambiente de testes isolado antes de qualquer alteração no banco (prévia e site compartilham o banco).
 - [x] Criar rascunho “Contiva — segurança e expansão”; ferramenta confirmou banco próprio de testes, sem dados de produção.
 - [ ] Confirmar data UTC do backup com o usuário; iniciar correções no chat do rascunho, não no projeto principal.
+- [ ] Correções da fase 1 iniciadas automaticamente no rascunho “Contiva — correções em execução”; aguardar resultados, sem aceitar/publicar e sem alterações em produção.
 - [ ] Corrigir privilégios, isolamento, convites e proteção do teste grátis; testar com contas isoladas.
 - [ ] Corrigir autorização premium, associação de pagamentos e processamento idempotente de eventos.
 - [ ] Aprovar limites comerciais de IA e implementar controle persistente de consumo.
