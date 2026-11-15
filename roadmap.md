@@ -1,4 +1,5 @@
 # Contiva roadmap
+- [ ] Criar páginas públicas de planos Restaurante e Hospedagem e dar acesso por início, menu, rodapé e página de planos; preços não informados, sem checkout empresarial fictício.
 
 ## Melhorias concluídas nesta etapa
 - [x] Minha conta: nome, troca de senha, situação de acesso, portal Paddle, exportação paginada dos dados permitidos e saída segura.

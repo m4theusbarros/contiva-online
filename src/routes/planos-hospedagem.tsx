@@ -1,0 +1,3 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { BusinessPlans } from "@/components/site/BusinessPlans";
+export const Route = createFileRoute("/planos-hospedagem")({ staticData: { sitemap: true }, head: () => ({ meta: [{ title: "Plano Hospedagem — Contiva" }, { name: "description", content: "Conheça a Contiva Hospedagem: quartos, reservas, hóspedes, manutenção e financeiro. Condições empresariais a definir." }, { property: "og:title", content: "Plano Hospedagem — Contiva" }, { property: "og:description", content: "Quartos, reservas, hóspedes e contas da hospedagem. Conheça o plano empresarial." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }), component: () => <BusinessPlans kind="hospitality" /> });
