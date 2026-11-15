@@ -28,6 +28,6 @@
 
 ## Expansão após as correções de segurança
 - [x] Analisar o documento recebido: Contiva Finanças, Hospedagem, Restaurante e Gestão, com empresas isoladas e autenticação central.
-- [ ] Receber o restante do documento: o arquivo termina em “Pré”, na seção de reservas; requisitos posteriores não chegaram.
-- [ ] Apresentar plano de expansão compatível com a estrutura existente, depois de resolver os bloqueios de segurança/backup/isolamento.
+- [x] Receber o documento completo de expansão (1084 linhas), incluindo restaurante, gestão, regras e seis fases.
+- [ ] Apresentar diagnóstico e plano de expansão; primeira etapa somente leitura, sem alterações de código ou banco; aguardar autorização.
 - [ ] Implementar módulos operacionais relacionais e isolamento por empresa somente após aprovação do plano completo e validação do ambiente de testes.
