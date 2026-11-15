@@ -41,3 +41,7 @@
 - [x] Apresentar diagnóstico e plano de expansão; plano aprovado para iniciar pela segurança, preservando backup e isolamento como pré-requisitos.
 - [ ] Implementar módulos operacionais relacionais e isolamento por empresa somente após aprovação do plano completo e validação do ambiente de testes.
 - [x] Testar permissões de acesso após correções (sem publicar)
+- [x] Bloquear dados de assinatura vencida no banco
+- [x] Registro de eventos de pagamento (repetidos/fora de ordem)
+- [ ] Teste clicando nas telas do app logado
+- [ ] Expansão (próxima etapa, sem publicar)

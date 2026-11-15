@@ -43,6 +43,13 @@
       "when": 1794774358930,
       "tag": "0005_join_household_count_failed_attempts",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794774870942,
+      "tag": "0006_entitlement_and_payment_events",
+      "breakpoints": true
     }
   ]
 }
