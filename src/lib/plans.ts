@@ -26,7 +26,6 @@ export const PLANS: Plan[] = [
       "Fluxo de caixa dos próximos 6 meses",
       "Orçamento por categoria e metas",
       "Importação de extrato",
-      "Assistente com IA para lançar gastos",
     ],
   },
   {

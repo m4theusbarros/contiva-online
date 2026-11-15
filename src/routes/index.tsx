@@ -49,7 +49,7 @@ const FEATURES = [
   { icon: CalendarClock, t: "Fluxo de caixa", d: "Veja os próximos 6 meses e evite surpresas com gastos programados." },
   { icon: Target, t: "Orçamento e metas", d: "Limites por categoria e metas com progresso de verdade." },
   { icon: FileUp, t: "Importe o extrato", d: "Traga os lançamentos do banco em segundos." },
-  { icon: Sparkles, t: "Assistente com IA", d: "Escreva “comprei um tênis em 3x” e a Contiva lança para você." },
+  { icon: Sparkles, t: "Feito para casais", d: "Divida a casa com quem você ama e vejam juntos para onde vai o dinheiro." },
 ];
 
 const FAQ = [
