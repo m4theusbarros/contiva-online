@@ -1,5 +1,6 @@
 # Contiva roadmap
-- [ ] Corrigir entrada da Hospedagem, retirar fotos e permitir cadastro de quantidade de quartos e edição; verificar sem alterar dados atuais.
+- [x] Tornar entrada da Hospedagem explícita, retirar fotos e permitir cadastro de quantidade de quartos e edição; 9 testes passaram e telas verificadas com dados simulados sem gravar dados atuais.
+- [ ] Confirmar o problema de acesso com a conta do usuário: sessão indisponível para teste autenticado real; acesso sem login redireciona corretamente para entrar.
 - [x] Brand design system (Contiva greens) + favicon/logo
 - [x] Landing page with plans (Individual/Casal, mensal/anual, 7 dias grátis)
 - [x] Cadastro/login (email+senha, Google, Lovable) + reset password
