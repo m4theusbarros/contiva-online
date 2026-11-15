@@ -8,12 +8,15 @@ async function db() {
 }
 
 async function onCreated(data: any, env: PaddleEnv) {
-  const userId = data.customData?.userId;
-  if (!userId) return console.error("No userId in customData");
+  const { verifyPaymentBinding } = await import("@/lib/payment-binding.server");
+  const { getWebhookSecret } = await import("@/lib/paddle.server");
+  const binding = await verifyPaymentBinding(data.customData, getWebhookSecret(env));
+  const userId = binding.userId;
   const item = data.items?.[0];
   const priceId = item?.price?.importMeta?.externalId;
   const productId = item?.product?.importMeta?.externalId;
-  if (!priceId || !productId) return console.warn("Skipping subscription: missing importMeta.externalId");
+  const expectedProduct = binding.priceId.startsWith("casal_") ? "casal_plan" : "individual_plan";
+  if (binding.environment !== env || binding.priceId !== priceId || productId !== expectedProduct) throw new Error("Invalid subscription catalog binding");
   const { error } = await (await db()).from("subscriptions").upsert(
     {
       user_id: userId,
@@ -74,7 +77,7 @@ export const Route = createFileRoute("/api/public/payments/webhook")({
           else if (event.eventType === EventName.SubscriptionCanceled) await onCanceled(event.data, env);
           return Response.json({ received: true });
         } catch (e) {
-          console.error("Webhook error:", e);
+          console.error("Payment webhook processing failed", e instanceof Error ? e.name : "UnknownError");
           return new Response("Webhook error", { status: 400 });
         }
       },

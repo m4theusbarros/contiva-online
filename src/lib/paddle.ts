@@ -1,4 +1,4 @@
-import { resolvePaddlePrice } from "@/utils/payments.functions";
+import { resolvePaddlePrice, prepareCheckout } from "@/utils/payments.functions";
 
 const clientToken = import.meta.env["VITE_PAYMENTS_CLIENT_TOKEN"] as string | undefined;
 
@@ -40,11 +40,11 @@ export function getPaddlePriceId(priceId: string): Promise<string> {
 
 export async function openCheckout(o: { priceId: string; userId: string; email?: string | undefined }) {
   await initializePaddle();
-  const paddlePriceId = await getPaddlePriceId(o.priceId);
+  const checkout = await prepareCheckout({ data: { priceId: o.priceId as "individual_monthly" | "individual_yearly" | "casal_monthly" | "casal_yearly" } });
   window.Paddle.Checkout.open({
-    items: [{ priceId: paddlePriceId, quantity: 1 }],
+    items: [{ priceId: checkout.priceId, quantity: 1 }],
     customer: o.email ? { email: o.email } : undefined,
-    customData: { userId: o.userId },
+    customData: checkout.customData,
     settings: {
       displayMode: "overlay",
       locale: "pt",

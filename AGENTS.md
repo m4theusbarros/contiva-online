@@ -38,3 +38,4 @@ use the editor.
 - App access is decided by the `my_access(check_env)` database function (paid / trial / expired; a Casal subscription covers the housemate); subscriptions are written only by the payment webhook at `src/routes/api/public/payments/webhook.ts`. Why: one server-side source of truth that clients cannot fake.
 - Financial file parsing/export uses the shared browser-safe ContivaIO module and vendored Papa Parse from the installed dependency; test the same shipped code. Why: avoid divergent import handlers and external parser services.
 - AI server responses pass a discriminated action schema before reaching confirmation controls. Why: syntactically valid JSON is not sufficient financial validation.
+- New checkout metadata is signed server-side with a domain-separated HMAC and verified against the webhook catalog and environment. Why: client-supplied user IDs must not assign subscriptions.
