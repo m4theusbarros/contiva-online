@@ -71,6 +71,13 @@
       "when": 1794778198210,
       "tag": "0009_restaurant_menu_tables_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794778326062,
+      "tag": "0010_restaurant_explicit_grants_and_counter",
+      "breakpoints": true
     }
   ]
 }
