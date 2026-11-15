@@ -12,6 +12,8 @@
 - [x] Análise inicial de arquitetura, permissões efetivas, pagamentos, IA e sincronização; 6 testes existentes passaram.
 - [x] Aprovar o plano de correções por etapas.
 - [ ] Confirmar backup e obter ambiente de testes isolado antes de qualquer alteração no banco (prévia e site compartilham o banco).
+- [x] Criar rascunho “Contiva — segurança e expansão”; ferramenta confirmou banco próprio de testes, sem dados de produção.
+- [ ] Confirmar data UTC do backup com o usuário; iniciar correções no chat do rascunho, não no projeto principal.
 - [ ] Corrigir privilégios, isolamento, convites e proteção do teste grátis; testar com contas isoladas.
 - [ ] Corrigir autorização premium, associação de pagamentos e processamento idempotente de eventos.
 - [ ] Aprovar limites comerciais de IA e implementar controle persistente de consumo.
@@ -29,5 +31,5 @@
 ## Expansão após as correções de segurança
 - [x] Analisar o documento recebido: Contiva Finanças, Hospedagem, Restaurante e Gestão, com empresas isoladas e autenticação central.
 - [x] Receber o documento completo de expansão (1084 linhas), incluindo restaurante, gestão, regras e seis fases.
-- [ ] Apresentar diagnóstico e plano de expansão; primeira etapa somente leitura, sem alterações de código ou banco; aguardar autorização.
+- [x] Apresentar diagnóstico e plano de expansão; plano aprovado para iniciar pela segurança, preservando backup e isolamento como pré-requisitos.
 - [ ] Implementar módulos operacionais relacionais e isolamento por empresa somente após aprovação do plano completo e validação do ambiente de testes.
