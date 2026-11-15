@@ -631,6 +631,185 @@ export type Database = {
         }
         Relationships: []
       }
+      rest_menu_items: {
+        Row: {
+          available: boolean
+          category: string
+          created_at: string
+          description: string
+          id: string
+          name: string
+          org_id: string
+          price: number
+        }
+        Insert: {
+          available?: boolean
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          name: string
+          org_id: string
+          price: number
+        }
+        Update: {
+          available?: boolean
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          name?: string
+          org_id?: string
+          price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rest_menu_items_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rest_order_items: {
+        Row: {
+          id: string
+          menu_item_id: string
+          name: string
+          notes: string
+          order_id: string
+          org_id: string
+          quantity: number
+          unit_price: number
+        }
+        Insert: {
+          id?: string
+          menu_item_id: string
+          name: string
+          notes?: string
+          order_id: string
+          org_id: string
+          quantity: number
+          unit_price: number
+        }
+        Update: {
+          id?: string
+          menu_item_id?: string
+          name?: string
+          notes?: string
+          order_id?: string
+          org_id?: string
+          quantity?: number
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rest_order_items_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rest_order_items_org_id_menu_item_id_fkey"
+            columns: ["org_id", "menu_item_id"]
+            isOneToOne: false
+            referencedRelation: "rest_menu_items"
+            referencedColumns: ["org_id", "id"]
+          },
+          {
+            foreignKeyName: "rest_order_items_org_id_order_id_fkey"
+            columns: ["org_id", "order_id"]
+            isOneToOne: false
+            referencedRelation: "rest_orders"
+            referencedColumns: ["org_id", "id"]
+          },
+        ]
+      }
+      rest_orders: {
+        Row: {
+          closed_at: string | null
+          created_at: string
+          created_by: string
+          customer: string
+          id: string
+          notes: string
+          org_id: string
+          status: string
+          table_id: string | null
+        }
+        Insert: {
+          closed_at?: string | null
+          created_at?: string
+          created_by: string
+          customer?: string
+          id?: string
+          notes?: string
+          org_id: string
+          status?: string
+          table_id?: string | null
+        }
+        Update: {
+          closed_at?: string | null
+          created_at?: string
+          created_by?: string
+          customer?: string
+          id?: string
+          notes?: string
+          org_id?: string
+          status?: string
+          table_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rest_orders_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rest_orders_org_id_table_id_fkey"
+            columns: ["org_id", "table_id"]
+            isOneToOne: false
+            referencedRelation: "rest_tables"
+            referencedColumns: ["org_id", "id"]
+          },
+        ]
+      }
+      rest_tables: {
+        Row: {
+          active: boolean
+          id: string
+          name: string
+          org_id: string
+          seats: number
+        }
+        Insert: {
+          active?: boolean
+          id?: string
+          name: string
+          org_id: string
+          seats?: number
+        }
+        Update: {
+          active?: boolean
+          id?: string
+          name?: string
+          org_id?: string
+          seats?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rest_tables_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscriptions: {
         Row: {
           cancel_at_period_end: boolean | null
@@ -736,6 +915,29 @@ export type Database = {
       }
       remove_member: {
         Args: { _org: string; _user: string }
+        Returns: undefined
+      }
+      rest_create_order: {
+        Args: {
+          _customer: string
+          _items: Json
+          _notes: string
+          _org: string
+          _table: string
+        }
+        Returns: string
+      }
+      rest_order_status: {
+        Args: { _order: string; _status: string }
+        Returns: undefined
+      }
+      rest_set_order_item: {
+        Args: {
+          _menu: string
+          _notes: string
+          _order: string
+          _quantity: number
+        }
         Returns: undefined
       }
       set_member_role: {

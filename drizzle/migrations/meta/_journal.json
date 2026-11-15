@@ -64,6 +64,13 @@
       "when": 1794776019376,
       "tag": "0008_hospitality_module",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794778198210,
+      "tag": "0009_restaurant_menu_tables_orders",
+      "breakpoints": true
     }
   ]
 }
