@@ -81,14 +81,14 @@ export const Route = createFileRoute("/api/public/payments/webhook")({
         try {
           const { verifyWebhook, EventName } = await import("@/lib/paddle.server");
           const event = await verifyWebhook(request, env);
-          const db = await admin();
+          const sb = await db();
           const ev = event as unknown as { eventId: string; occurredAt: string; data: { id?: string } };
           const subId = ev.data?.id ?? null;
           // Registro de eventos: ignora repetidos e eventos mais antigos que um já processado.
-          const { data: prev } = await db.from("payment_events").select("processed_at").eq("event_id", ev.eventId).maybeSingle();
+          const { data: prev } = await sb.from("payment_events").select("processed_at").eq("event_id", ev.eventId).maybeSingle();
           if (prev?.processed_at) return Response.json({ received: true, duplicate: true });
           if (!prev) {
-            const { error: insErr } = await db.from("payment_events").insert({
+            const { error: insErr } = await sb.from("payment_events").insert({
               event_id: ev.eventId, event_type: String(event.eventType), subscription_id: subId,
               occurred_at: ev.occurredAt, environment: env,
             });
@@ -96,7 +96,7 @@ export const Route = createFileRoute("/api/public/payments/webhook")({
           }
           let stale = false;
           if (subId && event.eventType !== EventName.SubscriptionCreated) {
-            const { data: newer } = await db.from("payment_events").select("event_id")
+            const { data: newer } = await sb.from("payment_events").select("event_id")
               .eq("subscription_id", subId).eq("environment", env).not("processed_at", "is", null)
               .gt("occurred_at", ev.occurredAt).limit(1);
             stale = !!newer?.length;
@@ -106,7 +106,7 @@ export const Route = createFileRoute("/api/public/payments/webhook")({
             else if (event.eventType === EventName.SubscriptionUpdated) await onUpdated(event.data, env);
             else if (event.eventType === EventName.SubscriptionCanceled) await onCanceled(event.data, env);
           }
-          await db.from("payment_events").update({ processed_at: new Date().toISOString() }).eq("event_id", ev.eventId);
+          await sb.from("payment_events").update({ processed_at: new Date().toISOString() }).eq("event_id", ev.eventId);
           return Response.json({ received: true });
         } catch (e) {
           console.error("Payment webhook processing failed", e instanceof Error ? e.name : "UnknownError");
