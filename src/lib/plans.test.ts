@@ -5,6 +5,10 @@ describe("planos Contiva", () => {
   it("teste grátis dura 7 dias", () => {
     expect(TRIAL_DAYS).toBe(7);
   });
+  it("Restaurante oferece 7 dias grátis", () => expect(BUSINESS_PLANS.restaurant.trialDays).toBe(7));
+  it("Hospedagem oferece 7 dias grátis", () => expect(BUSINESS_PLANS.hospitality.trialDays).toBe(7));
+  it("Individual oferece 7 dias grátis", () => expect(PLANS.find(p => p.id === "individual")?.trialDays).toBe(7));
+  it("Casal oferece 7 dias grátis", () => expect(PLANS.find(p => p.id === "casal")?.trialDays).toBe(7));
 
   it("oferece plano Individual e Casal", () => {
     expect(PLANS.map((p) => p.id)).toEqual(["individual", "casal"]);

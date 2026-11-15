@@ -5,8 +5,8 @@ export type Billing = "mensal" | "anual";
 
 /** Public business offers; not yet connected to a payment catalog. */
 export const BUSINESS_PLANS = {
-  restaurant: { name: "Restaurante", monthly: 59.9, yearly: 599, teamLimit: null },
-  hospitality: { name: "Hospedagem", monthly: 79.9, yearly: 799, teamLimit: null, roomLimit: null },
+  restaurant: { name: "Restaurante", monthly: 59.9, yearly: 599, trialDays: TRIAL_DAYS, teamLimit: null },
+  hospitality: { name: "Hospedagem", monthly: 79.9, yearly: 799, trialDays: TRIAL_DAYS, teamLimit: null, roomLimit: null },
 } as const;
 
 export interface Plan {
@@ -15,6 +15,7 @@ export interface Plan {
   tagline: string;
   monthly: number; // R$ por mês no plano mensal
   yearly: number; // R$ por ano no plano anual
+  trialDays: number;
   features: string[];
   highlight?: boolean;
 }
@@ -26,6 +27,7 @@ export const PLANS: Plan[] = [
     tagline: "Para organizar o seu dinheiro",
     monthly: 19.9,
     yearly: 199,
+    trialDays: TRIAL_DAYS,
     features: [
       "Painel mensal: acompanhe entradas, saídas e saldo previsto",
       "Cartões: organize faturas e parcelas nos respectivos meses",
@@ -43,6 +45,7 @@ export const PLANS: Plan[] = [
     tagline: "Para quem divide a casa",
     monthly: 29.9,
     yearly: 299,
+    trialDays: TRIAL_DAYS,
     highlight: true,
     features: [
       "Todos os serviços do Individual para duas contas de acesso",

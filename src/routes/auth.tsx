@@ -119,7 +119,7 @@ function AuthPage() {
             {mode === "cadastro"
               ? `Use tudo grátis por ${TRIAL_DAYS} dias.`
               : mode === "entrar"
-                ? "Entre para ver suas finanças."
+                ? "Acesse Restaurante, Hospedagem ou suas Finanças."
                 : "Informe seu e-mail para receber o link."}
           </p>
 

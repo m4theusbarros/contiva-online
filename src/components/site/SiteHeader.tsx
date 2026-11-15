@@ -31,8 +31,8 @@ export function SiteHeader() {
             </>
           ) : (
             <>
-              <Button variant="ghost" asChild className="hidden sm:inline-flex">
-                <Link to="/auth" search={back ? { redirect: back } : {}}>Entrar</Link>
+              <Button variant="outline" asChild>
+                <Link to="/auth" search={{ modo: "entrar", ...(back ? { redirect: back } : {}) }}>Entrar</Link>
               </Button>
               <Button asChild>
                 <Link to="/auth" search={{ modo: "cadastro", ...(back ? { redirect: back } : {}) }}>Testar grátis</Link>

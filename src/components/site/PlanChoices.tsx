@@ -38,6 +38,7 @@ export function PlanChoices() {
       <div className="mt-5 flex min-h-10 items-center gap-2">
         {choice.id === "finance" ? <div className="flex gap-2" role="group" aria-label="Tipo de Finanças">{(["individual", "casal"] as const).map(id => <Button key={id} variant={finance === id ? "default" : "outline"} aria-pressed={finance === id} onClick={() => setFinance(id)}>{id === "individual" ? "Individual" : "Casal"}</Button>)}</div> : <span className="text-sm font-semibold text-primary">Equipe sem limite{choice.id === "hospitality" ? " · Quartos sem limite" : ""}</span>}
       </div>
+      <p className="mt-3 text-sm font-semibold text-primary">{choice.plan.trialDays} dias grátis para experimentar</p>
       <dl className="mt-5 space-y-4 border-y border-border py-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2"><dt className="text-sm text-muted-foreground">Mensal</dt><dd><span className="text-2xl font-bold">{brl(choice.plan.monthly)}</span><span className="text-sm text-muted-foreground">/mês</span></dd></div>
         <div className="flex flex-wrap items-baseline justify-between gap-2"><dt className="text-sm text-muted-foreground">Anual</dt><dd><span className="text-2xl font-bold">{brl(choice.plan.yearly)}</span><span className="text-sm text-muted-foreground">/ano</span></dd></div>
@@ -50,7 +51,7 @@ export function PlanChoices() {
         {session ? <Button className="w-full" disabled={busy} onClick={() => void buy()}>{busy ? "Abrindo…" : `Assinar ${financialPlan.name} ${billing}`}</Button> : <Button className="w-full" asChild><Link to="/auth" search={{ modo: "cadastro", redirect: "/planos" }}>Testar Finanças grátis por 7 dias</Link></Button>}
         <p className="text-xs text-muted-foreground">{financialPlan.name} · {brl(billing === "mensal" ? financialPlan.monthly : financialPlan.yearly)}/{billing === "mensal" ? "mês" : "ano"}</p>
       </div> : <div className="space-y-3">
-        <Button asChild className="w-full"><Link to="/empresas" search={{ tipo: choice.id === "restaurant" ? "restaurant" : "hospitality" }}>Acessar {choice.title}</Link></Button>
+        <Button asChild className="w-full"><Link to="/empresas" search={{ tipo: choice.id === "restaurant" ? "restaurant" : "hospitality" }}>{session ? `Acessar ${choice.title}` : `Testar grátis por ${choice.plan.trialDays} dias`}</Link></Button>
         <Button asChild variant="outline" className="w-full"><Link to={choice.id === "restaurant" ? "/planos-restaurante" : "/planos-hospedagem"}>Todos os serviços</Link></Button>
         <p className={cn("text-xs text-muted-foreground")}>Cobrança empresarial ainda não ativada.</p>
       </div>}
