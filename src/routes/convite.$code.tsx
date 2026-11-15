@@ -8,6 +8,7 @@ import { Logo } from "@/components/site/Logo";
 import { useSession } from "@/hooks/session-context";
 
 export const Route = createFileRoute("/convite/$code")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Convite para a casa — Contiva" },

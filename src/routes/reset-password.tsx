@@ -8,8 +8,10 @@ import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/site/Logo";
 
 export const Route = createFileRoute("/reset-password")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
+      { name: "robots", content: "noindex" },
       { title: "Nova senha — Contiva" },
       { name: "description", content: "Crie uma nova senha para sua conta Contiva." },
       { property: "og:title", content: "Nova senha — Contiva" },
