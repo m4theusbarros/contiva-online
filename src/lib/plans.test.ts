@@ -26,10 +26,13 @@ describe("planos Contiva", () => {
 });
 
 describe("preços empresariais iniciais", () => {
-  it("Restaurante custa R$99,90 por mês", () => expect(BUSINESS_PLANS.restaurant.monthly).toBe(99.9));
-  it("Restaurante custa R$799 por ano", () => expect(BUSINESS_PLANS.restaurant.yearly).toBe(799));
-  it("Hospedagem custa R$129,90 por mês", () => expect(BUSINESS_PLANS.hospitality.monthly).toBe(129.9));
-  it("Hospedagem custa R$999 por ano", () => expect(BUSINESS_PLANS.hospitality.yearly).toBe(999));
+  it("Restaurante custa R$59,90 por mês", () => expect(BUSINESS_PLANS.restaurant.monthly).toBe(59.9));
+  it("Restaurante custa R$599 por ano", () => expect(BUSINESS_PLANS.restaurant.yearly).toBe(599));
+  it("Hospedagem custa R$79,90 por mês", () => expect(BUSINESS_PLANS.hospitality.monthly).toBe(79.9));
+  it("Hospedagem custa R$799 por ano", () => expect(BUSINESS_PLANS.hospitality.yearly).toBe(799));
+  it("Restaurante não limita equipe", () => expect(BUSINESS_PLANS.restaurant.teamLimit).toBeNull());
+  it("Hospedagem não limita equipe", () => expect(BUSINESS_PLANS.hospitality.teamLimit).toBeNull());
+  it("Hospedagem não limita quartos", () => expect(BUSINESS_PLANS.hospitality.roomLimit).toBeNull());
 });
 
 import { PRICE_IDS as _P } from "./plans";

@@ -1,5 +1,7 @@
 # Contiva roadmap
-- [x] Mensais empresariais elevados e exibição verificada: Restaurante R$99,90/mês ou R$799/ano; Hospedagem R$129,90/mês ou R$999/ano. Cobranças não ativadas.
+- [x] Serviços dos planos detalhados e verificados nas páginas, incluindo funções disponíveis e exclusões empresariais.
+- [x] Preços reduzidos: Restaurante R$59,90/mês ou R$599/ano; Hospedagem R$79,90/mês ou R$799/ano. Sem limite de equipe/quartos. Conta do solicitante já existe e está confirmada; pedido de recuperação de senha aceito pela tela (entrega do e-mail não verificada).
+- [x] Preços empresariais e seletor mensal/anual verificados; cobranças não ativadas.
 - [x] Páginas públicas de planos Restaurante e Hospedagem, ligadas ao início, menu, rodapé e página de planos; celular/computador e destino após login verificados, sem checkout empresarial fictício.
 
 ## Melhorias concluídas nesta etapa
@@ -15,7 +17,7 @@
 - [x] Novas tabelas continuam vazias no projeto; IA segue desligada; nada publicado nem cobrança real ativada.
 
 ## Pendências externas
-- [ ] Criar conta de teste solicitada: e-mail não informado (pergunta pulada); login atual é por e-mail. Não criar credencial admin/admin nem conceder poderes globais pelo nome.
+- [ ] Solicitante concluir recuperação da conta existente pelo e-mail enviado; nenhuma senha existente foi alterada nem conta duplicada criada.
 - [ ] Testar novas telas com login real: solicitante sem conta correspondente e geração da sessão recusada; testes locais de permissões não substituem essa validação.
 - [ ] Pagamentos reais/portal com assinatura real: aguardam configuração/verificação do vendedor no Paddle e uma assinatura de teste disponível; a prévia permanece em teste.
 - [ ] Lembretes automáticos por e-mail: sem caminho documentado permitido de envio futuro individual; serviço proíbe criar tarefas de envio em lote/recorrentes. Status do remetente de app inconclusivo (ferramenta informa sem domínio para app, mas auth configurado). Calendário entregue como alternativa, não como e-mail.
