@@ -34,3 +34,4 @@
 - [x] Receber o documento completo de expansão (1084 linhas), incluindo restaurante, gestão, regras e seis fases.
 - [x] Apresentar diagnóstico e plano de expansão; plano aprovado para iniciar pela segurança, preservando backup e isolamento como pré-requisitos.
 - [ ] Implementar módulos operacionais relacionais e isolamento por empresa somente após aprovação do plano completo e validação do ambiente de testes.
+- [x] Testar permissões de acesso após correções (sem publicar)
