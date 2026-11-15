@@ -1,0 +1,10 @@
+REVOKE ALL ON public.profiles, public.households, public.subscriptions, public.user_data FROM anon;
+REVOKE ALL ON public.profiles, public.households, public.subscriptions, public.user_data FROM authenticated;
+GRANT SELECT ON public.profiles TO authenticated;
+GRANT UPDATE (name) ON public.profiles TO authenticated;
+GRANT SELECT, INSERT, DELETE ON public.households TO authenticated;
+GRANT UPDATE (data, updated_at) ON public.households TO authenticated;
+GRANT SELECT ON public.subscriptions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.user_data TO authenticated;
+GRANT ALL ON public.profiles, public.households, public.subscriptions, public.user_data TO service_role;
+ALTER TABLE public.households ALTER COLUMN invite_code SET DEFAULT encode(extensions.gen_random_bytes(12), 'hex');
