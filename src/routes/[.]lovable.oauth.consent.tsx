@@ -17,7 +17,7 @@ const oauth = (supabase.auth as unknown as {
 export const Route = createFileRoute("/.lovable/oauth/consent")({
   ssr: false,
   staticData: { sitemap: false },
-  head: () => ({ meta: [{ title: "Conectar app — Contiva" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Conectar app — Contiva" }, { name: "description", content: "Revise a autorização de acesso de um aplicativo à Contiva." }, { property: "og:title", content: "Conectar app — Contiva" }, { property: "og:description", content: "Revise a autorização de acesso de um aplicativo à Contiva." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   validateSearch: (s: Record<string, unknown>) => ({
     authorization_id: typeof s["authorization_id"] === "string" ? s["authorization_id"] : "",
   }),
@@ -27,7 +27,8 @@ export const Route = createFileRoute("/.lovable/oauth/consent")({
     if (!data.session) throw redirect({ to: "/auth", search: { redirect: location.pathname + location.searchStr } });
   },
   loader: async ({ location }) => {
-    const id = new URLSearchParams(location.search).get("authorization_id")!;
+    const id = new URLSearchParams(location.search).get("authorization_id");
+    if (!id) throw new Error("Pedido de autorização inválido.");
     const { data, error } = await oauth.getAuthorizationDetails(id);
     if (error) throw new Error("Esse pedido expirou ou é inválido. Tente conectar de novo.");
     const immediate = data?.redirect_url ?? data?.redirect_to;
