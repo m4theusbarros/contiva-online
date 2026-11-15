@@ -13,13 +13,13 @@ export function SiteHeader() {
           <Logo />
         </Link>
         <nav className="hidden items-center gap-7 text-sm font-medium text-muted-foreground md:flex">
-          <a href="/#recursos" className="hover:text-foreground">Recursos</a>
-          <a href="/#casal" className="hover:text-foreground">Para casais</a>
+          <Link to="/empresas" search={{ tipo: "restaurant" }} className="hover:text-foreground">Restaurante</Link>
+          <Link to="/empresas" search={{ tipo: "hospitality" }} className="hover:text-foreground">Hospedagem</Link>
+          <Link to="/app" className="hover:text-foreground">Finanças</Link>
           <Link to="/planos" className="hover:text-foreground">Planos</Link>
           <a href="/#duvidas" className="hover:text-foreground">Dúvidas</a>
         </nav>
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" asChild><Link to="/empresas">Hospedagem</Link></Button>
           <Button variant="outline" asChild className="md:hidden">
             <Link to="/planos">Planos</Link>
           </Button>

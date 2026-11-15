@@ -12,12 +12,14 @@ import {
   Target,
   Users,
   User,
+  UtensilsCrossed,
+  BedDouble,
+  ArrowUpRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
-import { HeroMock } from "@/components/site/HeroMock";
 import { Pricing } from "@/components/site/Pricing";
 import { TRIAL_DAYS } from "@/lib/plans";
 
@@ -25,16 +27,16 @@ export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "Contiva — suas finanças, finalmente em ordem" },
+      { title: "Contiva — Restaurante, Hospedagem e Finanças" },
       {
         name: "description",
         content:
-          "Organize salário, cartões, contas da casa e metas, sozinho ou a dois. Teste a Contiva grátis por 7 dias.",
+          "Escolha a sua Contiva: Restaurante, Hospedagem ou Finanças para uso individual ou casal.",
       },
-      { property: "og:title", content: "Contiva — suas finanças, finalmente em ordem" },
+      { property: "og:title", content: "Contiva — Restaurante, Hospedagem e Finanças" },
       {
         property: "og:description",
-        content: "Salário, cartões, contas da casa e metas em um só lugar. Para você ou para o casal.",
+        content: "Três áreas para escolher: Restaurante, Hospedagem e Finanças Individual ou Casal.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -81,31 +83,27 @@ function Index() {
       <SiteHeader />
 
       {/* Hero */}
-      <section className="grid-paper relative overflow-hidden">
-        <div className="mx-auto grid max-w-6xl items-center gap-16 px-5 pb-24 pt-16 md:pt-24 lg:grid-cols-[1.05fr_1fr]">
-          <div className="animate-rise">
-            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-primary shadow-soft">
-              <span className="h-1.5 w-1.5 rounded-full bg-leaf" /> {TRIAL_DAYS} dias grátis para testar
-            </span>
-            <h1 className="mt-6 text-5xl font-bold leading-[1.02] md:text-6xl lg:text-7xl">
-              Suas finanças, <span className="text-gradient-leaf">finalmente</span> em ordem.
-            </h1>
-            <p className="mt-6 max-w-xl text-lg text-muted-foreground">
-              A Contiva junta salário, cartões, contas da casa e metas em um só lugar. Planeje o mês, veja para onde vai o
-              dinheiro e decidam juntos — se você dividir a casa com alguém.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <Link to="/auth" search={{ modo: "cadastro" }}>Começar grátis</Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link to="/planos">Ver planos</Link>
-              </Button>
-            </div>
-            <p className="mt-4 text-sm text-muted-foreground">Sem compromisso · Funciona no celular e no computador</p>
-          </div>
-          <div className="animate-rise" style={{ animationDelay: "0.15s" }}>
-            <HeroMock />
+      <section className="border-b border-border bg-secondary/40">
+        <div className="mx-auto max-w-6xl px-5 pb-10 pt-8 md:py-14">
+          <h1 className="text-4xl font-bold md:text-6xl">contiva<span className="text-primary">.</span></h1>
+          <p className="mt-3 text-lg text-muted-foreground">Qual Contiva é para você?</p>
+          <div className="mt-6 grid gap-3 md:grid-cols-3 md:gap-5">
+            <article className="flex flex-col rounded-lg border border-border bg-card p-5 md:p-7">
+              <div className="flex items-center gap-3"><UtensilsCrossed className="h-6 w-6 text-primary" /><h2 className="text-xl font-bold">Restaurante</h2></div>
+              <p className="mt-2 text-sm text-muted-foreground">Para o seu restaurante.</p>
+              <p className="mt-1 text-xs text-muted-foreground">Módulo em preparação · Cadastro disponível</p>
+              <Button asChild variant="outline" className="mt-4 md:mt-auto md:pt-0"><Link to="/empresas" search={{ tipo: "restaurant" }}>Escolher Restaurante <ArrowUpRight className="h-4 w-4" /></Link></Button>
+            </article>
+            <article className="flex flex-col rounded-lg border border-border bg-card p-5 md:p-7">
+              <div className="flex items-center gap-3"><BedDouble className="h-6 w-6 text-primary" /><h2 className="text-xl font-bold">Hospedagem</h2></div>
+              <p className="mt-2 text-sm text-muted-foreground">Quartos, reservas, hóspedes e financeiro.</p>
+              <Button asChild variant="outline" className="mt-4"><Link to="/empresas" search={{ tipo: "hospitality" }}>Escolher Hospedagem <ArrowUpRight className="h-4 w-4" /></Link></Button>
+            </article>
+            <article className="flex flex-col rounded-lg border border-primary/30 bg-card p-5 md:p-7">
+              <div className="flex items-center gap-3"><PiggyBank className="h-6 w-6 text-primary" /><h2 className="text-xl font-bold">Finanças</h2></div>
+              <p className="mt-2 text-sm text-muted-foreground">Individual ou Casal: contas, cartões e metas.</p>
+              <Button asChild className="mt-4"><Link to="/app">Escolher Finanças <ArrowUpRight className="h-4 w-4" /></Link></Button>
+            </article>
           </div>
         </div>
       </section>
@@ -114,7 +112,7 @@ function Index() {
       <section id="recursos" className="scroll-mt-20 px-5 py-24">
         <div className="mx-auto max-w-6xl">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-widest text-primary">Recursos</p>
+            <p className="text-sm font-semibold uppercase tracking-widest text-primary">Contiva Finanças · Individual ou Casal</p>
             <h2 className="mt-3 text-4xl font-bold md:text-5xl">Tudo o que o seu mês precisa, sem planilha.</h2>
           </div>
           <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -186,7 +184,7 @@ function Index() {
       {/* Pricing */}
       <section id="planos" className="grid-paper scroll-mt-20 border-y border-border px-5 py-24">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-primary">Planos</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-primary">Planos de Finanças</p>
           <h2 className="mt-3 text-4xl font-bold md:text-5xl">Simples como deve ser</h2>
           <p className="mt-4 text-muted-foreground">Teste grátis por {TRIAL_DAYS} dias. Pague por mês ou economize no anual.</p>
         </div>
