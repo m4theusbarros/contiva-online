@@ -1,4 +1,6 @@
 # Contiva roadmap
+- [x] Restaurante: cardápio, mesas e pedidos implementados com isolamento e permissões; 13 testes locais passaram e SQL de permissões passou em PostgreSQL descartável; telas verificadas com dados simulados, sem IA/publicação ou alterações em registros existentes.
+- [ ] Restaurante: validação ponta a ponta com login real bloqueada pela ausência de sessão do solicitante; abrir o Restaurante com a conta conectada para conferir persistência real. Novas tabelas permanecem vazias.
 - [x] Apresentar Restaurante, Hospedagem e Finanças (Individual ou Casal) na página inicial; escolhas verificadas no celular e computador, preservando destino no login, sem publicar ou alterar dados. Restaurante sinalizado como em preparação.
 - [x] Tornar entrada da Hospedagem explícita, retirar fotos e permitir cadastro de quantidade de quartos e edição; 9 testes passaram e telas verificadas com dados simulados sem gravar dados atuais.
 - [ ] Confirmar o problema de acesso com a conta do usuário: sessão indisponível para teste autenticado real; acesso sem login redireciona corretamente para entrar.
@@ -51,4 +53,4 @@
 - [ ] Expansão fase 2+: hospedagem, restaurante, gestão
 
 - [x] Hospedagem completa (sem IA) e IA removida do site
-- [ ] Restaurante (próxima fase)
+- [x] Restaurante: cardápio, mesas e pedidos (sem IA).

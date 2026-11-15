@@ -90,8 +90,7 @@ function Index() {
           <div className="mt-6 grid gap-3 md:grid-cols-3 md:gap-5">
             <article className="flex flex-col rounded-lg border border-border bg-card p-5 md:p-7">
               <div className="flex items-center gap-3"><UtensilsCrossed className="h-6 w-6 text-primary" /><h2 className="text-xl font-bold">Restaurante</h2></div>
-              <p className="mt-2 text-sm text-muted-foreground">Para o seu restaurante.</p>
-              <p className="mt-1 text-xs text-muted-foreground">Módulo em preparação · Cadastro disponível</p>
+              <p className="mt-2 text-sm text-muted-foreground">Cardápio, mesas e pedidos do seu restaurante.</p>
               <Button asChild variant="outline" className="mt-4 md:mt-auto md:pt-0"><Link to="/empresas" search={{ tipo: "restaurant" }}>Escolher Restaurante <ArrowUpRight className="h-4 w-4" /></Link></Button>
             </article>
             <article className="flex flex-col rounded-lg border border-border bg-card p-5 md:p-7">

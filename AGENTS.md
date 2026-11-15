@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Restaurant tables use `rest_*` with tenant RLS and composite foreign keys; order writes only use authenticated role-checking RPCs that snapshot menu prices and lock orders. Why: prevent cross-company links, forged prices and concurrent status changes without modifying existing records.
 - Public business choices navigate to `/empresas` with the validated optional `tipo` search field; finance navigates to `/app`. Why: preserve the chosen business type through the existing sign-in redirect without changing data.
 - Room batch registration generates unused numbers and inserts only new rooms; editing omits photo fields. Why: contractor-controlled inventory must preserve existing room data.
 - The finance app itself is the static page `public/financas/app.html` (ported from the user's original HTML), embedded in an iframe by `src/routes/_authenticated/app.tsx`. Why: keeps every original feature intact while the React shell owns auth, data and AI.
