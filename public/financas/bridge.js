@@ -8,7 +8,11 @@
     return new Promise(function (res, rej) {
       if (window.parent === window) return rej(new Error("no_parent"));
       var id = ++seq;
-      pend[id] = { res: res, rej: rej };
+      var timeout = setTimeout(function () {
+        delete pend[id];
+        rej(new Error("Tempo de resposta esgotado. Seus dados locais foram preservados."));
+      }, 90000);
+      pend[id] = { res: res, rej: rej, timeout: timeout };
       window.parent.postMessage({ __ctv: 1, t: "req", id: id, op: op, args: args || {} }, ORIGIN);
     });
   }
@@ -19,6 +23,7 @@
     if (m.t === "res") {
       var p = pend[m.id];
       if (!p) return;
+      clearTimeout(p.timeout);
       delete pend[m.id];
       if (m.ok) p.res(m.value);
       else { var err = new Error(m.error || "erro"); err.code = m.code; p.rej(err); }
@@ -36,9 +41,10 @@
       return {
         set: function (data) { return call("doc.set", { path: path, data: data }); },
         onSnapshot: function (cb, err) {
-          (subs[path] = subs[path] || []).push({ cb: cb, err: err });
+          var subscription = { cb: cb, err: err };
+          (subs[path] = subs[path] || []).push(subscription);
           call("doc.sub", { path: path }).catch(function (e) { if (err) err(e); });
-          return function () {};
+          return function () { subs[path] = (subs[path] || []).filter(function (s) { return s !== subscription; }); };
         },
       };
     },
