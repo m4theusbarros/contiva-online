@@ -25,6 +25,7 @@ import { Route as AuthenticatedContaRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedEmpresasRouteImport } from './routes/_authenticated/empresas'
 import { Route as ConviteEquipeTokenRouteImport } from './routes/convite-equipe.$token'
 import { Route as ConviteCodeRouteImport } from './routes/convite.$code'
+import { Route as PreCheckinTokenRouteImport } from './routes/pre-checkin.$token'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as AuthenticatedEquipeOrgIdRouteImport } from './routes/_authenticated/equipe.$orgId'
 import { Route as AuthenticatedGestaoOrgIdRouteImport } from './routes/_authenticated/gestao.$orgId'
@@ -114,6 +115,11 @@ const ConviteCodeRoute = ConviteCodeRouteImport.update({
   path: '/convite/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PreCheckinTokenRoute = PreCheckinTokenRouteImport.update({
+  id: '/pre-checkin/$token',
+  path: '/pre-checkin/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   id: '/.lovable/oauth/consent',
   path: '/.lovable/oauth/consent',
@@ -176,6 +182,7 @@ export interface FileRoutesByFullPath {
   '/empresas': typeof AuthenticatedEmpresasRoute
   '/convite-equipe/$token': typeof ConviteEquipeTokenRoute
   '/convite/$code': typeof ConviteCodeRoute
+  '/pre-checkin/$token': typeof PreCheckinTokenRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/equipe/$orgId': typeof AuthenticatedEquipeOrgIdRoute
   '/gestao/$orgId': typeof AuthenticatedGestaoOrgIdRoute
@@ -201,6 +208,7 @@ export interface FileRoutesByTo {
   '/empresas': typeof AuthenticatedEmpresasRoute
   '/convite-equipe/$token': typeof ConviteEquipeTokenRoute
   '/convite/$code': typeof ConviteCodeRoute
+  '/pre-checkin/$token': typeof PreCheckinTokenRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/equipe/$orgId': typeof AuthenticatedEquipeOrgIdRoute
   '/gestao/$orgId': typeof AuthenticatedGestaoOrgIdRoute
@@ -228,6 +236,7 @@ export interface FileRoutesById {
   '/_authenticated/empresas': typeof AuthenticatedEmpresasRoute
   '/convite-equipe/$token': typeof ConviteEquipeTokenRoute
   '/convite/$code': typeof ConviteCodeRoute
+  '/pre-checkin/$token': typeof PreCheckinTokenRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/_authenticated/equipe/$orgId': typeof AuthenticatedEquipeOrgIdRoute
   '/_authenticated/gestao/$orgId': typeof AuthenticatedGestaoOrgIdRoute
@@ -255,6 +264,7 @@ export interface FileRouteTypes {
     | '/empresas'
     | '/convite-equipe/$token'
     | '/convite/$code'
+    | '/pre-checkin/$token'
     | '/.lovable/oauth/consent'
     | '/equipe/$orgId'
     | '/gestao/$orgId'
@@ -280,6 +290,7 @@ export interface FileRouteTypes {
     | '/empresas'
     | '/convite-equipe/$token'
     | '/convite/$code'
+    | '/pre-checkin/$token'
     | '/.lovable/oauth/consent'
     | '/equipe/$orgId'
     | '/gestao/$orgId'
@@ -306,6 +317,7 @@ export interface FileRouteTypes {
     | '/_authenticated/empresas'
     | '/convite-equipe/$token'
     | '/convite/$code'
+    | '/pre-checkin/$token'
     | '/.lovable/oauth/consent'
     | '/_authenticated/equipe/$orgId'
     | '/_authenticated/gestao/$orgId'
@@ -330,6 +342,7 @@ export interface RootRouteChildren {
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ConviteEquipeTokenRoute: typeof ConviteEquipeTokenRoute
   ConviteCodeRoute: typeof ConviteCodeRoute
+  PreCheckinTokenRoute: typeof PreCheckinTokenRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
@@ -450,6 +463,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConviteCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pre-checkin/$token': {
+      id: '/pre-checkin/$token'
+      path: '/pre-checkin/$token'
+      fullPath: '/pre-checkin/$token'
+      preLoaderRoute: typeof PreCheckinTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/.lovable/oauth/consent': {
       id: '/.lovable/oauth/consent'
       path: '/.lovable/oauth/consent'
@@ -547,6 +567,7 @@ const rootRouteChildren: RootRouteChildren = {
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ConviteEquipeTokenRoute: ConviteEquipeTokenRoute,
   ConviteCodeRoute: ConviteCodeRoute,
+  PreCheckinTokenRoute: PreCheckinTokenRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,

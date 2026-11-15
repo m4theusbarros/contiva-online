@@ -154,6 +154,7 @@ h1,h2,.brand b{font-family:"Outfit","Plus Jakarta Sans",sans-serif;letter-spacin
 .brand b{font-size:19px;font-weight:700}.brand b i{font-style:normal;color:#2cb574}
 @media(max-width:900px){.side{width:100%;max-width:100vw;min-width:0;overflow-x:auto}.side .nv{flex-shrink:0}}
 @media(max-width:600px){dialog{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto}.aiP{left:12px;right:12px;width:auto;max-height:calc(100dvh - 100px);overflow:auto}.top>div{max-width:100%}.mes{min-width:0}.wrap{overflow-wrap:anywhere}#shareD input{min-width:0}}
+@media print{@page{size:A4;margin:12mm}.side,.top,#ctvPrint,.btns{display:none!important}.app{display:block}.wrap{margin:0!important;border:0!important;width:100%;max-width:none}.card{break-inside:avoid}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -316,7 +317,7 @@ h1,h2,.brand b{font-family:"Outfit","Plus Jakarta Sans",sans-serif;letter-spacin
     </div>
   </div>
 
-  <div id="vRel" class="hide">
+  <div id="vRel" class="hide"><button id="ctvPrint" type="button">Imprimir / Salvar como PDF</button>
     <div class="g2">
       <div class="card"><h2>Gastos por categoria · <span id="rcM"></span></h2><div id="rCat"></div></div>
       <div class="card"><h2>Entradas e saídas · 12 meses</h2><div id="rEv"></div></div>
@@ -561,8 +562,8 @@ $("fp2").onsubmit=e=>{
 $("rSal").onchange=e=>{mes().sal=Math.max(0,+e.target.value||0);save();render()};
 $("rSalP").onchange=e=>{mes().salP=Math.max(0,+e.target.value||0);save();render()};
 function themeUI(){const d=document.documentElement,dk=d.dataset.theme?d.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;$("thL").classList.toggle("sel2",!dk);$("thD").classList.toggle("sel2",dk)}
-$("thL").onclick=()=>{document.documentElement.dataset.theme="light";themeUI()};
-$("thD").onclick=()=>{document.documentElement.dataset.theme="dark";themeUI()};
+$("thL").onclick=()=>{document.documentElement.dataset.theme="light";localStorage.setItem("contiva-theme","light");window.parent.dispatchEvent(new Event("contiva-theme"));themeUI()};
+$("thD").onclick=()=>{document.documentElement.dataset.theme="dark";localStorage.setItem("contiva-theme","dark");window.parent.dispatchEvent(new Event("contiva-theme"));themeUI()};
 themeUI();
 function foot(){const pf=G.perfil||{},f=pf.foto||"",nm=pf.nome||G.cfg.eu;$("uA").style.background=f?`url(${f}) center/cover`:"var(--blue)";$("uA").textContent=f?"":(nm.trim()[0]||"?").toUpperCase();$("uN").textContent=nm;const s=$("uS");s.textContent=!SY?"Só neste aparelho":PID?"Compartilhado":"Não compartilhado";s.style.color=SY&&PID?"var(--green)":"#b45309"}
 function showView(v){V=v;$("vGeral").classList.toggle("hide",v!=="geral");$("vInv").classList.toggle("hide",v!=="inv");$("vReemb").classList.toggle("hide",v!=="reemb");$("vFluxo").classList.toggle("hide",v!=="fluxo");$("vProg").classList.toggle("hide",v!=="prog");$("vPlan").classList.toggle("hide",v!=="plan");$("vRel").classList.toggle("hide",v!=="rel");$("vCart").classList.toggle("hide",v!=="cart");$("vCasa").classList.toggle("hide",v!=="casa");$("vConta").classList.toggle("hide",v!=="conta");$("vRes").classList.toggle("hide",v!=="res");document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===v));if(v==="inv")renderInv();if(v==="reemb")renderReemb();if(v==="fluxo")renderFluxo();if(v==="prog")renderProg();if(v==="plan")renderPlan();if(v==="rel")renderRel();if(v==="res")renderRes()}
@@ -973,11 +974,16 @@ $("shX").onclick=()=>$("shareD").close();
 $("shCopy").onclick=async()=>{try{await navigator.clipboard.writeText(LINK)}catch(e){$("shLink").select();document.execCommand("copy")}$("shCopy").textContent="Copiado ✓";setTimeout(()=>$("shCopy").textContent="Copiar",2000)};
 $("shWa").href="https://wa.me/?text="+encodeURIComponent("Entra na nossa casa na Contiva: "+LINK);
 if(navigator.share)$("shNat").onclick=()=>navigator.share({title:"Contiva",text:"Entra na nossa casa na Contiva",url:LINK}).catch(()=>{});else $("shNat").hidden=true;
+$("ctvPrint").onclick=()=>{showView("rel");window.print()};
+const welcome=document.createElement("section");welcome.id="ctvWelcome";welcome.className="card";welcome.innerHTML='<h2>Bem-vindo à Contiva</h2><div style="display:flex;flex-wrap:wrap;gap:8px"><button data-first="reemb">Registrar renda</button><button data-first="conta">Adicionar primeira conta</button><button data-first="cart">Cadastrar cartão</button></div>';$("ovG").before(welcome);welcome.onclick=e=>{const b=e.target.closest("[data-first]");if(b)showView(b.dataset.first)};
+const beforeWelcome=render;render=function(){beforeWelcome();welcome.hidden=!!(G.cards.length||G.compras.length||Object.values(G.meses).some(m=>(m.itens||[]).length||m.sal>0||(m.reemb||[]).length))};
+const reminder=document.createElement("button");reminder.textContent="Lembretes no calendário";reminder.type="button";$("vConta").prepend(reminder);reminder.onclick=()=>{const m=mes(),pe=peOf(m),k=kOf(cur),pending=m.itens.filter(i=>!(i.casa?(m.pst&&m.pst[i.id]):i.pago)).map(i=>({nome:i.nome,dia:i.dia}));for(const c of G.cards){const v=G.compras.filter(x=>x.card===c.id&&x.mes===k).reduce((s,x)=>s+x.valor,0);if(v>0&&!(m.fat&&m.fat[c.id]))pending.push({nome:"Fatura "+c.nome,dia:c.vence})}if(!pending.length){alert("Nenhuma conta pendente neste mês.");return}const clean=s=>String(s).replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/[,;]/g,c=>"\\"+c);const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Contiva//Lembretes//PT-BR","CALSCALE:GREGORIAN"];pending.forEach((i,index)=>{const day=Math.min(Math.max(1,Number(i.dia)||1),new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate()),d=new Date(cur.getFullYear(),cur.getMonth(),day),date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(day).padStart(2,"0")].join("");lines.push("BEGIN:VEVENT","UID:"+Date.now()+"-"+index+"@contiva.online","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+Z/,"Z"),"DTSTART;VALUE=DATE:"+date,"SUMMARY:"+clean(i.nome),"BEGIN:VALARM","TRIGGER:-P1D","ACTION:DISPLAY","DESCRIPTION:Conta a vencer","END:VALARM","END:VEVENT")});lines.push("END:VCALENDAR");const u=URL.createObjectURL(new Blob([lines.join("\r\n")],{type:"text/calendar;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download="contiva-vencimentos.ics";a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)};
 load();render();setSync("Conectando…",0);initSync();aiInit();
 $("shRevoke")&&($("shRevoke").onclick=async()=>{if(!confirm("Cancelar o link atual? Quem tiver o link antigo não conseguirá entrar."))return;try{const u=await ctv.call("invite.revoke");if(u){LINK=u;$("shLink").value=u;$("shWa").href="https://wa.me/?text="+encodeURIComponent("Entra na nossa casa na Contiva: "+u)}}catch(e){alert("Não foi possível cancelar o link.")}});
 async function ctvInvite(){try{const u=await ctv.call("invite");if(!u){$("shLink").value="Salvando sua casa… tente de novo em instantes";return}LINK=u;$("shLink").value=u;$("shWa").href="https://wa.me/?text="+encodeURIComponent("Entra na nossa casa na Contiva: "+u)}catch(e){}}
 document.querySelectorAll("[data-share]").forEach(b=>b.addEventListener("click",ctvInvite));
 $("ctvExport").onclick=()=>{const rows=[["Mês","Tipo","Descrição","Categoria","Valor","Dia","Situação"]];for(const [k,m] of Object.entries(G.meses)){rows.push([k,"Renda","Salário pessoal","",m.sal,"",""]);for(const x of m.itens||[])rows.push([k,x.casa?"Conta compartilhada":"Conta pessoal",x.nome,x.cat||"Outros",x.valor,x.dia,x.pago?"Pago":"Pendente"]);for(const x of m.reemb||[])rows.push([k,"Entrada",x.nome,"",x.valor,x.dia,x.ok?"Recebido":"Pendente"])}for(const x of G.compras)rows.push([x.mes,"Cartão",x.nome,x.cat||"Cartão",x.valor,"",""]);const u=URL.createObjectURL(new Blob([ContivaIO.csv(rows)],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download="contiva-financas.csv";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+const accountLink=document.createElement("button");accountLink.textContent="Perfil, senha e assinatura";accountLink.onclick=()=>ctv.nav("conta");$("accD").append(accountLink);
 $("ctvPlan").onclick=()=>ctv.nav("planos");$("ctvOut").onclick=()=>ctv.nav("sair");
 </script>
 </body>
