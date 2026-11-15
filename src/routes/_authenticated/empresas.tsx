@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -28,9 +28,10 @@ export const Route = createFileRoute("/_authenticated/empresas")({
 });
 
 function Empresas() {
+  const navigate = useNavigate();
   const qc = useQueryClient();
   const [name, setName] = useState("");
-  const [kind, setKind] = useState<Kind>("business");
+  const [kind, setKind] = useState<Kind>("hospitality");
   const orgs = useQuery({
     queryKey: ["orgs"],
     queryFn: async () => {
@@ -42,20 +43,21 @@ function Empresas() {
   });
   const create = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.rpc("create_organization", { _name: name, _kind: kind });
+      const { data, error } = await supabase.rpc("create_organization", { _name: name.trim(), _kind: kind });
       if (error) throw error;
+      return data;
     },
-    onSuccess: () => { setName(""); toast.success("Empresa criada."); qc.invalidateQueries({ queryKey: ["orgs"] }); },
+    onSuccess: (id) => { setName(""); toast.success("Empresa criada."); qc.invalidateQueries({ queryKey: ["orgs"] }); if (kind === "hospitality" && id) void navigate({ to: "/hospedagem/$orgId", params: { orgId: id } }); },
     onError: () => toast.error("Não foi possível criar a empresa."),
   });
 
   return (
     <main className="mx-auto max-w-3xl p-6 space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Minhas empresas</h1>
         <Link to="/app" className="text-sm text-muted-foreground underline">Voltar ao painel</Link>
       </div>
-      <Card className="p-4 space-y-3">
+      <section className="space-y-3 border-y py-4">
         <h2 className="font-semibold">Nova empresa</h2>
         <form className="flex flex-col gap-3 sm:flex-row" onSubmit={(e) => { e.preventDefault(); if (name.trim()) create.mutate(); }}>
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome da empresa" maxLength={120} aria-label="Nome da empresa" />
@@ -64,14 +66,14 @@ function Empresas() {
           </select>
           <Button type="submit" disabled={create.isPending || !name.trim()}>Criar</Button>
         </form>
-      </Card>
+      </section>
       {orgs.isLoading ? <p className="text-muted-foreground">Carregando…</p> : orgs.error ? <p className="text-destructive">Não foi possível carregar.</p> : (
         <ul className="space-y-2">
-          {orgs.data!.length === 0 && <p className="text-muted-foreground">Você ainda não tem empresas.</p>}
-          {orgs.data!.map((o) => (
-            <Card key={o.id} className="p-4 flex justify-between">
+          {(orgs.data ?? []).length === 0 && <p className="text-muted-foreground">Você ainda não tem empresas.</p>}
+          {(orgs.data ?? []).map((o) => (
+            <Card key={o.id} className="p-4 flex flex-wrap justify-between gap-3">
               <div><p className="font-medium">{o.name}</p><p className="text-sm text-muted-foreground">{KINDS[o.kind as Kind]} · {o.organization_members.length} pessoa(s)</p></div>
-              <div className="flex items-center gap-3"><span className="text-sm">{ROLES[o.myRole ?? ""] ?? ""}</span>{o.kind === "hospitality" && <Link to="/hospedagem/$orgId" params={{ orgId: o.id }} className="text-sm font-medium text-primary underline">Abrir</Link>}</div>
+              <div className="flex items-center gap-3"><span className="text-sm">{ROLES[o.myRole ?? ""] ?? ""}</span>{o.kind === "hospitality" && <Button asChild><Link to="/hospedagem/$orgId" params={{ orgId: o.id }}>Abrir hospedagem</Link></Button>}</div>
             </Card>
           ))}
         </ul>

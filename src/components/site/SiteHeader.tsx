@@ -23,9 +23,12 @@ export function SiteHeader() {
             <Link to="/planos">Planos</Link>
           </Button>
           {session ? (
+            <>
+            <Button variant="outline" asChild><Link to="/empresas">Hospedagem</Link></Button>
             <Button asChild>
               <Link to="/app">Abrir meu painel</Link>
             </Button>
+            </>
           ) : (
             <>
               <Button variant="ghost" asChild className="hidden sm:inline-flex">

@@ -243,11 +243,11 @@ function AppPage() {
 
   return (
     <div className="flex h-dvh flex-col bg-background">
-      <div className="flex h-10 shrink-0 items-center justify-between gap-3 bg-deep px-4 text-xs text-deep-foreground">
+      <div className="flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 bg-deep px-4 py-2 text-xs text-deep-foreground">
         <Link to="/" className="flex items-center gap-2 font-semibold">
           <Mark className="h-5 w-5" /> contiva<span className="-ml-2 text-leaf">.</span>
         </Link>
-        <Link to="/empresas" className="rounded-full border px-3 py-1 font-semibold">Empresas</Link>
+        <Button variant="glass" size="sm" asChild><Link to="/empresas">Hospedagem e empresas</Link></Button>
         {!paid && !onTrial && (
           <Link to="/planos" className="rounded-full bg-leaf px-3 py-1 font-semibold text-accent-foreground">
             Planos
