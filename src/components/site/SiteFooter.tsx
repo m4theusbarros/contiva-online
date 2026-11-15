@@ -8,7 +8,7 @@ export function SiteFooter() {
         <div>
           <LogoLight />
           <p className="mt-4 max-w-xs text-sm text-deep-foreground/70">
-            Organize salário, cartões, contas da casa e metas — sozinho ou a dois.
+            Restaurante, Hospedagem e Finanças — a Contiva para sua empresa ou sua casa.
           </p>
         </div>
         <div className="text-sm">
@@ -16,6 +16,8 @@ export function SiteFooter() {
           <ul className="mt-3 space-y-2 text-deep-foreground/70">
             <li><a href="/#recursos" className="hover:text-deep-foreground">Recursos</a></li>
             <li><Link to="/planos" className="hover:text-deep-foreground">Planos</Link></li>
+            <li><Link to="/planos-restaurante" className="hover:text-deep-foreground">Plano Restaurante</Link></li>
+            <li><Link to="/planos-hospedagem" className="hover:text-deep-foreground">Plano Hospedagem</Link></li>
             <li><a href="/#duvidas" className="hover:text-deep-foreground">Dúvidas</a></li>
           </ul>
         </div>

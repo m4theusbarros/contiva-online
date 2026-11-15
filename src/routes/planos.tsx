@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { Pricing } from "@/components/site/Pricing";
@@ -9,9 +10,9 @@ export const Route = createFileRoute("/planos")({
   head: () => ({
     meta: [
       { title: "Planos e preços — Contiva" },
-      { name: "description", content: "Planos Individual e Casal, mensal ou anual, com 7 dias grátis para testar a Contiva." },
+      { name: "description", content: "Conheça os planos Contiva para Restaurante, Hospedagem e Finanças Individual ou Casal." },
       { property: "og:title", content: "Planos e preços — Contiva" },
-      { property: "og:description", content: "Individual ou Casal, mensal ou anual. Teste grátis por 7 dias." },
+      { property: "og:description", content: "Restaurante, Hospedagem ou Finanças Individual e Casal: escolha sua área." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -26,12 +27,16 @@ function PlanosPage() {
       <section className="grid-paper px-5 py-20">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-sm font-semibold uppercase tracking-widest text-primary">Planos</p>
-          <h1 className="mt-3 text-4xl font-bold md:text-5xl">Escolha como quer organizar</h1>
+          <h1 className="mt-3 text-4xl font-bold md:text-5xl">Planos Contiva</h1>
           <p className="mt-4 text-muted-foreground">
-            Teste tudo por {TRIAL_DAYS} dias, sem compromisso. Depois, escolha o plano que combina com a sua casa.
+            Escolha sua área. Em Finanças, teste por {TRIAL_DAYS} dias; Restaurante e Hospedagem têm condições próprias a definir.
           </p>
         </div>
-        <div className="mt-12">
+        <div className="mx-auto mt-8 grid max-w-4xl gap-4 sm:grid-cols-2">
+          <article className="space-y-3 rounded-lg border border-border bg-card p-6"><h2 className="text-xl font-bold">Restaurante</h2><p className="text-sm text-muted-foreground">Cardápio, mesas, pedidos e equipe.</p><Button asChild variant="outline" className="w-full"><Link to="/planos-restaurante">Ver plano Restaurante</Link></Button></article>
+          <article className="space-y-3 rounded-lg border border-border bg-card p-6"><h2 className="text-xl font-bold">Hospedagem</h2><p className="text-sm text-muted-foreground">Quartos, reservas, hóspedes e financeiro.</p><Button asChild variant="outline" className="w-full"><Link to="/planos-hospedagem">Ver plano Hospedagem</Link></Button></article>
+        </div>
+        <div className="mt-12"><h2 className="mb-6 text-center text-2xl font-bold">Finanças · Individual ou Casal</h2>
           <Pricing />
         </div>
       </section>

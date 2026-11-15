@@ -53,3 +53,4 @@ use the editor.
 - Room blocks and reservations lock the same room before overlap validation. Why: concurrent maintenance and reservations must not both succeed.
 - Shared browser exports use escaped CSV and cent-based bill splitting; account exports paginate under the caller's RLS. Why: avoid formula injection, lost cents and silently truncated downloads.
 - Phone home-screen support is manifest-only with no app-shell service worker; theme uses one browser preference shared with the finance iframe. Why: prevent stale previews while keeping consistent appearance.
+- Business plan pages are public siblings of the finance pricing route and link to typed company selection; no business checkout exists without an approved catalog. Why: keep financial subscriptions distinct from company offerings.
