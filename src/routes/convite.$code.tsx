@@ -54,7 +54,8 @@ function InvitePage() {
 
   async function accept() {
     setBusy(true);
-    const { error } = await supabase.rpc("join_household", { _code: code });
+    const { data: joined, error: rpcError } = await supabase.rpc("join_household", { _code: code });
+    const error = rpcError ?? (joined ? null : { message: "invalid_code" });
     setBusy(false);
     if (error) {
       const key = (Object.keys(ERRORS) as ErrKey[]).find((k) => error.message.includes(k));
