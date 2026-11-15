@@ -50,7 +50,7 @@ function Empresas() {
       if (error) throw error;
       return data;
     },
-    onSuccess: (id) => { setName(""); toast.success("Empresa criada."); qc.invalidateQueries({ queryKey: ["orgs"] }); if (kind === "hospitality" && id) void navigate({ to: "/hospedagem/$orgId", params: { orgId: id } }); if (kind === "restaurant" && id) void navigate({ to: "/restaurante/$orgId", params: { orgId: id } }); },
+    onSuccess: (id) => { setName(""); toast.success("Empresa criada."); qc.invalidateQueries({ queryKey: ["orgs"] }); if (kind === "hospitality" && id) void navigate({ to: "/hospedagem/$orgId", params: { orgId: id } }); if (kind === "business" && id) void navigate({ to: "/gestao/$orgId", params: { orgId: id } }); if (kind === "restaurant" && id) void navigate({ to: "/restaurante/$orgId", params: { orgId: id } }); },
     onError: () => toast.error("Não foi possível criar a empresa."),
   });
 
@@ -76,7 +76,7 @@ function Empresas() {
           {(orgs.data ?? []).map((o) => (
             <Card key={o.id} className="p-4 flex flex-wrap justify-between gap-3">
               <div><p className="font-medium">{o.name}</p><p className="text-sm text-muted-foreground">{KINDS[o.kind as Kind]} · {o.organization_members.length} pessoa(s)</p></div>
-              <div className="flex items-center gap-3"><span className="text-sm">{ROLES[o.myRole ?? ""] ?? ""}</span>{o.kind === "hospitality" && <Button asChild><Link to="/hospedagem/$orgId" params={{ orgId: o.id }}>Abrir hospedagem</Link></Button>}{o.kind === "restaurant" && <Button asChild><Link to="/restaurante/$orgId" params={{ orgId: o.id }}>Abrir restaurante</Link></Button>}</div>
+              <div className="flex items-center gap-3"><Button variant="outline" asChild><Link to="/equipe/$orgId" params={{ orgId: o.id }}>Equipe</Link></Button>{o.kind === "business" && <Button asChild><Link to="/gestao/$orgId" params={{ orgId: o.id }}>Abrir gestão</Link></Button>}<span className="text-sm">{ROLES[o.myRole ?? ""] ?? ""}</span>{o.kind === "hospitality" && <Button asChild><Link to="/hospedagem/$orgId" params={{ orgId: o.id }}>Abrir hospedagem</Link></Button>}{o.kind === "restaurant" && <Button asChild><Link to="/restaurante/$orgId" params={{ orgId: o.id }}>Abrir restaurante</Link></Button>}</div>
             </Card>
           ))}
         </ul>
