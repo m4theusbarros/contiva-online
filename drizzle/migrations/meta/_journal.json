@@ -36,6 +36,13 @@
       "when": 1794774332452,
       "tag": "0004_fix_join_household_found",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794774358930,
+      "tag": "0005_join_household_count_failed_attempts",
+      "breakpoints": true
     }
   ]
 }
