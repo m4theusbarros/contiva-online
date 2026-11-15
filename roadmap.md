@@ -1,4 +1,5 @@
 # Contiva roadmap
+- [ ] Corrigir entrada da Hospedagem, retirar fotos e permitir cadastro de quantidade de quartos e edição; verificar sem alterar dados atuais.
 - [x] Brand design system (Contiva greens) + favicon/logo
 - [x] Landing page with plans (Individual/Casal, mensal/anual, 7 dias grátis)
 - [x] Cadastro/login (email+senha, Google, Lovable) + reset password
