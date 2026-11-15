@@ -7,3 +7,15 @@
 - [x] Assistente IA via Lovable AI
 - [x] Teste grátis 7 dias (contador)
 - [x] Cobrança automática (teste). Falta para cobrar de verdade: páginas de Termos, Reembolso e Privacidade + verificação de identidade
+
+## Auditoria e preparação para produção
+- [x] Análise inicial de arquitetura, permissões efetivas, pagamentos, IA e sincronização; 6 testes existentes passaram.
+- [ ] Aprovar o plano de correções por etapas.
+- [ ] Confirmar backup e obter ambiente de testes isolado antes de qualquer alteração no banco (prévia e site compartilham o banco).
+- [ ] Corrigir privilégios, isolamento, convites e proteção do teste grátis; testar com contas isoladas.
+- [ ] Corrigir autorização premium, associação de pagamentos e processamento idempotente de eventos.
+- [ ] Aprovar limites comerciais de IA e implementar controle persistente de consumo.
+- [ ] Corrigir conflitos de sincronização, integridade e importações; adicionar exportação CSV.
+- [ ] Melhorar primeiros passos, dispositivos móveis, privacidade e monitoramento sem reconstruir o app.
+- [ ] Avaliar painel administrativo e evolução relacional, sem implementá-los antes das decisões necessárias.
+- [ ] Executar cenários de segurança e emitir relatório com evidências e bloqueios; não publicar.
