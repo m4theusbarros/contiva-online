@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { brl, nights, occupancy, resBalance, resTotal } from "@/lib/hosp";
+import { brl, nights, occupancy, resBalance, resTotal, roomNumbers } from "@/lib/hosp";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
@@ -51,7 +51,7 @@ function Hosp() {
   const qc = useQueryClient();
   const reload = () => qc.invalidateQueries({ queryKey: ["hosp", orgId] });
   if (q.isLoading) return <main className="p-6 text-muted-foreground">Carregando…</main>;
-  if (q.error || !q.data) return <main className="p-6 text-destructive">Não foi possível abrir esta empresa.</main>;
+  if (q.error || !q.data) return <main className="space-y-4 p-6"><p className="text-destructive">Não foi possível abrir esta hospedagem. Confira se ela pertence à sua conta.</p><Button onClick={() => void q.refetch()}>Tentar novamente</Button><Button variant="outline" asChild><Link to="/empresas">Minhas empresas</Link></Button></main>;
   const d = q.data;
   const p = { d, org: orgId, reload };
   return (
@@ -135,7 +135,8 @@ function Reservas({ d, org, reload }: P) {
   const rate = f.daily_rate === "" ? rateFor(f.room_id, f.check_in) : Number(f.daily_rate);
   const save = async () => {
     if (!f.room_id || !f.guest_id) { toast.error("Escolha o quarto e o hóspede."); return; }
-    const room = d.rooms.find((x) => x.id === f.room_id)!;
+    const room = d.rooms.find((x) => x.id === f.room_id);
+    if (!room) { toast.error("Escolha um quarto cadastrado."); return; }
     if (f.adults + f.children > room.max_guests) { toast.error(`Esse quarto aceita até ${room.max_guests} hóspedes.`); return; }
     const { error } = await db.from("hosp_reservations").insert({ ...f, org_id: org, daily_rate: rate });
     if (error) { toast.error(errMsg(error)); return; }
@@ -219,17 +220,35 @@ function Calendario({ d }: P) {
 }
 
 function Quartos({ d, org, reload }: P) {
-  const blank = { name: "", number: "", category: "Quarto", beds: 1, max_guests: 2, amenities: "", base_rate: 0, photos: "", notes: "" };
+  const blank = { name: "", number: "", category: "Quarto", beds: 1, max_guests: 2, amenities: "", base_rate: 0, notes: "" };
+  const [editId, setEditId] = useState<string | null>(null);
+  const [quantity, setQuantity] = useState(1);
+  const [saving, setSaving] = useState(false);
   const [f, setF] = useState(blank); const [rate, setRate] = useState({ room_id: "", starts_on: today(), ends_on: addDays(today(), 30), rate: "" });
+  const batch = async () => {
+    let numbers: string[];
+    try { numbers = roomNumbers(quantity, d.rooms.map((r) => r.number)); } catch (e) { toast.error(e instanceof Error ? e.message : "Quantidade inválida."); return; }
+    setSaving(true);
+    try {
+      const { error } = await db.from("hosp_rooms").insert(numbers.map((number) => ({ org_id: org, number, name: `Quarto ${number}` })));
+      if (error) { toast.error(errMsg(error)); return; }
+      toast.success(`${numbers.length} quarto(s) cadastrado(s).`); reload();
+    } finally { setSaving(false); }
+  };
   const save = async () => {
     if (!f.name.trim()) { toast.error("Dê um nome ao quarto."); return; }
-    const { error } = await db.from("hosp_rooms").insert({ ...f, org_id: org, amenities: f.amenities.split(",").map((s) => s.trim()).filter(Boolean), photos: f.photos.split(/\s+|,/).filter((s) => /^https:\/\//.test(s)) });
-    if (error) { toast.error(errMsg(error)); return; } setF(blank); toast.success("Quarto cadastrado."); reload();
+    const values = { ...f, name: f.name.trim(), org_id: org, amenities: f.amenities.split(",").map((s) => s.trim()).filter(Boolean) };
+    setSaving(true);
+    try {
+      const { error } = editId ? await db.from("hosp_rooms").update(values).eq("id", editId).eq("org_id", org) : await db.from("hosp_rooms").insert(values);
+      if (error) { toast.error(errMsg(error)); return; } setF(blank); setEditId(null); toast.success("Quarto salvo."); reload();
+    } finally { setSaving(false); }
   };
   const setStatus = async (id: string, status: string) => { const { error } = await db.from("hosp_rooms").update({ status }).eq("id", id); if (error) toast.error(errMsg(error)); else reload(); };
   const addRate = async () => { const { error } = await db.from("hosp_rates").insert({ ...rate, rate: +rate.rate, org_id: org }); if (error) toast.error(errMsg(error)); else { toast.success("Tarifa salva."); reload(); } };
   return <div className="space-y-4">
-    <Card className="space-y-3 p-4"><h3 className="font-semibold">Nova acomodação</h3>
+    <section className="flex flex-wrap items-end gap-3 border-b py-4"><h3 className="w-full font-semibold">Quartos da hospedagem · {d.rooms.length} cadastrado(s)</h3><Field l="Quantidade de novos quartos"><Input aria-label="Quantidade de novos quartos" type="number" min={1} step={1} value={quantity} onChange={(e) => setQuantity(Number(e.target.value))} /></Field><Button disabled={saving} onClick={() => void batch()}>Adicionar quartos</Button></section>
+    <section className="space-y-3 border-b py-4"><h3 className="font-semibold">{editId ? "Editar acomodação" : "Nova acomodação"}</h3>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Field l="Nome"><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Suíte Mar" /></Field>
         <Field l="Número"><Input value={f.number} onChange={(e) => setF({ ...f, number: e.target.value })} /></Field>
@@ -238,9 +257,9 @@ function Quartos({ d, org, reload }: P) {
         <Field l="Camas"><Input type="number" min={0} value={f.beds} onChange={(e) => setF({ ...f, beds: +e.target.value })} /></Field>
         <Field l="Máx. hóspedes"><Input type="number" min={1} value={f.max_guests} onChange={(e) => setF({ ...f, max_guests: +e.target.value })} /></Field>
         <Field l="Comodidades (vírgula)"><Input value={f.amenities} onChange={(e) => setF({ ...f, amenities: e.target.value })} placeholder="Wi-Fi, ar, frigobar" /></Field>
-        <Field l="Links das fotos"><Input value={f.photos} onChange={(e) => setF({ ...f, photos: e.target.value })} placeholder="https://…" /></Field>
-      </div><Button onClick={save}>Cadastrar</Button>
-    </Card>
+        <Field l="Observações"><Input value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></Field>
+      </div><div className="flex gap-2"><Button disabled={saving} onClick={save}>{editId ? "Salvar alterações" : "Cadastrar"}</Button>{editId && <Button variant="outline" onClick={() => { setEditId(null); setF(blank); }}>Cancelar edição</Button>}</div>
+    </section>
     <Card className="space-y-2 p-4"><h3 className="font-semibold">Tarifa por período</h3>
       <div className="flex flex-wrap items-end gap-2">
         <Field l="Quarto"><Sel value={rate.room_id} onChange={(e) => setRate({ ...rate, room_id: e.target.value })}><option value="">Escolha</option>{d.rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Sel></Field>
@@ -250,8 +269,8 @@ function Quartos({ d, org, reload }: P) {
         <Button onClick={() => rate.room_id && +rate.rate >= 0 && addRate()}>Salvar tarifa</Button></div>
     </Card>
     <div className="grid gap-2 sm:grid-cols-2">{d.rooms.map((r) => <Card key={r.id} className="space-y-1 p-3">
-      {r.photos?.[0] && <img src={r.photos[0]} alt={r.name} className="h-32 w-full rounded object-cover" loading="lazy" />}
-      <div className="flex justify-between"><p className="font-medium">{r.name} {r.number && `· nº ${r.number}`}</p><Sel value={r.status} onChange={(e) => setStatus(r.id, e.target.value)}>{Object.entries(ROOM_ST).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Sel></div>
+      <div className="flex flex-wrap justify-between gap-2"><p className="font-medium">{r.name} {r.number && `· nº ${r.number}`}</p><Sel aria-label={`Situação de ${r.name}`} value={r.status} onChange={(e) => setStatus(r.id, e.target.value)}>{Object.entries(ROOM_ST).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Sel></div>
+      <Button variant="outline" size="sm" onClick={() => { setEditId(r.id); setF({ name: r.name, number: r.number, category: r.category, beds: r.beds, max_guests: r.max_guests, amenities: (r.amenities ?? []).join(", "), base_rate: Number(r.base_rate), notes: r.notes ?? "" }); }}>Editar quarto</Button>
       <p className="text-xs text-muted-foreground">{r.category} · {r.beds} cama(s) · até {r.max_guests} · {brl(Number(r.base_rate))}/noite</p>
       {r.amenities?.length > 0 && <p className="text-xs">{r.amenities.join(" · ")}</p>}
       {d.rates.filter((x) => x.room_id === r.id).map((x) => <p key={x.id} className="text-xs text-muted-foreground">{x.starts_on.split("-").reverse().join("/")}–{x.ends_on.split("-").reverse().join("/")}: {brl(Number(x.rate))}</p>)}
