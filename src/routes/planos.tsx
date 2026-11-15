@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { PlanChoices } from "@/components/site/PlanChoices";
+import { TRIAL_DAYS } from "@/lib/plans";
 
 export const Route = createFileRoute("/planos")({
   staticData: { sitemap: true },
@@ -27,7 +28,7 @@ function PlanosPage() {
           <p className="text-sm font-semibold uppercase tracking-widest text-primary">Planos</p>
           <h1 className="mt-3 text-4xl font-bold md:text-5xl">Planos Contiva</h1>
           <p className="mt-4 text-muted-foreground">
-            Restaurante, Hospedagem ou Finanças: escolha o serviço que combina com você.
+            Restaurante, Hospedagem ou Finanças: escolha o serviço que combina com você. Todos com {TRIAL_DAYS} dias grátis.
           </p>
         </div>
         <div className="mt-8"><PlanChoices /></div>

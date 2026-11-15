@@ -57,7 +57,7 @@ const FEATURES = [
 const FAQ = [
   {
     q: "Como funciona o teste grátis?",
-    a: `Você cria sua conta e usa tudo por ${TRIAL_DAYS} dias. Depois disso, escolhe o plano Individual ou Casal para continuar.`,
+    a: `Restaurante, Hospedagem e Finanças oferecem ${TRIAL_DAYS} dias grátis. Em Finanças, escolha Individual ou Casal para continuar após o teste. As cobranças empresariais ainda não estão ativadas.`,
   },
   {
     q: "Meus dados ficam seguros?",
@@ -87,6 +87,7 @@ function Index() {
         <div className="mx-auto max-w-6xl px-5 pb-10 pt-8 md:py-14">
           <h1 className="text-4xl font-bold md:text-6xl">contiva<span className="text-primary">.</span></h1>
           <p className="mt-3 text-lg text-muted-foreground">Qual Contiva é para você?</p>
+          <p className="mt-2 text-sm font-semibold text-primary">{TRIAL_DAYS} dias grátis em qualquer serviço.</p>
           <div className="mt-6 grid gap-3 md:grid-cols-3 md:gap-5">
             <article className="flex flex-col rounded-lg border border-border bg-card p-5 md:p-7">
               <div className="flex items-center gap-3"><UtensilsCrossed className="h-6 w-6 text-primary" /><h2 className="text-xl font-bold">Restaurante</h2></div>
