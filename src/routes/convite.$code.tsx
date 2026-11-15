@@ -23,10 +23,11 @@ export const Route = createFileRoute("/convite/$code")({
 });
 
 const ERRORS = {
-  invalid_code: "Esse convite não existe ou foi trocado.",
+  invalid_code: "Esse convite não existe, venceu ou foi cancelado.",
   household_full: "Essa casa já tem duas pessoas.",
   already_shared: "Você já divide sua casa com outra pessoa.",
   already_member: "Você já faz parte de outra casa.",
+  too_many_attempts: "Muitas tentativas. Aguarde uma hora e tente de novo.",
 } as const;
 type ErrKey = keyof typeof ERRORS;
 
@@ -44,6 +45,7 @@ function InvitePage() {
     setState("loading");
     supabase.rpc("invite_info", { _code: code }).then(({ data, error }) => {
       const row = data?.[0];
+      if (error?.message.includes("too_many_attempts")) { toast.error("Muitas tentativas. Aguarde uma hora e tente de novo."); return setState("invalid"); }
       if (error || !row) return setState("invalid");
       setOwner(row.owner_name);
       setState(row.has_partner ? "full" : "idle");
