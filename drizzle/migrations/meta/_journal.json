@@ -50,6 +50,13 @@
       "when": 1794774870942,
       "tag": "0006_entitlement_and_payment_events",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794774991506,
+      "tag": "0007_expansion_phase1_organizations",
+      "breakpoints": true
     }
   ]
 }
