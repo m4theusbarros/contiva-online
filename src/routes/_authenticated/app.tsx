@@ -210,6 +210,7 @@ function AppPage() {
       const m = e.data as Msg;
       if (!m || m.__ctv !== 1) return;
       if (m.t === "nav") {
+        if (m.to === "conta") navigate({ to: "/conta" });
         if (m.to === "planos") navigate({ to: "/planos" });
         if (m.to === "sair") void signOut();
         return;
@@ -247,6 +248,7 @@ function AppPage() {
         <Link to="/" className="flex items-center gap-2 font-semibold">
           <Mark className="h-5 w-5" /> contiva<span className="-ml-2 text-leaf">.</span>
         </Link>
+        <Button variant="glass" size="sm" asChild><Link to="/conta">Minha conta</Link></Button>
         <Button variant="glass" size="sm" asChild><Link to="/empresas">Hospedagem e empresas</Link></Button>
         {!paid && !onTrial && (
           <Link to="/planos" className="rounded-full bg-leaf px-3 py-1 font-semibold text-accent-foreground">

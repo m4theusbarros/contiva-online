@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { HospitalityExtras } from "@/components/hospitality/HospitalityExtras";
+import { csv, downloadText, printRows } from "@/lib/exports";
 import { brl, nights, occupancy, resBalance, resTotal, roomNumbers } from "@/lib/hosp";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -62,7 +64,7 @@ function Hosp() {
       </div>
       <Tabs defaultValue="painel">
         <TabsList className="flex h-auto w-full flex-wrap justify-start">
-          {([["painel", "Painel"], ["reservas", "Reservas"], ["calendario", "Calendário"], ["quartos", "Quartos"], ["hospedes", "Hóspedes"], ["limpeza", "Limpeza e manutenção"], ["financeiro", "Financeiro"], ["relatorios", "Relatórios"]] as const).map(([v, l]) => <TabsTrigger key={v} value={v}>{l}</TabsTrigger>)}
+          {([["painel", "Painel"], ["reservas", "Reservas"], ["calendario", "Calendário"], ["quartos", "Quartos"], ["hospedes", "Hóspedes"], ["limpeza", "Limpeza e manutenção"], ["financeiro", "Financeiro"], ["relatorios", "Relatórios"], ["extras", "Pré-check-in e bloqueios"]] as const).map(([v, l]) => <TabsTrigger key={v} value={v}>{l}</TabsTrigger>)}
         </TabsList>
         <TabsContent value="painel"><Painel {...p} /></TabsContent>
         <TabsContent value="reservas"><Reservas {...p} /></TabsContent>
@@ -72,6 +74,7 @@ function Hosp() {
         <TabsContent value="limpeza"><Limpeza {...p} /></TabsContent>
         <TabsContent value="financeiro"><Financeiro {...p} /></TabsContent>
         <TabsContent value="relatorios"><Relatorios {...p} /></TabsContent>
+        <TabsContent value="extras"><HospitalityExtras org={orgId} /></TabsContent>
       </Tabs>
     </main>
   );
@@ -363,7 +366,7 @@ function Financeiro({ d, org, reload }: P) {
 }
 
 function Relatorios({ d }: P) {
-  const [a, setA] = useState(addDays(today(), -89)); const [b, setB] = useState(today());
+  const [a, setA] = useState(today().slice(0, 7) + "-01"); const [b, setB] = useState(today());
   const m = money(d);
   const rs = d.res.filter((r) => inRange(r.check_in, a, b)); const ok = rs.filter((r) => r.status !== "cancelled");
   const byRoom = useMemo(() => d.rooms.map((rm) => { const x = ok.filter((r) => r.room_id === rm.id); return { rm, rev: x.reduce((s, r) => s + m.total(r), 0), n: x.reduce((s, r) => s + nights(r.check_in, r.check_out), 0), occ: occupancy(d.res.filter((r) => r.room_id === rm.id) as never, 1, a, addDays(b, 1)) }; }), [d, a, b]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -373,8 +376,10 @@ function Relatorios({ d }: P) {
   const expBy: Record<string, number> = {}; d.exps.filter((x) => inRange(x.spent_on, a, b)).forEach((x) => (expBy[x.category] = (expBy[x.category] ?? 0) + Number(x.amount)));
   const cash = d.pays.filter((p) => inRange(p.paid_at, a, b)).reduce((s, p) => s + (p.kind === "refund" ? -1 : 1) * Number(p.amount) - Number(p.fee), 0);
   const expT = Object.values(expBy).reduce((s, v) => s + v, 0);
+  const exportRows = [["Indicador", "Valor"], ["Período", `${a} a ${b}`], ["Reservas", rs.length], ["Cancelamentos", rs.length-ok.length], ["Recebimentos líquidos", cash.toFixed(2)], ["Despesas", expT.toFixed(2)], ["Resultado", (cash-expT).toFixed(2)], ...byRoom.map(({rm,rev,n,occ}) => [rm.name, `Receita ${rev.toFixed(2)}; diárias ${n}; ocupação ${(occ*100).toFixed(2)}%`])];
   return <div className="space-y-4">
     <Period a={a} b={b} set={(x, y) => { setA(x); setB(y); }} />
+    <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => downloadText(csv(exportRows), "contiva-hospedagem.csv")}>Exportar relatório</Button><Button variant="outline" onClick={() => { try { printRows(`Contiva · ${d.name}`, ["Indicador", "Valor"], exportRows.slice(1)); } catch { toast.error("Permita a janela de impressão."); } }}>Imprimir / PDF</Button></div>
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
       <Stat l="Reservas" v={rs.length} /><Stat l="Cancelamentos" v={`${rs.length - ok.length} (${rs.length ? Math.round(((rs.length - ok.length) / rs.length) * 100) : 0}%)`} />
       <Stat l="Ocupação" v={`${Math.round(occupancy(d.res as never, d.rooms.length, a, addDays(b, 1)) * 100)}%`} /><Stat l="Resultado financeiro" v={brl(cash - expT)} />

@@ -26,7 +26,7 @@ export function SiteHeader() {
           {session ? (
             <>
             <Button asChild>
-              <Link to="/app">Abrir meu painel</Link>
+              <Link to="/conta">Minha conta</Link>
             </Button>
             </>
           ) : (

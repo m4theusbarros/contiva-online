@@ -4,6 +4,7 @@
   var pend = {}, seq = 0, subs = {}, revisions = {};
   var hash = new URLSearchParams(location.hash.slice(1));
   window.__CUID = hash.get("u") || "";
+  try { var theme = localStorage.getItem("contiva-theme"); if (theme === "dark" || theme === "light") document.documentElement.dataset.theme = theme; } catch(e) {}
   function call(op, args) {
     return new Promise(function (res, rej) {
       if (window.parent === window) return rej(new Error("no_parent"));
@@ -20,6 +21,7 @@
     if (e.origin !== ORIGIN || e.source !== window.parent) return;
     var m = e.data;
     if (!m || !m.__ctv) return;
+    if (m.t === "theme" && (m.value === "dark" || m.value === "light")) { document.documentElement.dataset.theme = m.value; }
     if (m.t === "res") {
       var p = pend[m.id];
       if (!p) return;

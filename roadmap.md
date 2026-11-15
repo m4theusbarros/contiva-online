@@ -1,5 +1,6 @@
 # Contiva roadmap
 ## Novo pedido: concluir as melhorias dos módulos e da plataforma
+- [ ] Criar acesso de teste para o solicitante: aguarda e-mail; não usar senha fraca nem conceder administração global por nome de login.
 - [ ] Minha conta: perfil, senha, plano, portal de assinatura e exportação dos dados acessíveis.
 - [ ] Restaurante: impressão para cozinha, divisão da conta e relatório de itens mais vendidos.
 - [ ] Hospedagem: pré-check-in por link seguro, manutenção por período e relatório mensal exportável.

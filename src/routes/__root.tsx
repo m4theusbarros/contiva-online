@@ -17,6 +17,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { Button } from "@/components/ui/button";
 
+import { ThemeToggle } from "@/components/ThemeToggle";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -85,6 +86,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
+      { name: "theme-color", content: "#034a37" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Contiva — finanças pessoais e do casal" },
       { name: "description", content: "Organize salário, cartões, contas da casa e metas com a Contiva." },
@@ -96,6 +98,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/icons/contiva-192.png" },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
@@ -150,6 +154,7 @@ function RootComponent() {
       <SessionContext.Provider value={{ session, ready }}>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <PaymentTestModeBanner />
+        <div className="fixed bottom-4 right-4 z-50 print:hidden"><ThemeToggle /></div>
         <Outlet />
         <Toaster richColors position="top-center" />
       </SessionContext.Provider>
