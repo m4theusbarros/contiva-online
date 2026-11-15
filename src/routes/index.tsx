@@ -22,6 +22,7 @@ import { Pricing } from "@/components/site/Pricing";
 import { TRIAL_DAYS } from "@/lib/plans";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Contiva — suas finanças, finalmente em ordem" },

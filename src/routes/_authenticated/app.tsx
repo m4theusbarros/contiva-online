@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { Mark } from "@/components/site/Logo";
 
 export const Route = createFileRoute("/_authenticated/app")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Meu painel — Contiva" },
