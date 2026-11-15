@@ -25,6 +25,7 @@ import { Route as AuthenticatedEmpresasRouteImport } from './routes/_authenticat
 import { Route as ConviteCodeRouteImport } from './routes/convite.$code'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as AuthenticatedHospedagemOrgIdRouteImport } from './routes/_authenticated/hospedagem.$orgId'
+import { Route as AuthenticatedRestauranteOrgIdRouteImport } from './routes/_authenticated/restaurante.$orgId'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
@@ -110,6 +111,12 @@ const AuthenticatedHospedagemOrgIdRoute =
     path: '/hospedagem/$orgId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedRestauranteOrgIdRoute =
+  AuthenticatedRestauranteOrgIdRouteImport.update({
+    id: '/restaurante/$orgId',
+    path: '/restaurante/$orgId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiPublicPaymentsWebhookRoute =
   ApiPublicPaymentsWebhookRouteImport.update({
     id: '/api/public/payments/webhook',
@@ -143,6 +150,7 @@ export interface FileRoutesByFullPath {
   '/convite/$code': typeof ConviteCodeRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/hospedagem/$orgId': typeof AuthenticatedHospedagemOrgIdRoute
+  '/restaurante/$orgId': typeof AuthenticatedRestauranteOrgIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -163,6 +171,7 @@ export interface FileRoutesByTo {
   '/convite/$code': typeof ConviteCodeRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/hospedagem/$orgId': typeof AuthenticatedHospedagemOrgIdRoute
+  '/restaurante/$orgId': typeof AuthenticatedRestauranteOrgIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -185,6 +194,7 @@ export interface FileRoutesById {
   '/convite/$code': typeof ConviteCodeRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/_authenticated/hospedagem/$orgId': typeof AuthenticatedHospedagemOrgIdRoute
+  '/_authenticated/restaurante/$orgId': typeof AuthenticatedRestauranteOrgIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -207,6 +217,7 @@ export interface FileRouteTypes {
     | '/convite/$code'
     | '/.lovable/oauth/consent'
     | '/hospedagem/$orgId'
+    | '/restaurante/$orgId'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -227,6 +238,7 @@ export interface FileRouteTypes {
     | '/convite/$code'
     | '/.lovable/oauth/consent'
     | '/hospedagem/$orgId'
+    | '/restaurante/$orgId'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -248,6 +260,7 @@ export interface FileRouteTypes {
     | '/convite/$code'
     | '/.lovable/oauth/consent'
     | '/_authenticated/hospedagem/$orgId'
+    | '/_authenticated/restaurante/$orgId'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -386,6 +399,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedHospedagemOrgIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/restaurante/$orgId': {
+      id: '/_authenticated/restaurante/$orgId'
+      path: '/restaurante/$orgId'
+      fullPath: '/restaurante/$orgId'
+      preLoaderRoute: typeof AuthenticatedRestauranteOrgIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/public/payments/webhook': {
       id: '/api/public/payments/webhook'
       path: '/api/public/payments/webhook'
@@ -414,12 +434,14 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAppRoute: typeof AuthenticatedAppRoute
   AuthenticatedEmpresasRoute: typeof AuthenticatedEmpresasRoute
   AuthenticatedHospedagemOrgIdRoute: typeof AuthenticatedHospedagemOrgIdRoute
+  AuthenticatedRestauranteOrgIdRoute: typeof AuthenticatedRestauranteOrgIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAppRoute: AuthenticatedAppRoute,
   AuthenticatedEmpresasRoute: AuthenticatedEmpresasRoute,
   AuthenticatedHospedagemOrgIdRoute: AuthenticatedHospedagemOrgIdRoute,
+  AuthenticatedRestauranteOrgIdRoute: AuthenticatedRestauranteOrgIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
