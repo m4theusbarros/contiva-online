@@ -1,5 +1,5 @@
 # Contiva roadmap
-- [ ] Destacar login também no celular e exibir a oferta de 7 dias grátis em todos os serviços; verificar navegação e regras dos planos, sem ativar cobrança empresarial.
+- [x] Entrar destacado no celular/computador, com formulário existente verificado; oferta de 7 dias grátis em todos os planos e páginas empresariais. 19 testes passaram. Cobrança e expiração empresarial ainda não ativadas.
 - [x] Planos reorganizado em três escolhas com serviços, mensal, anual e economia visíveis; Individual/Casal dentro de Finanças. Comparação e controles verificados no celular/computador, sem mudar preços ou cobranças.
 - [x] Serviços dos planos detalhados e verificados nas páginas, incluindo funções disponíveis e exclusões empresariais.
 - [x] Preços reduzidos: Restaurante R$59,90/mês ou R$599/ano; Hospedagem R$79,90/mês ou R$799/ano. Sem limite de equipe/quartos. Conta do solicitante já existe e está confirmada; pedido de recuperação de senha aceito pela tela (entrega do e-mail não verificada).
