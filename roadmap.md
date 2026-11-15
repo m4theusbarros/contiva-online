@@ -44,4 +44,5 @@
 - [x] Bloquear dados de assinatura vencida no banco
 - [x] Registro de eventos de pagamento (repetidos/fora de ordem)
 - [ ] Teste clicando nas telas do app logado
-- [ ] Expansão (próxima etapa, sem publicar)
+- [x] Expansão fase 1: empresas, papéis, auditoria
+- [ ] Expansão fase 2+: hospedagem, restaurante, gestão

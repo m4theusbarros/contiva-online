@@ -14,6 +14,47 @@ export type Database = {
   }
   public: {
     Tables: {
+      audit_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          at: string
+          details: Json
+          entity: string
+          entity_id: string | null
+          id: number
+          org_id: string | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          at?: string
+          details?: Json
+          entity: string
+          entity_id?: string | null
+          id?: never
+          org_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          at?: string
+          details?: Json
+          entity?: string
+          entity_id?: string | null
+          id?: never
+          org_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_log_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       households: {
         Row: {
           created_at: string
@@ -62,6 +103,62 @@ export type Database = {
           at?: string
           id?: never
           user_id?: string
+        }
+        Relationships: []
+      }
+      organization_members: {
+        Row: {
+          created_at: string
+          org_id: string
+          role: Database["public"]["Enums"]["org_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          org_id: string
+          role: Database["public"]["Enums"]["org_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          org_id?: string
+          role?: Database["public"]["Enums"]["org_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_members_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organizations: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          kind: Database["public"]["Enums"]["org_kind"]
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          kind: Database["public"]["Enums"]["org_kind"]
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["org_kind"]
+          name?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -193,6 +290,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_organization: {
+        Args: { _kind: Database["public"]["Enums"]["org_kind"]; _name: string }
+        Returns: string
+      }
       current_invite: { Args: { _renew?: boolean }; Returns: string }
       has_access: { Args: never; Returns: boolean }
       invite_guard: { Args: never; Returns: undefined }
@@ -206,13 +307,37 @@ export type Database = {
       is_housemate: { Args: { _other: string }; Returns: boolean }
       join_household: { Args: { _code: string }; Returns: string }
       my_access: { Args: { check_env?: string }; Returns: string }
+      org_has_role: {
+        Args: {
+          _org: string
+          _roles: Database["public"]["Enums"]["org_role"][]
+        }
+        Returns: boolean
+      }
+      org_role_of: {
+        Args: { _org: string }
+        Returns: Database["public"]["Enums"]["org_role"]
+      }
+      remove_member: {
+        Args: { _org: string; _user: string }
+        Returns: undefined
+      }
+      set_member_role: {
+        Args: {
+          _org: string
+          _role: Database["public"]["Enums"]["org_role"]
+          _user: string
+        }
+        Returns: undefined
+      }
       sub_active: {
         Args: { _casal_only: boolean; _env: string; _uid: string }
         Returns: boolean
       }
     }
     Enums: {
-      [_ in never]: never
+      org_kind: "hospitality" | "restaurant" | "business"
+      org_role: "owner" | "manager" | "finance" | "operator" | "viewer"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -339,6 +464,9 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      org_kind: ["hospitality", "restaurant", "business"],
+      org_role: ["owner", "manager", "finance", "operator", "viewer"],
+    },
   },
 } as const
