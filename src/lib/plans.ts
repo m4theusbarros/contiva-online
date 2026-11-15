@@ -3,6 +3,12 @@ export const TRIAL_DAYS = 7;
 export type PlanId = "individual" | "casal";
 export type Billing = "mensal" | "anual";
 
+/** Public business offers; not yet connected to a payment catalog. */
+export const BUSINESS_PLANS = {
+  restaurant: { name: "Restaurante", monthly: 79.9, yearly: 799 },
+  hospitality: { name: "Hospedagem", monthly: 99.9, yearly: 999 },
+} as const;
+
 export interface Plan {
   id: PlanId;
   name: string;
