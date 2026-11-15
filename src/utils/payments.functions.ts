@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { z } from "zod";
 
 type Env = "sandbox" | "live";
 const PRICE_IDS = ["individual_monthly", "individual_yearly", "casal_monthly", "casal_yearly"];
@@ -15,13 +16,31 @@ export const resolvePaddlePrice = createServerFn({ method: "GET" })
     const response = await gatewayFetch(data.environment, `/prices?external_id=${encodeURIComponent(data.priceId)}`);
     const result = (await response.json()) as { data?: { id: string }[] };
     if (!result.data?.length) throw new Error("Price not found");
-    return result.data[0]!.id;
+    const price = result.data?.[0];
+    if (!response.ok || !price) throw new Error("Preço indisponível");
+    return price.id;
+  });
+
+/** The caller selects a price, never an account or entitlement environment. */
+export const prepareCheckout = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ priceId: z.enum(["individual_monthly", "individual_yearly", "casal_monthly", "casal_yearly"]) }).parse(input))
+  .handler(async ({ data, context }) => {
+    const environment = import.meta.env["VITE_PAYMENTS_CLIENT_TOKEN"]?.startsWith("test_") ? "sandbox" : "live";
+    const { gatewayFetch, getWebhookSecret } = await import("@/lib/paddle.server");
+    const response = await gatewayFetch(environment, `/prices?external_id=${encodeURIComponent(data.priceId)}`);
+    const result = z.object({ data: z.array(z.object({ id: z.string().min(1) })) }).parse(await response.json());
+    const price = result.data[0];
+    if (!response.ok || !price) throw new Error("Preço indisponível");
+    const { signPaymentBinding } = await import("@/lib/payment-binding.server");
+    const customData = await signPaymentBinding({ userId: context.userId, priceId: data.priceId, environment }, getWebhookSecret(environment));
+    return { priceId: price.id, customData };
   });
 
 /** Opens the customer portal (cancel, change card, invoices) for the caller's latest subscription. */
 export const customerPortal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { environment: Env }) => data)
+  .inputValidator((input: unknown) => z.object({ environment: z.enum(["sandbox", "live"]) }).parse(input))
   .handler(async ({ data, context }) => {
     const { data: sub } = await context.supabase
       .from("subscriptions")

@@ -10,7 +10,7 @@
 
 ## Auditoria e preparação para produção
 - [x] Análise inicial de arquitetura, permissões efetivas, pagamentos, IA e sincronização; 6 testes existentes passaram.
-- [ ] Aprovar o plano de correções por etapas.
+- [x] Aprovar o plano de correções por etapas.
 - [ ] Confirmar backup e obter ambiente de testes isolado antes de qualquer alteração no banco (prévia e site compartilham o banco).
 - [ ] Corrigir privilégios, isolamento, convites e proteção do teste grátis; testar com contas isoladas.
 - [ ] Corrigir autorização premium, associação de pagamentos e processamento idempotente de eventos.
@@ -19,3 +19,15 @@
 - [ ] Melhorar primeiros passos, dispositivos móveis, privacidade e monitoramento sem reconstruir o app.
 - [ ] Avaliar painel administrativo e evolução relacional, sem implementá-los antes das decisões necessárias.
 - [ ] Executar cenários de segurança e emitir relatório com evidências e bloqueios; não publicar.
+- [x] Corrigir categorias no manipulador final, validar CSV/OFX, bloquear reimportação exata e adicionar exportação CSV; testes locais sem gravação no banco passaram.
+- [x] Validar ações financeiras da IA e assinatura da associação de checkout em testes automatizados; integração autenticada ainda bloqueada.
+- [x] Corrigir reconhecimento de salvamento após sucesso, erro de acesso fechado e mensagens gerais em português.
+- [ ] Validar compra de ponta a ponta, limites de IA e conflitos simultâneos em ambiente isolado.
+- [ ] Concluir primeiros passos e procedimentos LGPD: dependem do ambiente isolado e das decisões de retenção, suporte e administrador.
+- [ ] Proteção de arquivos de ambiente no versionamento: bloqueada; a plataforma recusou a edição do arquivo gerenciado.
+
+## Expansão após as correções de segurança
+- [x] Analisar o documento recebido: Contiva Finanças, Hospedagem, Restaurante e Gestão, com empresas isoladas e autenticação central.
+- [ ] Receber o restante do documento: o arquivo termina em “Pré”, na seção de reservas; requisitos posteriores não chegaram.
+- [ ] Apresentar plano de expansão compatível com a estrutura existente, depois de resolver os bloqueios de segurança/backup/isolamento.
+- [ ] Implementar módulos operacionais relacionais e isolamento por empresa somente após aprovação do plano completo e validação do ambiente de testes.

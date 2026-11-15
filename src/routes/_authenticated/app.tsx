@@ -12,6 +12,7 @@ import { customerPortal } from "@/utils/payments.functions";
 import { Pricing } from "@/components/site/Pricing";
 import { toast } from "sonner";
 import { Mark } from "@/components/site/Logo";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/app")({
   staticData: { sitemap: false },
@@ -70,15 +71,16 @@ function AppPage() {
   }
   const paid = access.data === "paid";
   const expired = access.data === "expired";
+  const authorized = access.data === "paid" || access.data === "trial";
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("assinatura") === "ok") {
-      toast.success("Pagamento recebido! Sua assinatura será ativada em instantes.");
+      toast.info("Consultando a confirmação da sua assinatura.");
     }
   }, []);
 
   useEffect(() => {
-    if (expired) return;
+    if (!authorized) return;
     const HOUSE = "casal/main";
     const PRIV = `data/users/${uid}/dados`;
     const st = { householdId: null as string | null, invite: null as string | null, last: {} as Record<string, string> };
@@ -214,7 +216,7 @@ function AppPage() {
       window.removeEventListener("message", onMessage);
       supabase.removeChannel(channel);
     };
-  }, [uid, navigate, queryClient, runAi, expired]);
+  }, [uid, navigate, queryClient, runAi, authorized]);
 
   const days = profile.data ? trialDaysLeft(profile.data.trial_ends_at) : null;
   const onTrial = profile.data?.plan === "trial";
@@ -231,9 +233,9 @@ function AppPage() {
           </Link>
         )}
         {paid && (
-          <button type="button" onClick={() => void openPortal()} className="rounded-full border border-deep-foreground/30 px-3 py-1 font-semibold">
+          <Button type="button" variant="glass" size="sm" onClick={() => void openPortal()}>
             Minha assinatura
-          </button>
+          </Button>
         )}
         {!paid && onTrial && days !== null && (
           <p className="truncate">
@@ -260,8 +262,11 @@ function AppPage() {
             <Pricing />
           </div>
         </div>
-      ) : access.isPending ? (
-        <div className="flex-1" />
+      ) : !authorized ? (
+        <div className="flex flex-1 items-center justify-center gap-3 px-5">
+          <p role="status">{access.isPending ? "Verificando seu acesso…" : "Não foi possível verificar seu acesso."}</p>
+          {!access.isPending && <Button onClick={() => void access.refetch()}>Tentar novamente</Button>}
+        </div>
       ) : (
       <iframe
         ref={frame}
