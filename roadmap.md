@@ -1,5 +1,6 @@
 # Contiva roadmap
-- [x] Páginas públicas de planos Restaurante e Hospedagem, ligadas ao início, menu, rodapé e página de planos; celular/computador e destino após login verificados. Preços não informados: exibidos como a definir, sem checkout empresarial fictício.
+- [x] Preços iniciais exibidos e troca mensal/anual testada: Restaurante R$79,90/mês ou R$799/ano; Hospedagem R$99,90/mês ou R$999/ano. Cobranças não ativadas.
+- [x] Páginas públicas de planos Restaurante e Hospedagem, ligadas ao início, menu, rodapé e página de planos; celular/computador e destino após login verificados, sem checkout empresarial fictício.
 
 ## Melhorias concluídas nesta etapa
 - [x] Minha conta: nome, troca de senha, situação de acesso, portal Paddle, exportação paginada dos dados permitidos e saída segura.
