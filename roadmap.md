@@ -1,4 +1,14 @@
 # Contiva roadmap
+## Novo pedido: concluir as melhorias dos módulos e da plataforma
+- [ ] Minha conta: perfil, senha, plano, portal de assinatura e exportação dos dados acessíveis.
+- [ ] Restaurante: impressão para cozinha, divisão da conta e relatório de itens mais vendidos.
+- [ ] Hospedagem: pré-check-in por link seguro, manutenção por período e relatório mensal exportável.
+- [ ] Finanças: primeiros passos, relatório imprimível em PDF e lembretes de vencimento; verificar suporte a envio futuro individual sem criar tarefas de envio proibidas.
+- [ ] Empresas: convites de funcionários com validade/revogação, gestão de papéis e módulo Gestão empresarial.
+- [ ] Plataforma: ícone na tela inicial sem modo offline e preferência de modo escuro.
+- [ ] Testar os fluxos autenticados com registros exclusivamente de teste, preservando os registros atuais e removendo somente os registros criados pelo teste.
+- [ ] Pagamentos reais: verificar configuração; ativação depende da verificação do vendedor no Paddle, sem publicar ou cobrar de verdade nesta etapa.
+
 - [x] Restaurante: cardápio, mesas e pedidos implementados com isolamento e permissões; 13 testes locais passaram e SQL de permissões passou em PostgreSQL descartável; telas verificadas com dados simulados, sem IA/publicação ou alterações em registros existentes.
 - [ ] Restaurante: validação ponta a ponta com login real bloqueada pela ausência de sessão do solicitante; abrir o Restaurante com a conta conectada para conferir persistência real. Novas tabelas permanecem vazias.
 - [x] Apresentar Restaurante, Hospedagem e Finanças (Individual ou Casal) na página inicial; escolhas verificadas no celular e computador, preservando destino no login, sem publicar ou alterar dados. Restaurante sinalizado como em preparação.
