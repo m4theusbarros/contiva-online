@@ -65,6 +65,36 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_events: {
+        Row: {
+          created_at: string
+          environment: string
+          event_id: string
+          event_type: string
+          occurred_at: string
+          processed_at: string | null
+          subscription_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          environment: string
+          event_id: string
+          event_type: string
+          occurred_at: string
+          processed_at?: string | null
+          subscription_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          environment?: string
+          event_id?: string
+          event_type?: string
+          occurred_at?: string
+          processed_at?: string | null
+          subscription_id?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -164,6 +194,7 @@ export type Database = {
     }
     Functions: {
       current_invite: { Args: { _renew?: boolean }; Returns: string }
+      has_access: { Args: never; Returns: boolean }
       invite_guard: { Args: never; Returns: undefined }
       invite_info: {
         Args: { _code: string }
