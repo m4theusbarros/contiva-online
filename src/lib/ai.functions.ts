@@ -5,10 +5,14 @@ import { aiActionsSchema } from "./ai-actions";
 
 // Assistant used by the finance app ("Comprei um tênis de R$ 600 em 3x...").
 // Returns the JSON text the app's prompt asks for ({ acoes, duvida }); the caller parses it.
+const AI_DISABLED = true;
+
 export const aiJson = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ prompt: z.string().min(1).max(20000) }).parse(input))
   .handler(async ({ data, context }) => {
+    // Assistente de IA desativado para todos, para evitar gastos.
+    if (AI_DISABLED) throw new Error("O assistente de IA está desativado no momento.");
     const environment = import.meta.env["VITE_PAYMENTS_CLIENT_TOKEN"]?.startsWith("test_") ? "sandbox" : "live";
     const { data: access, error } = await context.supabase.rpc("my_access", { check_env: environment });
     if (error || (access !== "paid" && access !== "trial")) {

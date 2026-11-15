@@ -808,7 +808,7 @@ Regras: use só esses tipos. Se faltar informação essencial (valor, ou qual ca
 Pedido do usuário: ${txt}`;
 }
 let aiS=null;
-async function aiInit(){try{aiS=await claude.use("sample")}catch(e){}if(aiS)$("aiFab").hidden=false}
+async function aiInit(){/* Assistente de IA desativado para todos */}
 $("aiFab").onclick=()=>{const p=$("aiP");p.hidden=!p.hidden;if(!p.hidden)$("aiT").focus()};
 $("aiX").onclick=()=>{$("aiP").hidden=true};
 $("aiEx").innerHTML=["Comprei um tênis de R$ 600 em 3x no cartão","Reembolso de R$ 500 em 10x a partir de março","Conta de luz da casa R$ 180 dia 12"].map(t=>`<button type="button">${esc(t)}</button>`).join("");
