@@ -17,7 +17,7 @@ const CHARGE_CATS = ["Restaurante", "Bebidas", "Frigobar", "Lavanderia", "Servi�
 const today = () => new Date().toISOString().slice(0, 10);
 const addDays = (s: string, n: number) => { const d = new Date(s + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const ERR: Record<string, string> = { hosp_no_overlap: "Esse quarto já está reservado nessas datas.", forbidden: "Seu papel não permite essa ação.", invalid_status: "Essa ação não vale para o status atual." };
-const errMsg = (e: { message?: string; code?: string } | null) => { const m = e?.message ?? ""; for (const k in ERR) if (m.includes(k)) return ERR[k]; if (e?.code === "42501" || m.includes("row-level")) return ERR.forbidden; return "Não foi possível salvar."; };
+const errMsg = (e: { message?: string; code?: string } | null) => { const m = e?.message ?? ""; for (const k in ERR) if (m.includes(k)) return ERR[k]; if (e?.code === "42501" || m.includes("row-level")) return ERR["forbidden"]; return "Não foi possível salvar."; };
 
 export const Route = createFileRoute("/_authenticated/hospedagem/$orgId")({
   staticData: { sitemap: false },
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/hospedagem/$orgId")({
   component: Hosp,
 });
 
-type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Row = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 function useHosp(org: string) {
   return useQuery({
@@ -62,7 +62,7 @@ function Hosp() {
       </div>
       <Tabs defaultValue="painel">
         <TabsList className="flex h-auto w-full flex-wrap justify-start">
-          {[["painel", "Painel"], ["reservas", "Reservas"], ["calendario", "Calendário"], ["quartos", "Quartos"], ["hospedes", "Hóspedes"], ["limpeza", "Limpeza e manutenção"], ["financeiro", "Financeiro"], ["relatorios", "Relatórios"]].map(([v, l]) => <TabsTrigger key={v} value={v}>{l}</TabsTrigger>)}
+          {([["painel", "Painel"], ["reservas", "Reservas"], ["calendario", "Calendário"], ["quartos", "Quartos"], ["hospedes", "Hóspedes"], ["limpeza", "Limpeza e manutenção"], ["financeiro", "Financeiro"], ["relatorios", "Relatórios"]] as const).map(([v, l]) => <TabsTrigger key={v} value={v}>{l}</TabsTrigger>)}
         </TabsList>
         <TabsContent value="painel"><Painel {...p} /></TabsContent>
         <TabsContent value="reservas"><Reservas {...p} /></TabsContent>
