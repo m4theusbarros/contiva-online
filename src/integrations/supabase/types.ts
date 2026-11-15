@@ -20,6 +20,7 @@ export type Database = {
           data: Json
           id: string
           invite_code: string
+          invite_expires_at: string
           owner_id: string
           partner_id: string | null
           updated_at: string
@@ -29,6 +30,7 @@ export type Database = {
           data?: Json
           id?: string
           invite_code?: string
+          invite_expires_at?: string
           owner_id: string
           partner_id?: string | null
           updated_at?: string
@@ -38,9 +40,28 @@ export type Database = {
           data?: Json
           id?: string
           invite_code?: string
+          invite_expires_at?: string
           owner_id?: string
           partner_id?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      invite_attempts: {
+        Row: {
+          at: string
+          id: number
+          user_id: string
+        }
+        Insert: {
+          at?: string
+          id?: never
+          user_id: string
+        }
+        Update: {
+          at?: string
+          id?: never
+          user_id?: string
         }
         Relationships: []
       }
@@ -142,6 +163,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      current_invite: { Args: { _renew?: boolean }; Returns: string }
+      invite_guard: { Args: never; Returns: undefined }
       invite_info: {
         Args: { _code: string }
         Returns: {
