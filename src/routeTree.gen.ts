@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as FinancasRouteImport } from './routes/financas'
+import { Route as HospedagemRouteImport } from './routes/hospedagem'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PlanosRouteImport } from './routes/planos'
 import { Route as PlanosHospedagemRouteImport } from './routes/planos-hospedagem'
@@ -19,6 +21,7 @@ import { Route as PlanosRestauranteRouteImport } from './routes/planos-restauran
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as ReembolsoRouteImport } from './routes/reembolso'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as RestauranteRouteImport } from './routes/restaurante'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermosRouteImport } from './routes/termos'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
@@ -49,6 +52,16 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FinancasRoute = FinancasRouteImport.update({
+  id: '/financas',
+  path: '/financas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HospedagemRoute = HospedagemRouteImport.update({
+  id: '/hospedagem',
+  path: '/hospedagem',
   getParentRoute: () => rootRouteImport,
 } as any)
 const McpRoute = McpRouteImport.update({
@@ -84,6 +97,11 @@ const ReembolsoRoute = ReembolsoRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RestauranteRoute = RestauranteRouteImport.update({
+  id: '/restaurante',
+  path: '/restaurante',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -181,6 +199,8 @@ const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/financas': typeof FinancasRoute
+  '/hospedagem': typeof HospedagemRoute
   '/mcp': typeof McpRoute
   '/planos': typeof PlanosRoute
   '/planos-hospedagem': typeof PlanosHospedagemRoute
@@ -188,6 +208,7 @@ export interface FileRoutesByFullPath {
   '/privacidade': typeof PrivacidadeRoute
   '/reembolso': typeof ReembolsoRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/restaurante': typeof RestauranteRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/termos': typeof TermosRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -209,6 +230,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/financas': typeof FinancasRoute
+  '/hospedagem': typeof HospedagemRoute
   '/mcp': typeof McpRoute
   '/planos': typeof PlanosRoute
   '/planos-hospedagem': typeof PlanosHospedagemRoute
@@ -216,6 +239,7 @@ export interface FileRoutesByTo {
   '/privacidade': typeof PrivacidadeRoute
   '/reembolso': typeof ReembolsoRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/restaurante': typeof RestauranteRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/termos': typeof TermosRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -239,6 +263,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/financas': typeof FinancasRoute
+  '/hospedagem': typeof HospedagemRoute
   '/mcp': typeof McpRoute
   '/planos': typeof PlanosRoute
   '/planos-hospedagem': typeof PlanosHospedagemRoute
@@ -246,6 +272,7 @@ export interface FileRoutesById {
   '/privacidade': typeof PrivacidadeRoute
   '/reembolso': typeof ReembolsoRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/restaurante': typeof RestauranteRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/termos': typeof TermosRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -269,6 +296,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/financas'
+    | '/hospedagem'
     | '/mcp'
     | '/planos'
     | '/planos-hospedagem'
@@ -276,6 +305,7 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/reembolso'
     | '/reset-password'
+    | '/restaurante'
     | '/sitemap.xml'
     | '/termos'
     | '/.well-known/oauth-protected-resource'
@@ -297,6 +327,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/financas'
+    | '/hospedagem'
     | '/mcp'
     | '/planos'
     | '/planos-hospedagem'
@@ -304,6 +336,7 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/reembolso'
     | '/reset-password'
+    | '/restaurante'
     | '/sitemap.xml'
     | '/termos'
     | '/.well-known/oauth-protected-resource'
@@ -326,6 +359,8 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/financas'
+    | '/hospedagem'
     | '/mcp'
     | '/planos'
     | '/planos-hospedagem'
@@ -333,6 +368,7 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/reembolso'
     | '/reset-password'
+    | '/restaurante'
     | '/sitemap.xml'
     | '/termos'
     | '/.well-known/oauth-protected-resource'
@@ -356,6 +392,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  FinancasRoute: typeof FinancasRoute
+  HospedagemRoute: typeof HospedagemRoute
   McpRoute: typeof McpRoute
   PlanosRoute: typeof PlanosRoute
   PlanosHospedagemRoute: typeof PlanosHospedagemRoute
@@ -363,6 +401,7 @@ export interface RootRouteChildren {
   PrivacidadeRoute: typeof PrivacidadeRoute
   ReembolsoRoute: typeof ReembolsoRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  RestauranteRoute: typeof RestauranteRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermosRoute: typeof TermosRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -396,6 +435,20 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/financas': {
+      id: '/financas'
+      path: '/financas'
+      fullPath: '/financas'
+      preLoaderRoute: typeof FinancasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hospedagem': {
+      id: '/hospedagem'
+      path: '/hospedagem'
+      fullPath: '/hospedagem'
+      preLoaderRoute: typeof HospedagemRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mcp': {
@@ -445,6 +498,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/restaurante': {
+      id: '/restaurante'
+      path: '/restaurante'
+      fullPath: '/restaurante'
+      preLoaderRoute: typeof RestauranteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -596,6 +656,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  FinancasRoute: FinancasRoute,
+  HospedagemRoute: HospedagemRoute,
   McpRoute: McpRoute,
   PlanosRoute: PlanosRoute,
   PlanosHospedagemRoute: PlanosHospedagemRoute,
@@ -603,6 +665,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacidadeRoute: PrivacidadeRoute,
   ReembolsoRoute: ReembolsoRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  RestauranteRoute: RestauranteRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermosRoute: TermosRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:

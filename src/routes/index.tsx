@@ -92,19 +92,19 @@ function Index() {
             <article className="flex flex-col rounded-lg border border-border bg-card p-5 md:p-7">
               <div className="flex items-center gap-3"><UtensilsCrossed className="h-6 w-6 text-primary" /><h2 className="text-xl font-bold">Restaurante</h2></div>
               <p className="mt-2 text-sm text-muted-foreground">Cardápio, mesas e pedidos do seu restaurante.</p>
-              <Button asChild variant="outline" className="mt-4 md:mt-auto md:pt-0"><Link to="/empresas" search={{ tipo: "restaurant" }}>Escolher Restaurante <ArrowUpRight className="h-4 w-4" /></Link></Button>
+              <Button asChild variant="outline" className="mt-4 md:mt-auto md:pt-0"><Link to="/restaurante">Escolher Restaurante <ArrowUpRight className="h-4 w-4" /></Link></Button>
               <Button asChild variant="link" className="mt-2"><Link to="/planos-restaurante">Ver plano Restaurante</Link></Button>
             </article>
             <article className="flex flex-col rounded-lg border border-border bg-card p-5 md:p-7">
               <div className="flex items-center gap-3"><BedDouble className="h-6 w-6 text-primary" /><h2 className="text-xl font-bold">Hospedagem</h2></div>
               <p className="mt-2 text-sm text-muted-foreground">Quartos, reservas, hóspedes e financeiro.</p>
-              <Button asChild variant="outline" className="mt-4"><Link to="/empresas" search={{ tipo: "hospitality" }}>Escolher Hospedagem <ArrowUpRight className="h-4 w-4" /></Link></Button>
+              <Button asChild variant="outline" className="mt-4"><Link to="/hospedagem">Escolher Hospedagem <ArrowUpRight className="h-4 w-4" /></Link></Button>
               <Button asChild variant="link" className="mt-2"><Link to="/planos-hospedagem">Ver plano Hospedagem</Link></Button>
             </article>
             <article className="flex flex-col rounded-lg border border-primary/30 bg-card p-5 md:p-7">
               <div className="flex items-center gap-3"><PiggyBank className="h-6 w-6 text-primary" /><h2 className="text-xl font-bold">Finanças</h2></div>
               <p className="mt-2 text-sm text-muted-foreground">Individual ou Casal: contas, cartões e metas.</p>
-              <Button asChild className="mt-4"><Link to="/app">Escolher Finanças <ArrowUpRight className="h-4 w-4" /></Link></Button>
+              <Button asChild className="mt-4"><Link to="/financas">Escolher Finanças <ArrowUpRight className="h-4 w-4" /></Link></Button>
             </article>
           </div>
         </div>

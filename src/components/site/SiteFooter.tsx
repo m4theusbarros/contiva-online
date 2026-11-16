@@ -14,7 +14,9 @@ export function SiteFooter() {
         <div className="text-sm">
           <p className="font-semibold">Produto</p>
           <ul className="mt-3 space-y-2 text-deep-foreground/70">
-            <li><a href="/#recursos" className="hover:text-deep-foreground">Recursos</a></li>
+            <li><Link to="/financas" className="hover:text-deep-foreground">Finanças</Link></li>
+            <li><Link to="/restaurante" className="hover:text-deep-foreground">Restaurante</Link></li>
+            <li><Link to="/hospedagem" className="hover:text-deep-foreground">Hospedagem</Link></li>
             <li><Link to="/planos" className="hover:text-deep-foreground">Planos</Link></li>
             <li><Link to="/planos-restaurante" className="hover:text-deep-foreground">Plano Restaurante</Link></li>
             <li><Link to="/planos-hospedagem" className="hover:text-deep-foreground">Plano Hospedagem</Link></li>

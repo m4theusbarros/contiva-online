@@ -13,10 +13,13 @@ import { HeroMock } from "@/components/site/HeroMock";
 import { useSession } from "@/hooks/session-context";
 import { safeRedirect } from "@/lib/safe-redirect";
 import { TRIAL_DAYS } from "@/lib/plans";
+import { SERVICE_NAMES, serviceDestination, serviceFromRedirect, type Service } from "@/lib/services";
+import { BedDouble, PiggyBank, UtensilsCrossed } from "lucide-react";
 
 const search = z.object({
   modo: z.enum(["entrar", "cadastro"]).optional(),
   redirect: z.string().optional(),
+  servico: z.enum(["finance", "restaurant", "hospitality"]).optional(),
 });
 
 export const Route = createFileRoute("/auth")({
@@ -44,7 +47,7 @@ function GoogleIcon() {
 }
 
 function AuthPage() {
-  const { modo, redirect } = Route.useSearch();
+  const { modo, redirect, servico } = Route.useSearch();
   const navigate = useNavigate();
   const { session, ready } = useSession();
   const [mode, setMode] = useState<"entrar" | "cadastro" | "esqueci">(modo ?? "entrar");
@@ -53,14 +56,15 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<string | null>(null);
-  const target = safeRedirect(redirect);
+  const [service, setService] = useState<Service | undefined>(servico ?? serviceFromRedirect(redirect));
+  const target = service ? safeRedirect(serviceFromRedirect(redirect) === service ? redirect : undefined, serviceDestination(service)) : safeRedirect(redirect, "/conta");
 
   useEffect(() => {
-    if (!ready || !session) return;
+    if (!ready || !session || !service) return;
     const stored = sessionStorage.getItem(RKEY);
     sessionStorage.removeItem(RKEY);
     navigate({ to: safeRedirect(stored ?? target), replace: true });
-  }, [ready, session, navigate, target]);
+  }, [ready, session, navigate, target, service]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -114,16 +118,18 @@ function AuthPage() {
           <Logo />
         </Link>
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
-          <h1 className="text-3xl font-bold">{title}</h1>
+          <h1 className="text-3xl font-bold">{service ? `${title} · ${SERVICE_NAMES[service]}` : "Qual serviço você quer acessar?"}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {mode === "cadastro"
               ? `Use tudo grátis por ${TRIAL_DAYS} dias.`
               : mode === "entrar"
-                ? "Acesse Restaurante, Hospedagem ou suas Finanças."
+                ? "Escolha o serviço da sua assinatura. Sua conta é a mesma; os acessos são independentes."
                 : "Informe seu e-mail para receber o link."}
           </p>
 
-          {sent ? (
+          <div className="mt-6 grid gap-2" role="group" aria-label="Serviço de acesso">{([["finance", PiggyBank], ["restaurant", UtensilsCrossed], ["hospitality", BedDouble]] as const).map(([id, Icon]) => <Button key={id} variant={service === id ? "default" : "outline"} aria-pressed={service === id} disabled={busy} onClick={() => { setService(id); setSent(null); sessionStorage.removeItem(RKEY); }}><Icon className="h-5 w-5" />{SERVICE_NAMES[id]}</Button>)}</div>
+
+          {!service ? null : sent ? (
             <div className="mt-8 rounded-2xl border border-border bg-secondary p-5 text-sm text-secondary-foreground">
               {sent}
               <button type="button" className="mt-3 block font-semibold text-primary underline" onClick={() => { setSent(null); setMode("entrar"); }}>
