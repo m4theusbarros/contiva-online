@@ -6,3 +6,20 @@ export function orderTotal(items: { quantity: number; unit_price: number }[]) {
   return items.reduce((sum, item) => sum + Math.round(item.unit_price * 100) * item.quantity, 0) / 100;
 }
 export const restaurantMoney = (value: number) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+export function salesSummary(orders: { id: string; status: string; created_at: string; closed_at?: string | null; table_id: string | null }[], items: { order_id: string; name: string; quantity: number; unit_price: number }[], start: string, end: string) {
+  const closed = orders.filter(o => o.status === "closed" && (o.closed_at ?? o.created_at).slice(0, 10) >= start && (o.closed_at ?? o.created_at).slice(0, 10) <= end);
+  const ids = new Set(closed.map(o => o.id));
+  const sold = items.filter(i => ids.has(i.order_id));
+  const revenue = orderTotal(sold);
+  const ranking = new Map<string, { name: string; quantity: number; cents: number }>();
+  for (const item of sold) {
+    const row = ranking.get(item.name) ?? { name: item.name, quantity: 0, cents: 0 };
+    row.quantity += item.quantity; row.cents += Math.round(item.unit_price * 100) * item.quantity; ranking.set(item.name, row);
+  }
+  const ranked = [...ranking.values()].sort((a,b) => b.cents-a.cents);
+  let cumulative = 0;
+  return { revenue, orders: closed.length, ticket: closed.length ? revenue / closed.length : 0,
+    channels: [{ name: "Salão", total: orderTotal(sold.filter(i => closed.some(o => o.id===i.order_id && o.table_id))) }, { name: "Balcão", total: orderTotal(sold.filter(i => closed.some(o => o.id===i.order_id && !o.table_id))) }],
+    ranking: ranked.map((r,index) => { const before=cumulative; cumulative+=r.cents; return { ...r, total:r.cents/100, share:revenue ? r.cents/(revenue*100)*100 : 0, abc:index===0 || before/(revenue*100)<0.8 ? "A" : before/(revenue*100)<0.95 ? "B" : "C" }; }) };
+}
