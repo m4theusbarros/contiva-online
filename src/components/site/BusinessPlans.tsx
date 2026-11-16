@@ -17,7 +17,7 @@ export function BusinessPlans({ kind }: { kind: "restaurant" | "hospitality" }) 
     ["Mesas e balcão", "Cadastre mesas e seus lugares. Abra pedidos para uma mesa ou para atendimento de balcão."],
     ["Pedidos e cozinha", "Adicione itens, quantidades e observações; acompanhe o preparo e imprima o pedido para a cozinha."],
     ["Fechamento e divisão", "Feche pedidos conforme as permissões da equipe e calcule a divisão da conta em valores exatos. A divisão não registra pagamentos separados."],
-    ["Relatórios de vendas", "Consulte os itens vendidos em pedidos fechados e exporte ou imprima o relatório."],
+    ["Relatórios de vendas", "Compare faturamento, ticket médio e pedidos fechados por período. Consulte salão e balcão e a curva ABC de itens por receita; exporte os itens vendidos."],
     ["Equipe e segurança", "Convide integrantes sem limite de equipe e atribua papéis de gestão, operação, financeiro ou consulta. Cada empresa tem seus próprios dados."],
   ] : [
     ["Quartos", "Cadastre a quantidade de quartos que precisar, sem limite e sem fotos. Defina categoria, capacidade, camas, tarifa e situação do quarto."],

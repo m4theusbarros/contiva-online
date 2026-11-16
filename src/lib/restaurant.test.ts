@@ -14,10 +14,10 @@ describe("permissões do Restaurante", () => {
 describe("resumo de vendas", () => {
  it("conta só pedidos fechados no período pelo dia do fechamento", () => {
   const summary=salesSummary([{id:"1",status:"closed",created_at:"2026-10-31",closed_at:"2026-11-01",table_id:"mesa"},{id:"2",status:"open",created_at:"2026-11-01",table_id:null}], [{order_id:"1",name:"Prato",quantity:2,unit_price:25},{order_id:"2",name:"Prato",quantity:9,unit_price:25}], "2026-11-01","2026-11-01");
-  expect(summary.revenue).toBe(50);expect(summary.orders).toBe(1);expect(summary.ticket).toBe(50);expect(summary.channels[0].total).toBe(50);expect(summary.channels[1].total).toBe(0);
+  expect(summary.revenue).toBe(50);expect(summary.orders).toBe(1);expect(summary.ticket).toBe(50);expect(summary.channels[0]?.total).toBe(50);expect(summary.channels[1]?.total).toBe(0);
  });
  it("classifica a curva ABC por participação no faturamento",()=>{
   const s=salesSummary([{id:"1",status:"closed",created_at:"2026-11-01",table_id:null}], [{order_id:"1",name:"A",quantity:1,unit_price:80},{order_id:"1",name:"B",quantity:1,unit_price:15},{order_id:"1",name:"C",quantity:1,unit_price:5}],"2026-11-01","2026-11-01");
-  expect(s.ranking.map(r=>r.abc)).toEqual(["A","B","C"]);expect(s.ranking[0].share).toBe(80);
+  expect(s.ranking.map(r=>r.abc)).toEqual(["A","B","C"]);expect(s.ranking[0]?.share).toBe(80);
  });
 });
