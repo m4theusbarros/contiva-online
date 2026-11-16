@@ -1,4 +1,5 @@
 # Contiva roadmap
+- [x] Personalizar os seis e-mails de acesso com logomarca original, cores, rodapé e português; todos abertos pela prévia autorizada no celular/computador e temas claro/escuro, sem cortes e com logo carregada. Sem publicar. Remetente configurado como noreply@contiva.online; os botões de amostra chegam ao domínio ainda sem versão publicada, não comprovam confirmação real.
 - [x] Conferir salários isolados nos meses anterior/seguinte após sair e entrar no Individual e Casal, com dois usuários temporários e convite real; corrigida perda da última edição ao sair imediatamente. Quinze testes passaram; dados de clientes preservados, sem publicar.
 - [x] Liberar permanentemente os três serviços para a conta solicitada; três acessos permanentes conferidos na conta e em Finanças, sem alterar permissões de outras contas.
 - [x] Traduzir mensagens de senha e autenticação para português brasileiro; senha fraca e validação local verificadas no celular.
@@ -36,6 +37,7 @@
 - [x] Novas tabelas continuam vazias no projeto; IA segue desligada; nada publicado nem cobrança real ativada.
 
 ## Pendências externas
+- [ ] Confirmar domínio de envio: configuração dos e-mails de acesso aparece concluída, mas consultas de domínio não encontram contiva.online; concluir/verificar pelo diálogo de e-mails antes de afirmar entrega pelo domínio próprio.
 - [ ] Identificação legal (CPF/endereço não residencial adequado), contratos/transferências, prazos de retenção, backups reais e aprovação operacional de reembolsos: dependem do responsável e validação jurídica/contábil.
 - [ ] Solicitante concluir recuperação da conta existente pelo e-mail enviado; nenhuma senha existente foi alterada nem conta duplicada criada.
 - [x] Login real, conta e painéis empresariais verificados na conta de teste fornecida ao usuário.
