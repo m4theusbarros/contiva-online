@@ -1,4 +1,6 @@
 # Contiva roadmap
+- [ ] Contas a pagar no financeiro: pendentes e saídas após pagamento, sem duplicação.
+- [ ] Reservas com horário de entrada/saída e proteção de sobreposição por horário; ainda não implementado.
 - [ ] 22:04 UTC: diária da reserva preenchida pelo quarto/tarifa vigente; alteração de valor apenas por escolha explícita.
 - [ ] 22:03 UTC: retirar número duplicado na opção de quarto da reserva, sem alterar nomes ou números cadastrados.
 - [ ] 22:01 UTC: ao editar quarto, perguntar Sim/Não para aplicar atributos alterados aos demais; preservar nomes/números individuais.
