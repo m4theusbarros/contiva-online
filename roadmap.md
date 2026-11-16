@@ -1,5 +1,5 @@
 # Contiva roadmap
-- [x] Personalizar os seis e-mails de acesso com logomarca original, cores, rodapé e português; renderização e logo verificadas no celular/computador, sem publicar. Remetente configurado como noreply@contiva.online.
+- [x] Personalizar os seis e-mails de acesso com logomarca original, cores, rodapé e português; todos abertos pela prévia autorizada no celular/computador e temas claro/escuro, sem cortes e com logo carregada. Sem publicar. Remetente configurado como noreply@contiva.online; os botões de amostra chegam ao domínio ainda sem versão publicada, não comprovam confirmação real.
 - [x] Conferir salários isolados nos meses anterior/seguinte após sair e entrar no Individual e Casal, com dois usuários temporários e convite real; corrigida perda da última edição ao sair imediatamente. Quinze testes passaram; dados de clientes preservados, sem publicar.
 - [x] Liberar permanentemente os três serviços para a conta solicitada; três acessos permanentes conferidos na conta e em Finanças, sem alterar permissões de outras contas.
 - [x] Traduzir mensagens de senha e autenticação para português brasileiro; senha fraca e validação local verificadas no celular.
