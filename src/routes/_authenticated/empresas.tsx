@@ -10,6 +10,8 @@ import { z } from "zod";
 import { COMPANY_SERVICES, isCompanyService } from "@/lib/company-services";
 import { Pencil, Trash2 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { getPaddleEnvironment } from "@/lib/paddle";
+import { ServiceTrialButton } from "@/components/ServiceTrialButton";
 
 const KINDS = COMPANY_SERVICES;
 type Kind = keyof typeof KINDS;
@@ -41,6 +43,20 @@ function Empresas() {
   const [editing, setEditing] = useState<{ id: string; name: string } | null>(null);
   const [removing, setRemoving] = useState<{ id: string; name: string } | null>(null);
   const [newName, setNewName] = useState("");
+  const { user } = Route.useRouteContext();
+  const selectedKind = tipo ?? kind;
+  const permission = useQuery({
+    queryKey: ["company-create-access", user.id, selectedKind, getPaddleEnvironment()],
+    queryFn: async () => {
+      const [access, entitlement] = await Promise.all([
+        supabase.rpc("can_create_organization", { _kind: selectedKind, _env: getPaddleEnvironment() }),
+        supabase.from("service_entitlements").select("trial_started_at").eq("user_id", user.id).eq("service", selectedKind).maybeSingle(),
+      ]);
+      if (access.error) throw access.error;
+      if (entitlement.error) throw entitlement.error;
+      return { allowed: access.data === true, canStartTrial: !entitlement.data?.trial_started_at };
+    },
+  });
   const manage = useMutation({
     mutationFn: async (v: { id: string; action: "rename" | "archive"; name?: string }) => {
       const { error } = await supabase.rpc("manage_company", { _org: v.id, _action: v.action, _name: v.name ?? "" });
@@ -60,12 +76,12 @@ function Empresas() {
   });
   const create = useMutation({
     mutationFn: async () => {
-      const { data, error } = await supabase.rpc("create_organization", { _name: name.trim(), _kind: tipo ?? kind });
+      const { data, error } = await supabase.rpc("create_organization", { _name: name.trim(), _kind: selectedKind, _env: getPaddleEnvironment() });
       if (error) throw error;
       return data;
     },
     onSuccess: (id) => { setName(""); toast.success("Empresa criada."); qc.invalidateQueries({ queryKey: ["orgs"] }); if ((tipo ?? kind) === "hospitality" && id) void navigate({ to: "/hospedagem/$orgId", params: { orgId: id } }); if ((tipo ?? kind) === "restaurant" && id) void navigate({ to: "/restaurante/$orgId", params: { orgId: id } }); },
-    onError: () => toast.error("Não foi possível criar a empresa."),
+    onError: () => { void qc.invalidateQueries({ queryKey: ["company-create-access"] }); toast.error("Não foi possível criar a empresa. Confira seu acesso ao serviço escolhido."); },
   });
 
   return (
@@ -76,13 +92,14 @@ function Empresas() {
       </div>
       <section className="space-y-3 border-y py-4">
         <h2 className="font-semibold">Nova empresa</h2>
-        <form className="flex flex-col gap-3 sm:flex-row" onSubmit={(e) => { e.preventDefault(); if (name.trim()) create.mutate(); }}>
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome da empresa" maxLength={120} aria-label="Nome da empresa" />
+        <form className="flex flex-col gap-3 sm:flex-row" onSubmit={(e) => { e.preventDefault(); if (permission.data?.allowed && name.trim()) create.mutate(); }}>
+          <Input disabled={!permission.data?.allowed} value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome da empresa" maxLength={120} aria-label="Nome da empresa" />
           <select className="rounded-md border border-input bg-background px-3 py-2 text-sm" value={tipo ?? kind} onChange={(e) => setKind(e.target.value as Kind)} aria-label="Tipo">
             {Object.entries(KINDS).filter(([k]) => !tipo || k === tipo).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
-          <Button type="submit" disabled={create.isPending || !name.trim()}>Criar</Button>
+          <Button type="submit" disabled={!permission.data?.allowed || create.isPending || !name.trim()}>Criar</Button>
         </form>
+        {permission.isPending ? <p className="text-sm text-muted-foreground">Conferindo acesso…</p> : permission.error ? <p className="text-sm text-destructive">Não foi possível conferir seu acesso.</p> : !permission.data?.allowed && <div className="space-y-3"><p className="text-sm text-muted-foreground">Para criar uma empresa de {KINDS[selectedKind]}, ative o teste grátis ou assine esse serviço.</p><div className="flex flex-wrap gap-2">{permission.data?.canStartTrial && <ServiceTrialButton service={selectedKind} />}<Button variant="outline" asChild><Link to="/planos">Ver planos</Link></Button></div></div>}
       </section>
       {orgs.isLoading ? <p className="text-muted-foreground">Carregando…</p> : orgs.error ? <p className="text-destructive">Não foi possível carregar.</p> : (
         <ul className="space-y-2">
