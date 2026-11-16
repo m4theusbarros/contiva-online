@@ -1,4 +1,8 @@
 # Contiva roadmap
+- [ ] Cadastrar catálogo de pagamentos dos quatro planos com preços aprovados em modo teste, sem duplicar produtos existentes nem publicar.
+- [ ] Incluir botões de editar nome e apagar empresa em Restaurante/Hospedagem, com confirmação e permissões verificadas; preservar histórico por arquivamento.
+- [ ] Retirar Gestão Empresarial como área separada; aproveitar contas/contatos/caixa nos serviços compatíveis, preservando registros existentes.
+- [ ] Remover acesso pela Lovable e oferecer Google/Apple com aceite e destino por serviço preservados; conferir fluxo e informar limites de identidade visual externa, sem publicar.
 - [x] Explicar gestão empresarial existente: clientes/fornecedores, contas a pagar/receber, confirmação manual e caixa/relatórios; área separada de empresas tipo business, não uma quarta oferta aprovada nem integração automática com Restaurante/Hospedagem.
 - [x] Ajustar PlanChoices para consultar acesso real: permanente/assinatura financeira ativa exibem Acessar Finanças em vez de nova assinatura; Casal inclui Individual. Conta solicitada testada desde Ver planos nos dois temas em 390/638/1280px, alternando planos e abrindo Finanças; 22 testes passaram, build OK; sem publicar.
 - [x] Investigar correspondência oficial implantação/revisão 4c21c5c sem republicar: configurações e CLI expõem apenas latest_commit_sha/preview_build_sha, não published_commit_sha; rotas autorizadas não oferecem registros de implantação. Publicação registrada em 19:12:25Z e cabeçalho x-deployment-id não permitem provar revisão. Necessário obter registro oficial de implantação com commit SHA e verificar que inclui 4c21c5c; não inferir pelo horário/HTTP 200.

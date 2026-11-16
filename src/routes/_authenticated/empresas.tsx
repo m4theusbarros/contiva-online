@@ -7,14 +7,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { z } from "zod";
+import { COMPANY_SERVICES, isCompanyService } from "@/lib/company-services";
 
-const KINDS = { hospitality: "Hospedagem", restaurant: "Restaurante", business: "Gestão empresarial" } as const;
+const KINDS = COMPANY_SERVICES;
 type Kind = keyof typeof KINDS;
 const ROLES: Record<string, string> = { owner: "Dono", manager: "Gerente", finance: "Financeiro", operator: "Operação", viewer: "Leitura" };
 
 export const Route = createFileRoute("/_authenticated/empresas")({
   staticData: { sitemap: false },
-  validateSearch: (s) => z.object({ tipo: z.enum(["hospitality", "restaurant", "business"]).optional() }).parse(s),
+  validateSearch: (s) => z.object({ tipo: z.preprocess(value => value === "restaurant" || value === "hospitality" ? value : undefined, z.enum(["hospitality", "restaurant"]).optional()) }).parse(s),
   head: () => ({
     meta: [
       { title: "Minhas empresas — Contiva" },
@@ -41,7 +42,7 @@ function Empresas() {
       const { data, error } = await supabase.from("organizations").select("id,name,kind,organization_members(role,user_id)").order("created_at");
       if (error) throw error;
       const { data: u } = await supabase.auth.getUser();
-      return (data ?? []).map((o) => ({ ...o, myRole: o.organization_members.find((m) => m.user_id === u.user?.id)?.role }));
+      return (data ?? []).filter(o => isCompanyService(o.kind)).map((o) => ({ ...o, myRole: o.organization_members.find((m) => m.user_id === u.user?.id)?.role }));
     },
   });
   const create = useMutation({
@@ -50,7 +51,7 @@ function Empresas() {
       if (error) throw error;
       return data;
     },
-    onSuccess: (id) => { setName(""); toast.success("Empresa criada."); qc.invalidateQueries({ queryKey: ["orgs"] }); if (kind === "hospitality" && id) void navigate({ to: "/hospedagem/$orgId", params: { orgId: id } }); if (kind === "business" && id) void navigate({ to: "/gestao/$orgId", params: { orgId: id } }); if (kind === "restaurant" && id) void navigate({ to: "/restaurante/$orgId", params: { orgId: id } }); },
+    onSuccess: (id) => { setName(""); toast.success("Empresa criada."); qc.invalidateQueries({ queryKey: ["orgs"] }); if (kind === "hospitality" && id) void navigate({ to: "/hospedagem/$orgId", params: { orgId: id } }); if (kind === "restaurant" && id) void navigate({ to: "/restaurante/$orgId", params: { orgId: id } }); },
     onError: () => toast.error("Não foi possível criar a empresa."),
   });
 
@@ -76,7 +77,7 @@ function Empresas() {
           {(orgs.data ?? []).filter(o => !tipo || o.kind === tipo).map((o) => (
             <Card key={o.id} className="p-4 flex flex-wrap justify-between gap-3">
               <div><p className="font-medium">{o.name}</p><p className="text-sm text-muted-foreground">{KINDS[o.kind as Kind]} · {o.organization_members.length} pessoa(s)</p></div>
-              <div className="flex items-center gap-3"><Button variant="outline" asChild><Link to="/equipe/$orgId" params={{ orgId: o.id }}>Equipe</Link></Button>{o.kind === "business" && <Button asChild><Link to="/gestao/$orgId" params={{ orgId: o.id }}>Abrir gestão</Link></Button>}<span className="text-sm">{ROLES[o.myRole ?? ""] ?? ""}</span>{o.kind === "hospitality" && <Button asChild><Link to="/hospedagem/$orgId" params={{ orgId: o.id }}>Abrir hospedagem</Link></Button>}{o.kind === "restaurant" && <Button asChild><Link to="/restaurante/$orgId" params={{ orgId: o.id }}>Abrir restaurante</Link></Button>}</div>
+              <div className="flex items-center gap-3"><Button variant="outline" asChild><Link to="/equipe/$orgId" params={{ orgId: o.id }}>Equipe</Link></Button><span className="text-sm">{ROLES[o.myRole ?? ""] ?? ""}</span>{o.kind === "hospitality" && <Button asChild><Link to="/hospedagem/$orgId" params={{ orgId: o.id }}>Abrir hospedagem</Link></Button>}{o.kind === "restaurant" && <Button asChild><Link to="/restaurante/$orgId" params={{ orgId: o.id }}>Abrir restaurante</Link></Button>}</div>
             </Card>
           ))}
         </ul>

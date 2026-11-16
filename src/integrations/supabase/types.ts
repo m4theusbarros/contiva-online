@@ -787,6 +787,7 @@ export type Database = {
       }
       organizations: {
         Row: {
+          archived_at: string | null
           created_at: string
           created_by: string
           id: string
@@ -795,6 +796,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          archived_at?: string | null
           created_at?: string
           created_by: string
           id?: string
@@ -803,6 +805,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          archived_at?: string | null
           created_at?: string
           created_by?: string
           id?: string
@@ -1226,6 +1229,10 @@ export type Database = {
       }
       is_housemate: { Args: { _other: string }; Returns: boolean }
       join_household: { Args: { _code: string }; Returns: string }
+      manage_company: {
+        Args: { _action: string; _name?: string; _org: string }
+        Returns: undefined
+      }
       my_access: { Args: { check_env?: string }; Returns: string }
       my_business_service_access: {
         Args: { _env: string; _service: string }
