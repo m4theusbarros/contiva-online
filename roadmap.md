@@ -1,4 +1,5 @@
 # Contiva roadmap
+- [ ] Detalhar os novos recursos de estoque, fornecedores, fichas técnicas e CMV no plano de Restaurante/Gastronomia, sem referências à IA.
 - [ ] Desativar IA financeira e remover todas as referências visíveis no site e Finanças, sem publicar.
 - [ ] Expandir Gastronomia/Restaurante com estoque, fornecedores, fichas técnicas e CMV operacional, preservando dados e isolamento por empresa.
 - [x] Cadastrar quatro produtos e oito preços aprovados em teste (Individual 19,90/199; Casal 29,90/299; Restaurante 59,90/599; Hospedagem 79,90/799), quantidade fixa 1; catálogo relido sem duplicações. Compra Individual anual abriu com sessão temporária, sem concluir transação nem publicar; cadastro empresarial não equivale a checkout empresarial integrado.
