@@ -1,4 +1,5 @@
 # Contiva roadmap
+- [ ] Personalizar os seis e-mails de acesso com logomarca e português; conferir remetente do domínio próprio sem publicar.
 - [x] Conferir salários isolados nos meses anterior/seguinte após sair e entrar no Individual e Casal, com dois usuários temporários e convite real; corrigida perda da última edição ao sair imediatamente. Quinze testes passaram; dados de clientes preservados, sem publicar.
 - [x] Liberar permanentemente os três serviços para a conta solicitada; três acessos permanentes conferidos na conta e em Finanças, sem alterar permissões de outras contas.
 - [x] Traduzir mensagens de senha e autenticação para português brasileiro; senha fraca e validação local verificadas no celular.
