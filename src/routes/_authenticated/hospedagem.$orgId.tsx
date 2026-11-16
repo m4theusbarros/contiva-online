@@ -96,6 +96,7 @@ function Hosp() {
         <TabsContent value="contas"><CompanyLedger org={orgId} /></TabsContent>
         <TabsContent value="relatorios"><Relatorios {...p} /></TabsContent>
         <TabsContent value="extras"><HospitalityExtras org={orgId} /></TabsContent>
+        </div>
       </Tabs>
     </main>
   );
