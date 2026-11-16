@@ -37,3 +37,7 @@ export function roomNumbers(quantity: number, existing: string[]) {
 export function roomSharedChanges(before: Record<string, unknown>, after: Record<string, unknown>) {
   return Object.fromEntries(["category", "beds", "max_guests", "amenities", "base_rate", "notes"].filter(k => JSON.stringify(before[k]) !== JSON.stringify(after[k])).map(k => [k, after[k]]));
 }
+export function roomLabel(room: { name: string; number: string }) {
+  const name = room.name.trim(), number = room.number.trim();
+  return !number || name.split(/\s+/).at(-1) === number ? name : `${name} · nº ${number}`;
+}

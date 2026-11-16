@@ -13,7 +13,7 @@ import { CompanyLedger } from "@/components/CompanyLedger";
 import { HospitalityExtras } from "@/components/hospitality/HospitalityExtras";
 import { ServiceAccess } from "@/components/ServiceAccess";
 import { csv, downloadText, printRows } from "@/lib/exports";
-import { brl, nights, occupancy, resBalance, resTotal, roomNumbers, effectivePayments, roomSharedChanges } from "@/lib/hosp";
+import { brl, nights, occupancy, resBalance, resTotal, roomNumbers, effectivePayments, roomSharedChanges, roomLabel } from "@/lib/hosp";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
@@ -165,7 +165,7 @@ function Reservas({ d, org, reload }: P) {
     <Card className="space-y-3 p-4"><h3 className="font-semibold">Nova reserva</h3>
       {d.rooms.length === 0 || d.guests.length === 0 ? <p className="text-sm text-muted-foreground">Cadastre primeiro um quarto e um hóspede.</p> : <>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Field l="Quarto"><Sel value={f.room_id} onChange={(e) => setF({ ...f, room_id: e.target.value, daily_rate: "" })}><option value="">Escolha</option>{d.rooms.map((r) => <option key={r.id} value={r.id}>{r.name} {r.number}</option>)}</Sel></Field>
+        <Field l="Quarto"><Sel value={f.room_id} onChange={(e) => setF({ ...f, room_id: e.target.value, daily_rate: "" })}><option value="">Escolha</option>{d.rooms.map((r) => <option key={r.id} value={r.id}>{roomLabel(r)}</option>)}</Sel></Field>
         <Field l="Hóspede"><Sel value={f.guest_id} onChange={(e) => setF({ ...f, guest_id: e.target.value })}><option value="">Escolha</option>{d.guests.map((g) => <option key={g.id} value={g.id}>{g.full_name}</option>)}</Sel></Field>
         <Field l="Entrada"><Input type="date" value={f.check_in} onChange={(e) => setF({ ...f, check_in: e.target.value })} /></Field>
         <Field l="Saída"><Input type="date" value={f.check_out} onChange={(e) => setF({ ...f, check_out: e.target.value })} /></Field>
@@ -312,7 +312,7 @@ function Quartos({ d, org, reload }: P) {
         <Button onClick={() => rate.room_id && +rate.rate >= 0 && addRate()}>Salvar tarifa</Button></div>
     </Card>
     <div className="grid gap-2 sm:grid-cols-2">{d.rooms.map((r) => <Card key={r.id} className="space-y-1 p-3">
-      <div className="flex flex-wrap justify-between gap-2"><p className="font-medium">{r.name} {r.number && `· nº ${r.number}`}</p><Sel aria-label={`Situação de ${r.name}`} value={r.status} onChange={(e) => setStatus(r.id, e.target.value)}>{Object.entries(ROOM_ST).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Sel></div>
+      <div className="flex flex-wrap justify-between gap-2"><p className="font-medium">{roomLabel(r)}</p><Sel aria-label={`Situação de ${r.name}`} value={r.status} onChange={(e) => setStatus(r.id, e.target.value)}>{Object.entries(ROOM_ST).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Sel></div>
       <Button variant="outline" size="sm" onClick={() => { setEditId(r.id); setF({ name: r.name, number: r.number, category: r.category, beds: r.beds, max_guests: r.max_guests, amenities: (r.amenities ?? []).join(", "), base_rate: Number(r.base_rate), notes: r.notes ?? "" }); }}>Editar quarto</Button>
       <p className="text-xs text-muted-foreground">{r.category} · {r.beds} cama(s) · até {r.max_guests} · {brl(Number(r.base_rate))}/noite</p>
       {r.amenities?.length > 0 && <p className="text-xs">{r.amenities.join(" · ")}</p>}
