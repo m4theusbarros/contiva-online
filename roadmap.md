@@ -1,4 +1,6 @@
 # Contiva roadmap
+- [ ] Ajustar página de planos para acesso permanente e Casal incluindo Individual; testar conta real e regras sem publicar.
+- [ ] Investigar correspondência oficial implantação/revisão 4c21c5c sem republicar; informar evidência ou bloqueio e ação necessária.
 - [x] Preparar publicação autorizada das correções de segurança em 2026-11-16 19:11 UTC: nova checagem básica sem achados e scan de 62 dependências sem vulnerabilidades conhecidas; solicitar implantação da revisão corrigida, sem prometer conclusão ou segurança absoluta.
 - [x] Retomar análise aprofundada: concluída em 2026-11-16 19:08 UTC sem achados nos três analisadores de código/MCP; snapshot marcado desatualizado frente às edições posteriores ao início. Checagens básicas e 62 dependências atuais sem alertas. Nenhum problema novo para corrigir; distinguir prévia corrigida de versão pública com dependências anteriores, sem publicar nem garantir ausência absoluta de riscos.
 - [x] Corrigir alertas altos/moderados nas dependências com overrides Bun: source-map-js 1.2.2, js-yaml 4.3.2, zod 4.6.7, seroval 1.6.11; nenhuma cópia vulnerável no lockfile, scan de 62 dependências sem vulnerabilidades conhecidas, 88 testes passaram e build OK. Conta autenticada nos dois temas/celular/computador e Finanças verificadas sem erros; webhook sem assinatura 401. Sem publicar ou alterar dados.
