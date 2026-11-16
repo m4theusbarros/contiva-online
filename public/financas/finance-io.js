@@ -84,7 +84,8 @@
   async function readPDF(file) {
     const pdfjs = await import('/financas/pdf.mjs');
     pdfjs.GlobalWorkerOptions.workerSrc = '/financas/pdf.worker.mjs';
-    const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
+    const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false });
+    const doc = await task.promise;
     const lines = [];
     try {
       if (doc.numPages > 100) throw new Error('O PDF deve ter até 100 páginas.');
@@ -100,7 +101,7 @@
         [...groups.entries()].sort((a,b) => b[0]-a[0]).forEach(([, row]) => lines.push(row.sort((a,b)=>a.x-b.x).map(x=>x.text).join(' ')));
       }
       return parsePDFLines(lines);
-    } finally { await doc.destroy(); }
+    } finally { await task.destroy(); }
   }
   root.ContivaIO = { dateOf, amount, parse, keys, csv, category, parsePDFLines, readPDF };
 })(globalThis);
