@@ -1,19 +1,19 @@
 # Contiva roadmap
 - [x] Orientado sobre hospedagem externa e Workers Paid; transferência Cloudflare não disponível aqui, não contratar antes de preparar destino.
 - [x] Informado consumo Cloud registrado 1,02 crédito; cenário de servidor contínuo 55,74 créditos/30 dias, sem prometer custo total ou em reais.
-- [ ] Concluir compras compartilhadas, validar horários/quartos/importação em celular e computador, claro/escuro; publicar após aprovação das verificações.
-- [ ] Compras no cartão com opção compartilhada para o casal; preservar total da fatura e divisão sem duplicação.
-- [ ] Mostrar confirmação após importação efetiva de extrato em Finanças, sem sucesso falso em cancelamento/duplicação.
+- [x] Compras compartilhadas, horários/quartos/importação verificados em 390/1280 claro/escuro, recarga e bloqueio de duplicação. Duas contas confirmaram fatura R$33,34 e partes R$16,67, sem expor compras privadas. Publicação pendente.
+- [x] Compras compartilhadas no cartão implementadas, parcelas em centavos e divisão ligada à casa, sem duplicação.
+- [x] Confirmação de importação testada e duplicação bloqueada após recarga.
 - [ ] Unificar visual de Restaurante/Hospedagem com Finanças Individual/Casal, preservando funções e temas.
 - [ ] Itens de venda direta do cardápio vinculados ao insumo (ex.: cerveja), com baixa automática ao fechar pedido e custo preservado.
 - [ ] Colaboradores e salários em Clientes e fornecedores nos serviços empresariais; preservar permissões e dados existentes.
 - [ ] Restaurante: mostrar pendências de estoque na Visão geral, com itens, quantidades e acesso ao estoque; validar reposição e atualização.
 - [x] Contas a pagar integradas ao financeiro/relatórios de Hospedagem; luz R$120 e água R$80 cadastradas, pendentes, pagas pelo Financeiro e Contas, relidas, detalhes/relatório/CSV R$200 e resultado -R$200 verificados em 390/1280 claro/escuro; atualização cruzada corrigida, sem duplicação. 16 testes passaram; não publicado.
 - [x] Pré-check-in: botão Gerar link aparece após escolher reserva em status booked; Copiar link só após geração, token não é armazenado recuperável. Orientação enviada ao usuário.
-- [ ] Implementar agora horários de entrada/saída; mesmo quarto com saída 12h e entrada 14h, preservando reservas antigas e proteção concorrente.
-- [ ] 22:04 UTC: diária da reserva preenchida pelo quarto/tarifa vigente; alteração de valor apenas por escolha explícita.
-- [ ] 22:03 UTC: retirar número duplicado na opção de quarto da reserva, sem alterar nomes ou números cadastrados.
-- [ ] 22:01 UTC: ao editar quarto, perguntar Sim/Não para aplicar atributos alterados aos demais; preservar nomes/números individuais.
+- [x] Horários implementados e relidos; saída 12h/entrada 14h permite mesmo quarto, 11h conflita, saída anterior rejeitada; calendário mostra todas as estadias.
+- [x] 22:04 UTC: diária da reserva preenchida pelo quarto/tarifa vigente; alteração de valor apenas por escolha explícita.
+- [x] 22:03 UTC: retirar número duplicado na opção de quarto da reserva, sem alterar nomes ou números cadastrados.
+- [x] 22:01 UTC: ao editar quarto, perguntar Sim/Não para aplicar atributos alterados aos demais; preservar nomes/números individuais.
 - [x] 21:50 UTC: oito indicadores de Hospedagem abrem detalhes, conta do hóspede e recebimento dentro da receita; quatro indicadores do Restaurante abrem pedidos/itens do mesmo período. Testados com R$210 de reserva+consumo e pedido 2×R$30, em 390/1280px, sem erros. Não publicado.
 - [x] 21:44 UTC: pagamentos corrigidos atomicamente por compensação/substituição auditável, taxas antigas excluídas dos totais, hóspedes editáveis e conta destacada. Testes autenticados salvaram/releram correção R$100→150 (taxa 3→2), saldo zero e caixa R$148; SQL isolado passou bloqueios de duplicação, valor zero, taxa negativa, terceiro, viewer e empresa arquivada. Base revelou outras reservas antigas sem pagamentos; valores existentes não alterados. Exportação inclui mapeamento de correções.
 - [x] 21:44 UTC: conta conectada em auth com serviço mostra transição Abrindo em lugar do formulário; destino selecionado verificado. Proteção de acesso mantida.
