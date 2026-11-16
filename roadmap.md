@@ -1,4 +1,5 @@
 # Contiva roadmap
+- [ ] Preparação operacional solicitada em 2026-11-16: verificar compra fictícia, cancelamento/reembolso, e-mails, recuperação de dados e publicar versão atual; revisão jurídica/contábil excluída desta tarefa. Não contornar identificação/aprovação obrigatórias da Paddle nem restaurar a base de clientes para testar.
 - [x] Configuração de identidade Google/Apple cancelada pelo usuário; substituir cadastro/login por e-mail e senha, preservar recuperação e contas existentes, desativar provedores sociais sem publicar.
 - [x] Simplificar navegação pública: rodapé com apenas Finanças, Hospedagem e Restaurante; único link Planos e preços em Institucional. Detalhes empresariais voltam à comparação dos três planos, sem menus de planos duplicados; preservar preços, serviços e URLs existentes.
 - [x] Retirar avisos públicos de pendências de razão social/endereço dos Termos e Privacidade; preservar CNPJ, contato e responsabilidades de tratamento, sem afirmar conformidade jurídica nem publicar.
