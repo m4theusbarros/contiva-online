@@ -34,14 +34,14 @@ use the editor.
 - Public business choices navigate to `/empresas` with the validated optional `tipo` search field; finance navigates to `/app`. Why: preserve the chosen business type through the existing sign-in redirect without changing data.
 - Room batches insert unused numbers; edits omit photos. Why: preserve contractor inventory.
 - The finance app itself is the static page `public/financas/app.html` (ported from the user's original HTML), embedded in an iframe by `src/routes/_authenticated/app.tsx`. Why: keeps every original feature intact while the React shell owns auth, data and AI.
-- `public/financas/bridge.js` replaces the original `claude.use("db"|"user"|"sample")` APIs with postMessage calls to the parent page; the parent maps `casal/main` → `households` row and `data/users/<uid>/dados` → `user_data` row, and AI → `aiJson` server function. Why: all data access stays in the signed-in React page under RLS.
+- Finance bridge maps db/user postMessages to households and user_data under signed-in RLS. Why: scoped data access.
 - Edit the finance app's HTML directly in `public/financas/app.html`; keep its local cache key per user (`ctv_<uid>`). Why: shared browsers must not leak one account's data into another.
 - Partners join a household only through the `join_household` database function (invite code). Why: owner/partner columns are not client-writable.
 - Plan, price and trial rules live in `src/lib/plans.ts` (tested in `plans.test.ts`). Why: one source for the landing page, pricing and the trial banner.
 - App access is decided by the `my_access(check_env)` database function (paid / trial / expired; a Casal subscription covers the housemate); subscriptions are written only by the payment webhook at `src/routes/api/public/payments/webhook.ts`. Why: one server-side source of truth that clients cannot fake.
 - Service access uses product matching, owner-funded entitlements, restrictive finance/business RLS, guarded totals RPCs and screen kind checks. Why: subscriptions cannot cross services; independent trials and existing data remain preserved.
 - Financial file parsing/export uses the shared browser-safe ContivaIO module and vendored Papa Parse from the installed dependency; test the same shipped code. Why: avoid divergent import handlers and external parser services.
-- AI server responses pass a discriminated action schema before reaching confirmation controls. Why: syntactically valid JSON is not sufficient financial validation.
+- Legacy aiJson refuses requests without model calls. Why: prevent residual execution.
 - New checkout metadata is signed server-side with a domain-separated HMAC and verified against the webhook catalog and environment. Why: client-supplied user IDs must not assign subscriptions.
 - Financial JSON writes compare the accepted persisted document revision atomically and preserve dirty local data on conflict; keep the iframe bridge revision contract. Why: clocks and read-before-write alone cannot prevent lost updates.
 - Validate all subscription event catalogs and immutable account/environment bindings; creation replay never overwrites existing subscription state. Why: signed provider events still need domain validation; persistent event ordering remains a separate database requirement.
@@ -59,3 +59,4 @@ use the editor.
 - Public service pages precede typed login; shared LegalLinks exposes documents before signup/payment. Why: selection grants no access and buyers can read conditions.
 - Entitlements use service_entitlements, not profile trial dates. Why: independent clocks.
 - manage_company audits owner archive and owner/manager rename; archive preserves rows and revokes operation. Why: safe removal.
+- Inventory RPCs lock organizations; order closing atomically snapshots recipe costs and consumes stock without backfills. Why: preserve historical CMV and prevent races.
