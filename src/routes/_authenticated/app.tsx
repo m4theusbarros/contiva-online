@@ -40,6 +40,7 @@ function AppPage() {
   const { user } = Route.useRouteContext();
   const uid = user.id;
   const frame = useRef<HTMLIFrameElement>(null);
+  const flushFrame = useRef<(() => Promise<void>) | null>(null);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const runAi = useServerFn(aiJson);
@@ -204,11 +205,27 @@ function AppPage() {
       }
     }
 
+    async function flushBeforeLeave() {
+      const child = frame.current?.contentWindow as (Window & { ctv?: { flushBeforeLeave?: () => Promise<void> } }) | null | undefined;
+      if (child?.ctv?.flushBeforeLeave) await child.ctv.flushBeforeLeave();
+    }
+    flushFrame.current = flushBeforeLeave;
     async function signOut() {
+      await flushBeforeLeave();
       await queryClient.cancelQueries();
       queryClient.clear();
       await supabase.auth.signOut();
       navigate({ to: "/auth", replace: true });
+    }
+    async function leave(to: string | undefined) {
+      try {
+        if (to === "sair") { await signOut(); return; }
+        await flushBeforeLeave();
+        if (to === "conta") await navigate({ to: "/conta" });
+        if (to === "planos") await navigate({ to: "/planos" });
+      } catch {
+        toast.error("Não foi possível salvar suas alterações. Você continua na conta; tente novamente antes de sair.");
+      }
     }
 
     function onMessage(e: MessageEvent) {
@@ -216,9 +233,7 @@ function AppPage() {
       const m = e.data as Msg;
       if (!m || m.__ctv !== 1) return;
       if (m.t === "nav") {
-        if (m.to === "conta") navigate({ to: "/conta" });
-        if (m.to === "planos") navigate({ to: "/planos" });
-        if (m.to === "sair") void signOut();
+        void leave(m.to);
         return;
       }
       if (m.t !== "req" || typeof m.id !== "number" || !m.op) return;
@@ -240,6 +255,7 @@ function AppPage() {
 
     return () => {
       alive = false;
+      flushFrame.current = null;
       window.removeEventListener("message", onMessage);
       supabase.removeChannel(channel);
     };
@@ -254,7 +270,13 @@ function AppPage() {
         <Link to="/" className="flex items-center gap-2 font-semibold">
           <Mark className="h-5 w-5" /> contiva<span className="-ml-2 text-leaf">.</span>
         </Link>
-        <Button variant="glass" size="sm" asChild><Link to="/conta">Minha conta</Link></Button>
+        <Button variant="glass" size="sm" asChild><Link to="/conta" onClick={(event) => {
+          event.preventDefault();
+          void (async () => {
+            try { await flushFrame.current?.(); await navigate({ to: "/conta" }); }
+            catch { toast.error("Não foi possível salvar suas alterações. Tente novamente antes de sair."); }
+          })();
+        }}>Minha conta</Link></Button>
         <Button variant="glass" size="sm" asChild><Link to="/empresas">Hospedagem e empresas</Link></Button>
         {!paid && !onTrial && (
           <Link to="/planos" className="rounded-full bg-leaf px-3 py-1 font-semibold text-accent-foreground">
