@@ -5,8 +5,8 @@
 - [x] Compras compartilhadas no cartão implementadas, parcelas em centavos e divisão ligada à casa, sem duplicação.
 - [x] Confirmação de importação testada e duplicação bloqueada após recarga.
 - [ ] Unificar visual de Restaurante/Hospedagem com Finanças Individual/Casal, preservando funções e temas.
-- [ ] 23:16 UTC: aplicar menu lateral do Finanças (imagem enviada: logo, seções MENU/AJUSTES, conteúdo em cartão arredondado) em Hospedagem e Restaurante, mais organizado/elegante, preservando funções.
-- [ ] 23:14 UTC: edição fácil de contas e contatos na Hospedagem (RPC biz_update_entry + diálogos); validação em andamento.
+- [x] 23:16 UTC: menu lateral estilo Finanças aplicado em Hospedagem e Restaurante (logo contiva., seções Menu/Ajustes, ícones, conteúdo em cartão arredondado sobre fundo verde-claro); verificado em 1280/390px nos dois serviços; 127 testes passaram, build OK; não publicado.
+- [x] 23:14 UTC: edição de contas (RPC biz_update_entry auditada, só pendentes, papéis financeiros) e contatos (update direto) na aba Contas e contatos; validada no navegador (conta R$120→R$135,50 e telefone de contato alterados); não publicado.
 - [ ] Itens de venda direta do cardápio vinculados ao insumo (ex.: cerveja), com baixa automática ao fechar pedido e custo preservado.
 - [ ] Colaboradores e salários em Clientes e fornecedores nos serviços empresariais; preservar permissões e dados existentes.
 - [ ] Restaurante: mostrar pendências de estoque na Visão geral, com itens, quantidades e acesso ao estoque; validar reposição e atualização.
