@@ -1,6 +1,6 @@
 # Contiva roadmap
-- [ ] Reformular início com tema claro neutro, três soluções equivalentes, navegação institucional e contatos oficiais.
-- [ ] Revisar Termos, Privacidade e Reembolso com fontes oficiais, vínculos antes do cadastro/contratação e diagnóstico sem alterar dados ou integrações.
+- [x] Início reformulado com superfície clara neutra, três soluções equivalentes, navegação institucional, e-mail/Instagram oficiais e tema claro padrão.
+- [x] Termos, Privacidade e Reembolso revisados com fontes oficiais e links antes do cadastro/contratação; diagnóstico entregue sem alterar dados, preços, segurança ou integrações.
 - [x] Auditar assinatura única: matriz dos quatro produtos sob RLS autenticada em banco descartável, URLs incompatíveis com sessão real e expiração simulada no navegador; totais de reservas e escritas financeiras reforçados, sem editar registros atuais nem publicar.
 - [x] Melhorar os três painéis: vendas, ticket médio, canais e curva ABC no Restaurante; resumo e prioridades em Finanças; chegadas e disponibilidade em Hospedagem. Proposta comercial ajustada à oferta somente de sistema; estoque, CMV, DRE e integrações não são anunciados como disponíveis.
 - [x] Separar assinaturas e permissões de Finanças, Restaurante e Hospedagem; regressões em banco descartável aprovadas e situação por serviço verificada com login real.
@@ -27,6 +27,7 @@
 - [x] Novas tabelas continuam vazias no projeto; IA segue desligada; nada publicado nem cobrança real ativada.
 
 ## Pendências externas
+- [ ] Identificação legal (CPF/endereço), contratos/transferências, prazos de retenção, backups reais e aprovação operacional de reembolsos: dependem do responsável e validação jurídica/contábil; sem registro individual de aceite nesta etapa.
 - [ ] Solicitante concluir recuperação da conta existente pelo e-mail enviado; nenhuma senha existente foi alterada nem conta duplicada criada.
 - [x] Login real, conta e painéis empresariais verificados na conta de teste fornecida ao usuário.
 - [ ] Pagamentos reais/portal com assinatura real: aguardam configuração/verificação do vendedor no Paddle e uma assinatura de teste disponível; a prévia permanece em teste.
