@@ -40,7 +40,7 @@ use the editor.
 - Plan, price and trial rules live in `src/lib/plans.ts` (tested in `plans.test.ts`). Why: one source for the landing page, pricing and the trial banner.
 - App access is decided by the `my_access(check_env)` database function (paid / trial / expired; a Casal subscription covers the housemate); subscriptions are written only by the payment webhook at `src/routes/api/public/payments/webhook.ts`. Why: one server-side source of truth that clients cannot fake.
 - Service access uses product matching, owner-funded entitlements, restrictive finance/business RLS, guarded totals RPCs and screen kind checks. Why: subscriptions cannot cross services; independent trials and existing data remain preserved.
-- Financial file parsing/export uses the shared browser-safe ContivaIO module and vendored Papa Parse from the installed dependency; test the same shipped code. Why: avoid divergent import handlers and external parser services.
+- Financial import uses shared browser-safe ContivaIO/Papa Parse and lazy vendored PDF.js; test shipped parsing/category rules. Why: no financial files leave the browser.
 - Legacy aiJson refuses requests without model calls. Why: prevent residual execution.
 - New checkout metadata is signed server-side with a domain-separated HMAC and verified against the webhook catalog and environment. Why: client-supplied user IDs must not assign subscriptions.
 - Financial JSON writes compare the accepted persisted document revision atomically and preserve dirty local data on conflict; keep the iframe bridge revision contract. Why: clocks and read-before-write alone cannot prevent lost updates.

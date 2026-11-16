@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nights, resTotal, resBalance, occupancy, overlaps, roomNumbers } from "./hosp";
+import { nights, resTotal, resBalance, occupancy, overlaps, roomNumbers, effectivePayments } from "./hosp";
 const r = { check_in: "2026-11-10", check_out: "2026-11-13", daily_rate: 200, discount: 50, fees: 30, status: "booked" };
 describe("hospedagem", () => {
   it("cadastra a quantidade escolhida sem reutilizar números existentes", () => expect(roomNumbers(3, ["1", "3"])).toEqual(["2", "4", "5"]));
@@ -7,6 +7,12 @@ describe("hospedagem", () => {
   it("conta diárias", () => expect(nights("2026-11-10", "2026-11-13")).toBe(3));
   it("total = diárias×valor − desconto + taxas + consumos", () => expect(resTotal(r, 40)).toBe(620));
   it("saldo desconta pagamentos e soma estornos", () => expect(resBalance(620, [{ kind: "payment", amount: 500 }, { kind: "refund", amount: 100 }])).toBe(220));
+  it("pagamento integral zera o saldo sem resíduo decimal", () => expect(resBalance(0.3, [{ kind: "payment", amount: 0.1 }, { kind: "payment", amount: 0.2 }])).toBe(0));
+  it("correção substitui valor e taxa sem duplicar recebimento", () => {
+    const rows = [{ id: "old", kind: "payment", amount: 100, fee: 3 }, { id: "reverse", kind: "refund", amount: 100, fee: 0 }, { id: "new", kind: "payment", amount: 150, fee: 2 }];
+    const active = effectivePayments(rows, [{ original_id: "old", reversal_id: "reverse" }]);
+    expect(resBalance(150, active)).toBe(0); expect(active.reduce((s,p) => s+p.fee, 0)).toBe(2);
+  });
   it("saída no mesmo dia da entrada de outra não conflita", () => expect(overlaps(r, { check_in: "2026-11-13", check_out: "2026-11-15" })).toBe(false));
   it("datas sobrepostas conflitam", () => expect(overlaps(r, { check_in: "2026-11-12", check_out: "2026-11-15" })).toBe(true));
   it("ocupação ignora canceladas", () => expect(occupancy([r, { ...r, status: "cancelled" }], 2, "2026-11-10", "2026-11-13")).toBe(0.5));

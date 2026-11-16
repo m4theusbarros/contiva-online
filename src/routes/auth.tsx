@@ -17,6 +17,7 @@ import { TRIAL_DAYS } from "@/lib/plans";
 import { SERVICE_NAMES, serviceDestination, serviceFromRedirect, type Service } from "@/lib/services";
 import { BedDouble, PiggyBank, UtensilsCrossed } from "lucide-react";
 import { authErrorMessage, localizeInvalidInput } from "@/lib/auth-errors";
+import { ServiceTransition } from "@/components/ServiceTransition";
 
 const search = z.object({
   modo: z.enum(["entrar", "cadastro"]).optional(),
@@ -112,6 +113,8 @@ function AuthPage() {
   }
 
   const title = mode === "cadastro" ? "Crie sua conta" : mode === "entrar" ? "Bem-vindo de volta" : "Recuperar senha";
+
+  if (!ready || (session && service)) return <ServiceTransition service={service} />;
 
   return (
     <div className="grid min-h-screen lg:grid-cols-2">

@@ -4,7 +4,12 @@ export const nights = (a: string, b: string) => Math.max(0, Math.round((day(b) -
 export const resTotal = (r: Res, charges = 0) => nights(r.check_in, r.check_out) * Number(r.daily_rate) - Number(r.discount) + Number(r.fees) + charges;
 /** Paid = payments − refunds; balance = total − paid. */
 export const resBalance = (total: number, pays: { kind: string; amount: number }[]) =>
-  total - pays.reduce((s, p) => s + (p.kind === "refund" ? -1 : 1) * Number(p.amount), 0);
+  (Math.round(total * 100) - pays.reduce((s, p) => s + (p.kind === "refund" ? -1 : 1) * Math.round(Number(p.amount) * 100), 0)) / 100;
+/** Original and reversal stay in the audit trail, not in operational totals. */
+export function effectivePayments<T extends { id: string }>(payments: T[], corrections: { original_id: string; reversal_id: string }[]) {
+  const retired = new Set(corrections.flatMap(c => [c.original_id, c.reversal_id]));
+  return payments.filter(p => !retired.has(p.id));
+}
 /** Room-nights occupied in [from, to) ÷ (rooms × nights). Cancelled ignored. */
 export function occupancy(rs: Res[], rooms: number, from: string, to: string) {
   const total = rooms * nights(from, to);
