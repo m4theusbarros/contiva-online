@@ -748,13 +748,17 @@ async function flushSync(){
   clearTimeout(tm);
   if(!SY)return;
   if(conflicted)throw new Error("Exporte suas mudanças locais antes de sair: há um conflito de sincronização.");
-  if(activeWrite)await activeWrite;
-  while(JSON.stringify(toShared())!==lastS||JSON.stringify(toPriv())!==lastP){
-    busy=true;setSync("Salvando…",0);
-    activeWrite=(async()=>{const sj=JSON.stringify(toShared()),pj=JSON.stringify(toPriv());if(sj!==lastS){await sRef.set(JSON.parse(sj));lastS=sj}if(pj!==lastP){await pRef.set(JSON.parse(pj));lastP=pj}})();
-    try{await activeWrite}catch(e){syncError(e);throw e}finally{busy=false;activeWrite=null}
-  }
-  setSync("Sincronizado",1);
+  if(activeWrite)return activeWrite;
+  busy=true;setSync("Salvando…",0);
+  activeWrite=(async()=>{
+    while(JSON.stringify(toShared())!==lastS||JSON.stringify(toPriv())!==lastP){
+      const sj=JSON.stringify(toShared()),pj=JSON.stringify(toPriv());
+      if(sj!==lastS){await sRef.set(JSON.parse(sj));lastS=sj}
+      if(pj!==lastP){await pRef.set(JSON.parse(pj));lastP=pj}
+    }
+    setSync("Sincronizado",1);
+  })();
+  try{await activeWrite}catch(e){syncError(e);throw e}finally{busy=false;activeWrite=null}
 }
 function push(now){clearTimeout(tm);if(conflicted)return;tm=setTimeout(()=>{flushSync().catch(syncError)},now?0:500)}
 window.ctv.flushBeforeLeave=flushSync;
