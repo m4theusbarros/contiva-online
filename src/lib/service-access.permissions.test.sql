@@ -4,6 +4,7 @@ SELECT set_config('test.user',(SELECT id::text FROM public.profiles ORDER BY cre
 DO $$ BEGIN IF current_setting('test.user',true) IS NULL OR current_setting('test.user')='' THEN RAISE EXCEPTION 'A profile is required'; END IF; END $$;
 SELECT set_config('request.jwt.claim.sub',current_setting('test.user'),true);
 UPDATE public.profiles SET trial_ends_at=now()-interval '1 day' WHERE id=current_setting('test.user')::uuid;
+DELETE FROM public.service_entitlements WHERE user_id=current_setting('test.user')::uuid;
 INSERT INTO public.organizations(id,name,kind,created_by) VALUES
 ('fa000000-0000-4000-8000-000000000001','Isolated hospitality access test','hospitality',current_setting('test.user')::uuid),
 ('fa000000-0000-4000-8000-000000000002','Isolated restaurant access test','restaurant',current_setting('test.user')::uuid);
@@ -84,8 +85,8 @@ DO $$ BEGIN
 END $$;
 RESET ROLE;
 UPDATE public.subscriptions SET environment='service_regression' WHERE paddle_subscription_id='sub_access_regression';
-UPDATE public.profiles SET trial_ends_at=now()+interval '7 days' WHERE id=current_setting('test.user')::uuid;
+SELECT public.start_service_trial('hospitality',true);
 DO $$ BEGIN
- IF public.my_access('service_regression')<>'paid' OR public.my_business_service_access('hospitality','service_regression')<>'trial' OR public.my_business_service_access('restaurant','service_regression')<>'trial' THEN RAISE EXCEPTION 'Independent free trials failed'; END IF;
+ IF public.my_access('service_regression')<>'paid' OR public.my_business_service_access('hospitality','service_regression')<>'trial' OR public.my_business_service_access('restaurant','service_regression')<>'expired' THEN RAISE EXCEPTION 'Independent free trials failed'; END IF;
 END $$;
 ROLLBACK;
