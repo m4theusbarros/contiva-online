@@ -569,7 +569,7 @@ function render(){
   const m=mes(),C=G.cfg,k=kOf(cur);
   $("mesTxt").innerHTML=MESES[cur.getMonth()]+" <span>"+cur.getFullYear()+"</span>";
   // faturas
-  const fats=G.cards.map(c=>({c,v:G.compras.filter(p=>p.card===c.id&&p.mes===k).reduce((a,p)=>a+p.valor,0)}));
+  const fats=G.cards.map(c=>({c,v:ContivaCard.personalInvoice(G.compras.filter(p=>p.card===c.id),k),full:G.compras.filter(p=>p.card===c.id&&p.mes===k).reduce((a,p)=>a+p.valor,0)}));
   const fatT=fats.reduce((a,f)=>a+f.v,0);
   // casa
   const casa=m.itens.filter(i=>i.casa),T=casa.reduce((a,i)=>a+i.valor,0);
@@ -614,8 +614,8 @@ function render(){
   if(!a)$("ac").onclick=()=>{m.ok=!m.ok;save();render()};
   // cartões
   $("fatTxt").textContent="Fatura de "+MESES[cur.getMonth()].toLowerCase();
-  big($("fatV"),fatT);$("fatV").style.fontSize="32px";
-  $("cards").innerHTML=G.cards.length?fats.map(({c,v})=>{const usado=G.compras.filter(p=>p.card===c.id&&p.mes>=k).reduce((a,p)=>a+p.valor,0);return `<div class="cc${c.img?" img":""}" data-edit="${c.id}" tabindex="0" role="button" aria-label="Editar cartão ${esc(c.nome)}" style="background:${c.img?`url(${c.img}) center/cover`:`linear-gradient(135deg,${c.cor},${c.cor2||shade(c.cor,-35)})`};color:${c.img||lum(c.cor)<=.62?"#fff":"#1a1a1a"};cursor:pointer"><div style="display:flex;justify-content:space-between"><b>${esc(c.nome)}</b><span aria-hidden="true" title="Editar">✎</span></div>${c.img?"":'<div class="chip"></div>'}<div><small>vence dia ${c.vence} · fatura ${brl(v)}</small><br><small>limite livre ${brl(c.limite-usado)}</small></div></div>`}).join(""):'<div class="empty">Adicione um cartão.</div>';
+  big($("fatV"),fats.reduce((a,f)=>a+f.full,0));$("fatV").style.fontSize="32px";
+  $("cards").innerHTML=G.cards.length?fats.map(({c,full:v})=>{const usado=G.compras.filter(p=>p.card===c.id&&p.mes>=k).reduce((a,p)=>a+p.valor,0);return `<div class="cc${c.img?" img":""}" data-edit="${c.id}" tabindex="0" role="button" aria-label="Editar cartão ${esc(c.nome)}" style="background:${c.img?`url(${c.img}) center/cover`:`linear-gradient(135deg,${c.cor},${c.cor2||shade(c.cor,-35)})`};color:${c.img||lum(c.cor)<=.62?"#fff":"#1a1a1a"};cursor:pointer"><div style="display:flex;justify-content:space-between"><b>${esc(c.nome)}</b><span aria-hidden="true" title="Editar">✎</span></div>${c.img?"":'<div class="chip"></div>'}<div><small>vence dia ${c.vence} · fatura ${brl(v)}</small><br><small>limite livre ${brl(c.limite-usado)}</small></div></div>`}).join(""):'<div class="empty">Adicione um cartão.</div>';
   const pv=[0,1,2].map(n=>G.compras.filter(p=>p.mes===kOf(add(cur,n))).reduce((a,p)=>a+p.valor,0)),mx=Math.max(...pv,1)*1.1,py=pv.map(v=>Math.round(130-v/mx*80));
   $("prox").innerHTML=pv.map((v,n)=>{const d=add(cur,n);return `<div class="${n?"":"cur"}">${n?"":`<i class="fill" style="top:${py[n]}px"></i>`}<span>${MESES[d.getMonth()].slice(0,3)}${n?" "+String(d.getFullYear()).slice(2):""}</span>${n?"":"<em>Aberta</em>"}<b>${brl(v)}</b></div>`}).join("")+`<svg>${[0,1].map(n=>`<line x1="${n*33.333+16.667}%" y1="${py[n]}" x2="${n*33.333+50}%" y2="${py[n+1]}"/>`).join("")}${py.map((y,n)=>`<circle cx="${n*33.333+16.667}%" cy="${y}" r="4"/>`).join("")}</svg>`;
   $("compras").innerHTML=G.compras.filter(p=>p.mes===k).map(p=>{const c=G.cards.find(c=>c.id===p.card);return `<li class="it mini"><div class="n"><span>${esc(p.nome)}</span><span class="sub">${c?esc(c.nome):""}${p.casa?" · Compartilhada com o casal":""}</span></div><span class="v">${brl(p.valor)}</span><button class="x" data-delp="${p.id}" aria-label="Excluir compra">×</button></li>`}).join("");
@@ -636,7 +636,7 @@ function render(){
 }
 $("lista").onclick=e=>{
   const m=mes(),d=e.target.dataset,id=d.id||d.del;if(!id)return;
-  if(d.del)m.itens=m.itens.filter(i=>String(i.id)!==id);
+  if(d.del){const item=m.itens.find(i=>String(i.id)===id);if(item?.cardPurchase){alert("Exclua a compra na conta que cadastrou o cartão.");render();return;}m.itens=m.itens.filter(i=>String(i.id)!==id);}
   else if(id[0]==="k")m.fat[id.slice(1)]=e.target.checked;
   else{const it=m.itens.find(i=>String(i.id)===id);if(it.casa)(m.pst=m.pst||{})[it.id]=e.target.checked;else it.pago=e.target.checked}
   save();render();
@@ -843,7 +843,7 @@ $("gPct").oninput=e=>{G.inv.pct=+e.target.value;save();render()};
 $("gConf").onclick=()=>{const m=mes(),k=kOf(cur),p=plan(m,k);if(m.apOk){const a=G.guard.find(x=>x.id===m.apOk.dest);if(a)a.saldo=Math.max(0,a.saldo-m.apOk.v);m.apOk=null}else{const a=G.guard.find(x=>String(x.id)===$("gDest").value);if(!a)return;const v=Math.max(0,+$("gAp").value||p.tot);a.saldo+=v;m.apOk={v,dest:a.id}}save();render()};
 function renderOv(){
   const m=mes(),k=kOf(cur),pe=peOf(m),p=plan(m,k);
-  const fats=G.cards.map(c=>({c,v:G.compras.filter(x=>x.card===c.id&&x.mes===k).reduce((a,x)=>a+x.valor,0)})).filter(f=>f.v>0);
+  const fats=G.cards.map(c=>({c,v:ContivaCard.personalInvoice(G.compras.filter(x=>x.card===c.id),k)})).filter(f=>f.v>0);
   const L=[...m.itens.map(i=>i.casa?{nome:i.nome,valor:i.valor*pe,dia:i.dia,pago:!!(m.pst&&m.pst[i.id])}:i),...fats.map(f=>({nome:"Fatura "+f.c.nome,valor:f.v,dia:f.c.vence,pago:!!(m.fat&&m.fat[f.c.id])}))].filter(i=>!i.pago).sort((a,b)=>a.dia-b.dia);
   const R=reembMes(m,k),rp=R.filter(i=>!i.ok),tot=G.guard.reduce((a,g)=>a+g.saldo,0),g=gastoCat(m,k),al=CATS.filter(c=>G.orc[c]>0&&(g[c]||0)/G.orc[c]>=.8),now=new Date(),nw=now.getFullYear()*12+now.getMonth()+1;
   const sm=a=>a.reduce((x,i)=>x+i.valor,0),li=(a,b,c)=>`<li class="it"><div class="n"><span>${esc(a)}</span><span class="sub">${b}</span></div><span class="v">${c}</span></li>`,bg=n=>`<div class="big" style="font-size:32px">${brl(n)}</div>`;

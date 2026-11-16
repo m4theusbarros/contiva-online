@@ -245,12 +245,12 @@ function Conta({ r, d, org, reload }: P & { r: Row }) {
 
 function Calendario({ d }: P) {
   const [start, setStart] = useState(today()); const days = Array.from({ length: 14 }, (_, i) => addDays(start, i));
-  const at = (room: string, day: string) => d.res.find((r) => r.room_id === room && r.status !== "cancelled" && r.check_in <= day && r.check_out > day);
+  const at = (room: string, day: string) => d.res.filter((r) => r.room_id === room && r.status !== "cancelled" && `${r.check_in}T${r.check_in_time}` < `${addDays(day,1)}T00:00:00` && `${r.check_out}T${r.check_out_time}` > `${day}T00:00:00`).sort((a,b)=>`${a.check_in}T${a.check_in_time}`.localeCompare(`${b.check_in}T${b.check_in_time}`));
   const guest = (id: string) => d.guests.find((g) => g.id === id)?.full_name ?? "Reservado";
   return <Card className="space-y-2 overflow-x-auto p-3">
     <div className="flex items-center gap-2"><Button size="sm" variant="outline" onClick={() => setStart(addDays(start, -7))}>‹ Semana</Button><Input type="date" className="w-40" value={start} onChange={(e) => setStart(e.target.value)} /><Button size="sm" variant="outline" onClick={() => setStart(addDays(start, 7))}>Semana ›</Button></div>
     <table className="text-xs"><thead><tr><th className="p-1 text-left">Quarto</th>{days.map((x) => <th key={x} className="w-16 p-1">{x.slice(8)}/{x.slice(5, 7)}</th>)}</tr></thead>
-      <tbody>{d.rooms.map((rm) => <tr key={rm.id}><td className="whitespace-nowrap p-1 font-medium">{rm.name}</td>{days.map((x) => { const r = at(rm.id, x); return <td key={x} className="p-0.5"><div title={r ? guest(r.guest_id) : ""} className={`h-7 truncate rounded px-1 leading-7 ${r ? (r.status === "checked_in" ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground") : "bg-muted"}`}>{r && (r.check_in === x || x === start) ? guest(r.guest_id).split(" ")[0] : ""}</div></td>; })}</tr>)}</tbody></table>
+      <tbody>{d.rooms.map((rm) => <tr key={rm.id}><td className="whitespace-nowrap p-1 font-medium">{rm.name}</td>{days.map((x) => { const reservations = at(rm.id, x); return <td key={x} className="min-w-28 p-0.5 align-top">{reservations.length ? reservations.map(r=><div key={r.id} title={guest(r.guest_id)} className={`mb-1 rounded px-1 py-1 ${r.status === "checked_in" ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}><p>{guest(r.guest_id).split(" ")[0]}</p><p>{r.check_in === x ? (r.check_in_time??"14:00").slice(0,5) : "00:00"}–{r.check_out === x ? (r.check_out_time??"12:00").slice(0,5) : "24:00"}</p></div>) : <div className="h-7 rounded bg-muted" />}</td>; })}</tr>)}</tbody></table>
     <p className="text-xs text-muted-foreground">Verde escuro: hospedado agora · claro: reservado.</p>
   </Card>;
 }
