@@ -61,3 +61,6 @@ use the editor.
 - Entitlements use service_entitlements, not profile trial dates. Why: independent clocks.
 - manage_company audits owner archive and owner/manager rename; archive preserves rows and revokes operation. Why: safe removal.
 - Inventory RPCs lock organizations; order closing atomically snapshots recipe costs and consumes stock without backfills. Why: preserve historical CMV and prevent races.
+
+- Shared credit-card purchases keep the full private invoice and one linked household expense; personal totals exclude that invoice portion. Why: both partners see their share without counting the purchase twice.
+- Reservation overlap uses half-open date/time intervals, while maintenance blocks cover whole days. Why: permit sequential stays without weakening conflict protection.

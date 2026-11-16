@@ -1,4 +1,5 @@
 # Contiva roadmap
+- [ ] Concluir compras compartilhadas, validar horários/quartos/importação em celular e computador, claro/escuro; publicar após aprovação das verificações.
 - [ ] Compras no cartão com opção compartilhada para o casal; preservar total da fatura e divisão sem duplicação.
 - [ ] Mostrar confirmação após importação efetiva de extrato em Finanças, sem sucesso falso em cancelamento/duplicação.
 - [ ] Unificar visual de Restaurante/Hospedagem com Finanças Individual/Casal, preservando funções e temas.
