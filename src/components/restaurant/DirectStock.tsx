@@ -1,0 +1,12 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
+export function DirectStock({org,menu}:{org:string;menu:{id:string;name:string}[]}) {
+ const qc=useQueryClient();const [item,setItem]=useState("");const [ingredient,setIngredient]=useState("");const [qty,setQty]=useState("1");const [busy,setBusy]=useState(false);
+ const q=useQuery({queryKey:["direct-stock",org],queryFn:async()=>{const r=await supabase.from("rest_ingredients").select("id,name,unit").eq("org_id",org).eq("active",true).order("name");if(r.error)throw r.error;return r.data??[];}});
+ const selectStyle="rounded-md border border-input bg-background p-2";
+ return <section className="space-y-3 border-y border-border py-5"><h3 className="font-semibold">Venda direta do estoque</h3><form className="grid gap-3 sm:grid-cols-3" onSubmit={async e=>{e.preventDefault();if(busy)return;if(!confirm("Vincular este insumo ao item? A ficha técnica anterior deste produto será substituída."))return;setBusy(true);try{const r=await supabase.rpc("rest_save_recipe",{_org:org,_menu:item,_yield:1,_instructions:"Venda direta",_lines:[{ingredient_id:ingredient,quantity:Number(qty)}]});if(r.error)throw r.error;await qc.invalidateQueries({queryKey:["inventory",org]});toast.success("Item vinculado ao estoque.");}catch{toast.error("Não foi possível vincular o item.");}finally{setBusy(false);}}}><label className="grid gap-1 text-sm">Item de venda direta<select aria-label="Item de venda direta" required className={selectStyle} value={item} onChange={e=>setItem(e.target.value)}><option value="">Escolha</option>{menu.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label><label className="grid gap-1 text-sm">Insumo vendido<select aria-label="Insumo vendido" required className={selectStyle} value={ingredient} onChange={e=>setIngredient(e.target.value)}><option value="">Escolha</option>{q.data?.map(i=><option key={i.id} value={i.id}>{i.name} ({i.unit})</option>)}</select></label><label className="grid gap-1 text-sm">Quantidade por item vendido<Input required type="number" min="0.0001" step="0.0001" value={qty} onChange={e=>setQty(e.target.value)}/></label><Button disabled={busy||!item||!ingredient}>Vincular ao estoque</Button></form></section>;
+}

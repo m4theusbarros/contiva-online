@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { nights, resTotal, resBalance, occupancy, overlaps, roomNumbers, effectivePayments, roomSharedChanges, roomLabel } from "./hosp";
+import { nights, resTotal, resBalance, occupancy, overlaps, roomNumbers, effectivePayments, roomSharedChanges, roomLabel, stayValid, stayOverlap } from "./hosp";
 const r = { check_in: "2026-11-10", check_out: "2026-11-13", daily_rate: 200, discount: 50, fees: 30, status: "booked" };
 describe("hospedagem", () => {
+  it("saída 12h e entrada 14h permitem mesmo quarto no mesmo dia",()=>expect(stayOverlap({check_in:"2026-11-16",check_out:"2026-11-17",check_in_time:"14:00",check_out_time:"12:00"},{check_in:"2026-11-17",check_out:"2026-11-18",check_in_time:"14:00",check_out_time:"12:00"})).toBe(false));
+  it("estadia no mesmo dia precisa saída posterior",()=>{expect(stayValid({check_in:"2026-11-16",check_out:"2026-11-16",check_in_time:"14:00",check_out_time:"18:00"})).toBe(true);expect(stayValid({check_in:"2026-11-16",check_out:"2026-11-16",check_in_time:"14:00",check_out_time:"12:00"})).toBe(false);});
   it("quarto gerado não repete o número na reserva", () => expect(roomLabel({name:"Quarto 1",number:"1"})).toBe("Quarto 1"));
   it("acomodação personalizada mantém número identificável", () => expect(roomLabel({name:"Suíte Mar",number:"2"})).toBe("Suíte Mar · nº 2"));
   it("aplica somente atributos alterados sem copiar identidade ou situação", () => expect(roomSharedChanges({name:"Quarto 1",number:"1",status:"available",beds:1,base_rate:100,category:"Quarto"},{name:"Suíte",number:"2",status:"occupied",beds:2,base_rate:100,category:"Quarto"})).toEqual({beds:2}));

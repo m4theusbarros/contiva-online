@@ -8,3 +8,6 @@ export function cmvSummary(rows: { covered: boolean; cost: number; revenue: numb
   const revenue = Math.round(covered.reduce((sum, row) => sum + row.revenue, 0) * 100) / 100;
   return { cost, revenue, percent: revenue ? cost / revenue * 100 : 0, missing: rows.length - covered.length };
 }
+export function stockAttention<T extends { active: boolean; stock: number; minimum: number }>(rows: T[]) {
+  return rows.filter(row => row.active && Number(row.stock) <= Number(row.minimum)).sort((a,b)=>Number(a.stock)-Number(b.stock));
+}

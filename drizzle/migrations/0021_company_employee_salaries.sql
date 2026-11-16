@@ -1,0 +1,8 @@
+CREATE TABLE public.biz_employees(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),org_id uuid NOT NULL REFERENCES public.organizations(id),name text NOT NULL CHECK(length(trim(name)) BETWEEN 1 AND 160),email text NOT NULL DEFAULT '' CHECK(length(email)<=254),phone text NOT NULL DEFAULT '' CHECK(length(phone)<=80),salary numeric(12,2) NOT NULL DEFAULT 0 CHECK(salary>=0),pay_day integer NOT NULL DEFAULT 5 CHECK(pay_day BETWEEN 1 AND 31),active boolean NOT NULL DEFAULT true,created_at timestamptz NOT NULL DEFAULT now(),UNIQUE(org_id,id));
+GRANT SELECT,INSERT,UPDATE ON public.biz_employees TO authenticated;
+GRANT ALL ON public.biz_employees TO service_role;
+ALTER TABLE public.biz_employees ENABLE ROW LEVEL SECURITY;
+CREATE POLICY employee_read ON public.biz_employees FOR SELECT TO authenticated USING(public.org_has_role(org_id,ARRAY['owner','manager','finance']::public.org_role[]));
+CREATE POLICY employee_insert ON public.biz_employees FOR INSERT TO authenticated WITH CHECK(public.org_has_role(org_id,ARRAY['owner','manager','finance']::public.org_role[]));
+CREATE POLICY employee_update ON public.biz_employees FOR UPDATE TO authenticated USING(public.org_has_role(org_id,ARRAY['owner','manager','finance']::public.org_role[])) WITH CHECK(public.org_has_role(org_id,ARRAY['owner','manager','finance']::public.org_role[]));
+CREATE POLICY employee_company_scope ON public.biz_employees AS RESTRICTIVE FOR ALL TO authenticated USING(EXISTS(SELECT 1 FROM public.organizations o WHERE o.id=org_id AND o.kind::text IN('restaurant','hospitality') AND o.archived_at IS NULL)) WITH CHECK(EXISTS(SELECT 1 FROM public.organizations o WHERE o.id=org_id AND o.kind::text IN('restaurant','hospitality') AND o.archived_at IS NULL));

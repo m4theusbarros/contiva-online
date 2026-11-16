@@ -1,5 +1,7 @@
 export type Res = { check_in: string; check_out: string; daily_rate: number; discount: number; fees: number; status: string };
 const day = (s: string) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+export function stayValid(r:{check_in:string;check_out:string;check_in_time:string;check_out_time:string}) { return `${r.check_out}T${r.check_out_time}` > `${r.check_in}T${r.check_in_time}`; }
+export function stayOverlap(a:{check_in:string;check_out:string;check_in_time:string;check_out_time:string},b:{check_in:string;check_out:string;check_in_time:string;check_out_time:string}) {return `${a.check_in}T${a.check_in_time}`<`${b.check_out}T${b.check_out_time}`&&`${b.check_in}T${b.check_in_time}`<`${a.check_out}T${a.check_out_time}`;}
 export const nights = (a: string, b: string) => Math.max(0, Math.round((day(b) - day(a)) / 864e5));
 export const resTotal = (r: Res, charges = 0) => nights(r.check_in, r.check_out) * Number(r.daily_rate) - Number(r.discount) + Number(r.fees) + charges;
 /** Paid = payments − refunds; balance = total − paid. */

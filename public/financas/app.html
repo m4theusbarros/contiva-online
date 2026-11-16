@@ -877,7 +877,7 @@ $("impS").onclick=()=>{
       if(x.s>0)(mm.reemb=mm.reemb||[]).push({id:iid,nome,valor:val,dia:x.d.getDate(),origem:"Extrato",ok:true,importKey:x.importKey});
       else{mm.itens.push({id:iid,nome,valor:val,dia:x.d.getDate(),cat:x.cat,pago:true,rep:"u",importKey:x.importKey,...(sh?{casa:1,pg:"eu"}:{})});if(sh)(mm.pst=mm.pst||{})[iid]=true}}
     else G.compras.push({id:Math.random(),card:+t,cat:x.cat,importKey:x.importKey,nome:x.s>0?"Crédito: "+nome:nome,valor:x.s>0?-val:val,mes:kk})});
-  if(added&&IMP.length)cur=new Date(IMP[0].d.getFullYear(),IMP[0].d.getMonth(),1);if(added){save();render()}impBuild();$("impResult").textContent=added+" lançamento(s) importado(s).";
+  if(added&&IMP.length)cur=new Date(IMP[0].d.getFullYear(),IMP[0].d.getMonth(),1);if(added){save();render()}impBuild();$("impResult").textContent=added?"Extrato importado com sucesso! "+added+" lançamento(s) adicionado(s).":"Nenhum lançamento novo foi importado.";if(added)alert("Extrato importado com sucesso! "+added+" lançamento(s) adicionado(s).");
 };
 let EXP={},EDI=null;
 const subc=(cid,k)=>G.compras.filter(p=>p.card===cid&&p.mes===k).map(p=>`<li class="it sb"><div class="n"><span>${esc(p.nome)}</span></div><span class="v">${brl(p.valor)}</span><button class="x" data-delp2="${p.id}" aria-label="Excluir compra ${esc(p.nome)}">×</button></li>`).join("")||'<li class="it sb"><span class="sub">Sem compras neste mês</span></li>';
