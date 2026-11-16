@@ -1,4 +1,6 @@
 # Contiva roadmap
+- [ ] Desativar IA financeira e remover todas as referências visíveis no site e Finanças, sem publicar.
+- [ ] Expandir Gastronomia/Restaurante com estoque, fornecedores, fichas técnicas e CMV operacional, preservando dados e isolamento por empresa.
 - [x] Cadastrar quatro produtos e oito preços aprovados em teste (Individual 19,90/199; Casal 29,90/299; Restaurante 59,90/599; Hospedagem 79,90/799), quantidade fixa 1; catálogo relido sem duplicações. Compra Individual anual abriu com sessão temporária, sem concluir transação nem publicar; cadastro empresarial não equivale a checkout empresarial integrado.
 - [x] Editar nome e apagar empresas em Restaurante/Hospedagem: ícones acessíveis, confirmação e arquivamento preservando histórico; criação, conta de R$123,45, renomeação após recarga, cancelamento da remoção e arquivamento verificados nos dois serviços. SQL isolado aprovou donos/gerentes, bloqueios de gerente/viewer/terceiros e acesso após arquivamento; 94 testes passaram, build OK.
 - [x] Retirar Gestão Empresarial separada: seleção apenas Restaurante/Hospedagem, URL antiga mostra escolha sem consultar dados; CompanyLedger integrado em ambos com contas, clientes/fornecedores e caixa manual; RLS restritiva por acesso e organização ativa. Registros legados preservados e não reclassificados.
