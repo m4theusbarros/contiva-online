@@ -1,4 +1,5 @@
 # Contiva roadmap
+- [ ] Separar assinaturas e permissões de Finanças, Restaurante e Hospedagem; verificar isolamento e exibir situação por serviço.
 - [x] Entrar destacado no celular/computador, com formulário existente verificado; oferta de 7 dias grátis em todos os planos e páginas empresariais. 19 testes passaram. Cobrança e expiração empresarial ainda não ativadas.
 - [x] Planos reorganizado em três escolhas com serviços, mensal, anual e economia visíveis; Individual/Casal dentro de Finanças. Comparação e controles verificados no celular/computador, sem mudar preços ou cobranças.
 - [x] Serviços dos planos detalhados e verificados nas páginas, incluindo funções disponíveis e exclusões empresariais.
