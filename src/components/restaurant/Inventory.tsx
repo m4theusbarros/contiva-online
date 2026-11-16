@@ -41,7 +41,7 @@ export function Inventory({ org, role }: { org: string; role: string | null }) {
   const finance=manage||role==="finance";
   async function save(action:()=>PromiseLike<{error:unknown}>,done?:()=>void) {
     if(busy)return;setBusy(true);
-    try {const r=await action();if(r.error)throw r.error;done?.();await qc.invalidateQueries({queryKey:["inventory",org]});toast.success("Salvo com sucesso.");}
+    try {const r=await action();if(r.error)throw r.error;done?.();await Promise.all([qc.invalidateQueries({queryKey:["inventory",org]}),qc.invalidateQueries({queryKey:["stock-attention",org]})]);toast.success("Salvo com sucesso.");}
     catch(e){const message=e&&typeof e==="object"&&"message" in e?String(e.message):"";toast.error(message.includes("insufficient_stock")?"Estoque insuficiente para essa saída.":"Não foi possível salvar. Confira os campos e sua permissão.");}
     finally{setBusy(false);}
   }
