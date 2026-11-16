@@ -23,4 +23,13 @@ describe("salários individuais por mês", () => {
     expect(months["2026-10"].salP).toBe(1500); expect(months["2026-10"].sal).toBe(3000);
     expect(months["2026-11"].salP).toBe(4000); expect(months["2026-11"].sal).toBe(5000);
   });
+  it.each(["sal", "salP"])("preserva ambos os meses vizinhos ao alterar %s e restaurar o documento", person => {
+    const months = { "2026-10": { sal: 2500, salP: 1500, itens: [] }, "2026-11": { sal: 3000, salP: 2000, itens: [] }, "2026-12": { sal: 4000, salP: 3500, itens: [] } };
+    income.setSalary(months, "2026-11", person, 3200);
+    const restored = JSON.parse(JSON.stringify(months));
+    expect(restored["2026-10"]).toEqual({ sal: 2500, salP: 1500, itens: [] });
+    expect(restored["2026-12"]).toEqual({ sal: 4000, salP: 3500, itens: [] });
+    expect(restored["2026-11"][person]).toBe(3200);
+    expect(restored["2026-11"][person === "sal" ? "salP" : "sal"]).toBe(person === "sal" ? 2000 : 3000);
+  });
 });

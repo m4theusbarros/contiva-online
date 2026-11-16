@@ -732,7 +732,7 @@ if($("tema"))$("tema").onclick=()=>{
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{showView("geral");const t=$("sec-"+b.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>showView(b.dataset.view));
 const _r=render;render=function(){_r();renderOv();if(V==="inv")renderInv();if(V==="reemb")renderReemb();if(V==="fluxo")renderFluxo();if(V==="prog")renderProg();if(V==="plan")renderPlan();if(V==="rel")renderRel();if(V==="res")renderRes()};
-let SY=false,ROLE=null,S=null,P=null,sRef,pRef,uid,gotS=false,gotP=false,lastS="",lastP="",tm,busy=false,OID="",PID="",conflicted=false;
+let SY=false,ROLE=null,S=null,P=null,sRef,pRef,uid,gotS=false,gotP=false,lastS="",lastP="",tm,busy=false,activeWrite=null,OID="",PID="",conflicted=false;
 const setSync=(t,ok)=>{papel();const e=$("sync");if(e){e.textContent=(ok?"● ":"○ ")+t;e.style.color=ok?"var(--green)":""}};
 const fl=()=>ROLE==="B";
 function toShared(){const f=fl(),m={};for(const k in G.meses){const x=G.meses[k];m[k]={sa:(f?x.salP:x.sal)||0,sb:(f?x.sal:x.salP)||0,ok:!!x.ok,casa:x.itens.filter(i=>i.casa).map(i=>({...i,pg:(i.pg==="eu")===!f?"a":"b"}))}}return{ownerId:OID,partnerId:PID,metas:G.metas||[],perfis:{...(G.perfis||{}),[uid]:{nome:(G.perfil||{}).nome||"",foto:(G.perfil||{}).foto||""}},cfg:{a:f?G.cfg.par:G.cfg.eu,b:f?G.cfg.eu:G.cfg.par,modo:G.cfg.modo},meses:m}}
@@ -743,7 +743,21 @@ function merge(){
   const c=S.cfg||{};
   G={cfg:{eu:(f?c.b:c.a)||"Você",par:(f?c.a:c.b)||"Parceiro(a)",modo:c.modo||"sal",mor:(P.cfg||{}).mor||"eu"},cards:P.cards||[],compras:P.compras||[],inv:P.inv||{ini:0,pct:50},prog:P.prog||[],orc:P.orc||{},guard:P.guard||(P.inv&&P.inv.ini>0?[{id:1,nome:"Já guardado",saldo:P.inv.ini}]:[]),metas:S.metas||[],perfil:P.perfil||{nome:"",foto:""},perfis:S.perfis||{},meses:m};
 }
-function push(now){clearTimeout(tm);if(conflicted)return;tm=setTimeout(async()=>{if(busy)return push();busy=true;try{const s=toShared(),p=toPriv(),sj=JSON.stringify(s),pj=JSON.stringify(p);if(sj!==lastS){await sRef.set(JSON.parse(sj));lastS=sj}if(pj!==lastP){await pRef.set(JSON.parse(pj));lastP=pj}setSync("Sincronizado",1)}catch(e){if(e&&e.code==="sync_conflict"){conflicted=true;setSync("Conflito: mudanças locais preservadas. Exporte antes de recarregar.",0)}else setSync(e&&e.code==="invalid_argument"?"Sem permissão para salvar":"Erro ao sincronizar — dados mantidos neste aparelho",0)}busy=false},now?0:500)}
+function syncError(e){if(e&&e.code==="sync_conflict"){conflicted=true;setSync("Conflito: mudanças locais preservadas. Exporte antes de recarregar.",0)}else setSync(e&&e.code==="invalid_argument"?"Sem permissão para salvar":"Erro ao sincronizar — dados mantidos neste aparelho",0)}
+async function flushSync(){
+  clearTimeout(tm);
+  if(!SY)return;
+  if(conflicted)throw new Error("Exporte suas mudanças locais antes de sair: há um conflito de sincronização.");
+  if(activeWrite)await activeWrite;
+  while(JSON.stringify(toShared())!==lastS||JSON.stringify(toPriv())!==lastP){
+    busy=true;setSync("Salvando…",0);
+    activeWrite=(async()=>{const sj=JSON.stringify(toShared()),pj=JSON.stringify(toPriv());if(sj!==lastS){await sRef.set(JSON.parse(sj));lastS=sj}if(pj!==lastP){await pRef.set(JSON.parse(pj));lastP=pj}})();
+    try{await activeWrite}catch(e){syncError(e);throw e}finally{busy=false;activeWrite=null}
+  }
+  setSync("Sincronizado",1);
+}
+function push(now){clearTimeout(tm);if(conflicted)return;tm=setTimeout(()=>{flushSync().catch(syncError)},now?0:500)}
+window.ctv.flushBeforeLeave=flushSync;
 window.addEventListener("online",()=>{if(SY)push(true)});
 function syncReady(){
   if(!gotS||!gotP)return;

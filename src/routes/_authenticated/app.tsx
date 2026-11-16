@@ -204,11 +204,26 @@ function AppPage() {
       }
     }
 
+    async function flushBeforeLeave() {
+      const child = frame.current?.contentWindow as (Window & { ctv?: { flushBeforeLeave?: () => Promise<void> } }) | null | undefined;
+      if (child?.ctv?.flushBeforeLeave) await child.ctv.flushBeforeLeave();
+    }
     async function signOut() {
+      await flushBeforeLeave();
       await queryClient.cancelQueries();
       queryClient.clear();
       await supabase.auth.signOut();
       navigate({ to: "/auth", replace: true });
+    }
+    async function leave(to: string | undefined) {
+      try {
+        if (to === "sair") { await signOut(); return; }
+        await flushBeforeLeave();
+        if (to === "conta") await navigate({ to: "/conta" });
+        if (to === "planos") await navigate({ to: "/planos" });
+      } catch {
+        toast.error("Não foi possível salvar suas alterações. Você continua na conta; tente novamente antes de sair.");
+      }
     }
 
     function onMessage(e: MessageEvent) {
@@ -216,9 +231,7 @@ function AppPage() {
       const m = e.data as Msg;
       if (!m || m.__ctv !== 1) return;
       if (m.t === "nav") {
-        if (m.to === "conta") navigate({ to: "/conta" });
-        if (m.to === "planos") navigate({ to: "/planos" });
-        if (m.to === "sair") void signOut();
+        void leave(m.to);
         return;
       }
       if (m.t !== "req" || typeof m.id !== "number" || !m.op) return;
