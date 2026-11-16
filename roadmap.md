@@ -1,4 +1,5 @@
 # Contiva roadmap
+- [ ] Retirar marca Lovable também das telas externas Google/Apple: usuário confirmou que o fluxo gerenciado exibe Lovable. Exige credenciais próprias dos provedores/configuração autorizada pelo proprietário; esclarecer que botões sem conta Lovable não resolvem identidade externa, não prometer BYOC concluído.
 - [x] Simplificar navegação pública: rodapé com apenas Finanças, Hospedagem e Restaurante; único link Planos e preços em Institucional. Detalhes empresariais voltam à comparação dos três planos, sem menus de planos duplicados; preservar preços, serviços e URLs existentes.
 - [x] Retirar avisos públicos de pendências de razão social/endereço dos Termos e Privacidade; preservar CNPJ, contato e responsabilidades de tratamento, sem afirmar conformidade jurídica nem publicar.
 - [x] Esclarecido: cadastro dos três serviços oferece Google/Apple sem conta Lovable; credenciais próprias são opcionais para identidade do provedor, não requisito para essas opções. Botões habilitados após aceite verificados nos três serviços em 1280/390px claro/escuro; infraestrutura continua Lovable Cloud e cadastro externo final não comprovado. Sem publicar.
