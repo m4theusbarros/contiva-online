@@ -50,5 +50,57 @@
     const cell = v => { let s = String(v == null ? '' : v); if (/^[\s]*[=+@-]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
     return '\uFEFF' + rows.map(r => r.map(cell).join(';')).join('\r\n');
   }
-  root.ContivaIO = { dateOf, amount, parse, keys, csv };
+  function category(name, history) {
+    const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+    const n = norm(name);
+    const previous = (history || []).find(x => norm(x.nome) === n && x.cat && x.cat !== 'Outros');
+    if (previous) return previous.cat;
+    const rules = [
+      [/\b(posto|gasolina|etanol|diesel|combustivel|ipiranga|shell|petrobras|ale combustiveis)\b/, 'Combustível'],
+      [/\b(mercado|supermercado|supermercados|atacado|atacadao|assai|carrefour|padaria|acougue|hortifruti)\b/, 'Mercado'],
+      [/\b(uber|99|taxi|onibus|metro|estacionamento|pedagio|passagem)\b/, 'Transporte'],
+      [/\b(farmacia|drogaria|drogasil|droga raia|hospital|clinica|laboratorio|consulta|dentista|saude)\b/, 'Saúde'],
+      [/\b(ifood|restaurante|lanchonete|pizzaria|cinema|netflix|spotify|bar|hotel|viagem)\b/, 'Lazer'],
+      [/\b(aluguel|condominio|energia|luz|agua|internet|vivo|claro|tim|enel|cemig|sabesp)\b/, 'Moradia'],
+      [/\b(material de construcao|leroy merlin|cimento|tinta|pedreiro|obra)\b/, 'Obra']
+    ];
+    return (rules.find(r => r[0].test(n)) || [null, 'Outros'])[1];
+  }
+  function parsePDFLines(lines) {
+    const rows = []; let rejected = 0;
+    lines.forEach(line => {
+      const m = /^\s*(\d{2}\/\d{2}\/\d{4})\s+(.+?)\s+([+-]?\s*(?:\d{1,3}(?:\.\d{3})*|\d+),\d{2})(?:\s*([CD]))?(?:\s+.*)?$/i.exec(line);
+      if (!m) { if (/^\s*\d{2}\/\d{2}/.test(line)) rejected++; return; }
+      if (/\b(saldo|saldo anterior|saldo final|saldo disponivel)\b/i.test(m[2])) return;
+      const d = dateOf(m[1]); const signed = m[3].replace(/\s/g, '');
+      if (!d || (!/^[+-]/.test(signed) && !m[4])) { rejected++; return; }
+      let v = amount(signed.replace(/^\+/, ''));
+      if (m[4]) v = Math.abs(v) * (m[4].toUpperCase() === 'D' ? -1 : 1);
+      if (!Number.isFinite(v) || v === 0) { rejected++; return; }
+      rows.push({ d, n: m[2].trim().slice(0,240), v, sourceId: '' });
+    });
+    return { rows, rejected };
+  }
+  async function readPDF(file) {
+    const pdfjs = await import('/financas/pdf.mjs');
+    pdfjs.GlobalWorkerOptions.workerSrc = '/financas/pdf.worker.mjs';
+    const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
+    const lines = [];
+    try {
+      if (doc.numPages > 100) throw new Error('O PDF deve ter até 100 páginas.');
+      for (let p = 1; p <= doc.numPages; p++) {
+        const page = await doc.getPage(p), text = await page.getTextContent();
+        const groups = new Map();
+        for (const item of text.items) {
+          if (!('str' in item)) continue;
+          const y = Math.round(item.transform[5] / 3) * 3;
+          if (!groups.has(y)) groups.set(y, []);
+          groups.get(y).push({ x: item.transform[4], text: item.str });
+        }
+        [...groups.entries()].sort((a,b) => b[0]-a[0]).forEach(([, row]) => lines.push(row.sort((a,b)=>a.x-b.x).map(x=>x.text).join(' ')));
+      }
+      return parsePDFLines(lines);
+    } finally { await doc.destroy(); }
+  }
+  root.ContivaIO = { dateOf, amount, parse, keys, csv, category, parsePDFLines, readPDF };
 })(globalThis);

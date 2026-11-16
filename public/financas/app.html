@@ -386,8 +386,7 @@ h1,h2,.brand b{font-family:"Outfit","Plus Jakarta Sans",sans-serif;letter-spacin
 
 <dialog id="impD" aria-labelledby="impT2">
   <h2 id="impT2" style="margin:0 0 6px;font-size:18px">Importar extrato</h2>
-  <div class="sub" style="margin-bottom:12px">Envie o arquivo OFX ou CSV do banco ou do cartão. Saídas e entradas aparecem na lista. As entradas entram como valores positivos e você revisa tudo antes de salvar.</div>
-  <label class="lb">Arquivo<input id="impF" type="file" accept=".ofx,.csv,.txt"></label>
+  <label class="lb">Arquivo<input id="impF" type="file" accept=".ofx,.csv,.txt,.pdf"></label>
   <label class="lb" style="margin-top:10px">Salvar como<select id="impT"></select></label>
   <label class="lb" style="margin-top:10px">Este extrato é dividido entre o casal?<select id="impQ"><option value="p">Não, são gastos só meus</option><option value="c">Sim, dividir entre nós dois</option></select></label>
   <div id="impL" style="max-height:240px;overflow:auto;margin:12px 0"></div>
@@ -431,7 +430,7 @@ h1,h2,.brand b{font-family:"Outfit","Plus Jakarta Sans",sans-serif;letter-spacin
   <div style="text-align:right;margin-top:14px"><button id="shX">Fechar</button></div>
 </dialog>
 <script>
-const CATS=["Moradia","Mercado","Transporte","Cartão","Saúde","Lazer","Reserva","Obra","Outros"];
+const CATS=["Moradia","Mercado","Combustível","Transporte","Cartão","Saúde","Lazer","Reserva","Obra","Outros"];
 const COR=["#6d28d9","#ea580c","#0f766e","#be123c","#1e3a8a","#374151","#0ea5e9","#16a34a","#ca8a04","#db2777","#111827"];
 const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const brl=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
@@ -802,8 +801,7 @@ function renderRel(){
   $("rEv").innerHTML=`<svg viewBox="0 0 360 150" style="width:100%">${rows.map((r,i)=>`<rect x="${i*30+4}" y="${120-r.e/top*100}" width="11" height="${r.e/top*100}" rx="2" style="fill:var(--green)"/><rect x="${i*30+16}" y="${120-r.s/top*100}" width="11" height="${r.s/top*100}" rx="2" style="fill:var(--ink)"/><text x="${i*30+16}" y="140" font-size="9" text-anchor="middle" style="fill:var(--mut)">${MESES[r.d.getMonth()].slice(0,3)}</text>`).join("")}</svg><div class="sub"><span style="color:var(--green)">■</span> Entradas &nbsp; ■ Saídas</div>`;
 }
 $("fr").onchange=tipo;$("edR").onchange=()=>{$("edAL").hidden=$("edR").value!=="a"};
-const GUESS=[[/mercad|super|atacad|padaria|açou/i,"Mercado"],[/uber|99|posto|combust|ipiranga|shell|estacion/i,"Transporte"],[/farm|droga|saúde|saude|clinic|hospital|laborat/i,"Saúde"],[/ifood|restaur|lanch|cinema|netflix|spotify|bar /i,"Lazer"],[/alug|condom|luz|energia|agua|água|internet|vivo|claro/i,"Moradia"]];
-const guess=n=>(GUESS.find(g=>g[0].test(n))||[0,"Outros"])[1];
+const guess=n=>ContivaIO.category(n,[...Object.values(G.meses).flatMap(m=>m.itens||[]),...G.compras]);
 let IMP=[];
 function impOpen(){RAW=[];IMP=[];$("impResult").textContent="";$("impT").innerHTML='<option value="c">Contas (no mês de cada lançamento)</option>'+G.cards.map(c=>`<option value="${c.id}">Compras no cartão ${esc(c.nome)}</option>`).join("");$("impL").innerHTML="";$("impM").textContent="";$("impS").disabled=true;$("impF").value="";$("impQ").value="p";$("impQ").parentElement.hidden=false;$("impD").showModal()}
 document.querySelectorAll("[data-imp]").forEach(b=>b.onclick=impOpen);
@@ -858,15 +856,17 @@ $("ovG").onclick=e=>{const b=e.target.closest("[data-gov]");if(b)showView(b.data
 let RAW=[];
 function impBuild(){
   const card=$("impT").value!=="c",neg=RAW.some(x=>x.v<0),bank=RAW.filter(x=>x.v<0).length>RAW.length/2;
-  IMP=RAW.filter(x=>!(card&&/pagamento|payment/i.test(x.n))).map(x=>({d:x.d,n:x.n,sourceId:x.sourceId,s:card?(bank?x.v:-x.v):(neg?x.v:-x.v)}));
+  IMP=RAW.filter(x=>!(card&&/pagamento|payment/i.test(x.n))).map(x=>({d:x.d,n:x.n,sourceId:x.sourceId,cat:x.cat||guess(x.n),s:card?(bank?x.v:-x.v):x.v}));
   const keyList=ContivaIO.keys(IMP,$("impT").value),seen=new Set([...G.compras,...Object.values(G.meses).flatMap(m=>[...(m.itens||[]),...(m.reemb||[])])].map(x=>x.importKey).filter(Boolean));
   IMP=IMP.map((x,i)=>({...x,importKey:keyList[i],duplicate:seen.has(keyList[i])}));
   const o=IMP.filter(x=>x.s<0).length,en=IMP.length-o;
-  $("impL").innerHTML=IMP.length?`<ul>${IMP.map((x,i)=>`<li class="it"><input type="checkbox" class="chk" data-i="${i}" ${x.duplicate?"disabled":"checked"} aria-label="Importar"><div class="n"><span>${esc(x.n||"Sem descrição")}</span><span class="sub">${x.d.toLocaleDateString("pt-BR")} · ${x.s<0?guess(x.n):(card?"crédito":"entrada")}${x.duplicate?" · já importado":""}</span></div><span class="v" style="color:${x.s<0?"inherit":"var(--green)"}">${x.s<0?"− ":"+ "}${brl(Math.abs(x.s))}</span></li>`).join("")}</ul>`:"";
+  $("impL").innerHTML=IMP.length?`<ul>${IMP.map((x,i)=>`<li class="it"><input type="checkbox" class="chk" data-i="${i}" ${x.duplicate?"disabled":"checked"} aria-label="Importar"><div class="n"><span>${esc(x.n||"Sem descrição")}</span><span class="sub">${x.d.toLocaleDateString("pt-BR")}${x.duplicate?" · já importado":""}</span>${x.s<0?`<select data-cat="${i}" aria-label="Categoria de ${esc(x.n)}" ${x.duplicate?"disabled":""}>${CATS.map(c=>`<option${c===x.cat?" selected":""}>${c}</option>`).join("")}</select>`:`<span class="sub">${card?"crédito":"entrada"}</span>`}</div><span class="v" style="color:${x.s<0?"inherit":"var(--green)"}">${x.s<0?"− ":"+ "}${brl(Math.abs(x.s))}</span></li>`).join("")}</ul>`:"";
   $("impM").textContent=IMP.length?`${o} saída(s) e ${en} entrada(s) encontradas.`:"Não encontrei lançamentos. Use um arquivo OFX ou CSV com data, descrição e valor.";
   $("impS").disabled=!IMP.some(x=>!x.duplicate);
 }
-$("impF").onchange=e=>{const f=e.target.files[0];if(!f)return;RAW=[];IMP=[];$("impResult").textContent="";$("impS").disabled=true;if(!/\.(ofx|csv|txt)$/i.test(f.name)){ $("impM").textContent="Escolha um arquivo OFX ou CSV.";return }const r=new FileReader();r.onerror=()=>{$("impM").textContent="Não foi possível ler o arquivo."};r.onload=()=>{try{const result=ContivaIO.parse(String(r.result));RAW=result.rows;impBuild();if(result.rejected)$("impM").textContent+=` ${result.rejected} linha(s) inválida(s) ignorada(s).`}catch(e){$("impL").innerHTML="";$("impM").textContent="Arquivo inválido. Confira as datas, valores e aspas."}};r.readAsText(f)};
+let importRead=0;
+$("impL").onchange=e=>{if(e.target.dataset.cat!==undefined){const x=IMP[+e.target.dataset.cat];if(x){x.cat=e.target.value;const raw=RAW.find(r=>r.d.getTime()===x.d.getTime()&&r.n===x.n&&Math.abs(r.v)===Math.abs(x.s));if(raw)raw.cat=x.cat}}};
+$("impF").onchange=async e=>{const f=e.target.files[0];if(!f)return;const ticket=++importRead;RAW=[];IMP=[];$("impL").innerHTML="";$("impResult").textContent="";$("impS").disabled=true;$("impM").textContent="Lendo extrato…";try{if(f.size>20*1024*1024)throw new Error("Escolha um arquivo de até 20 MB.");if(!/\.(ofx|csv|txt|pdf)$/i.test(f.name))throw new Error("Escolha OFX, CSV ou PDF.");const result=/\.pdf$/i.test(f.name)?await ContivaIO.readPDF(f):ContivaIO.parse(await f.text());if(ticket!==importRead)return;RAW=result.rows;impBuild();if(!RAW.length&&/\.pdf$/i.test(f.name))$("impM").textContent="Não foi possível reconhecer esse PDF. Use OFX/CSV ou um PDF com texto, data completa e valores com sinal ou D/C.";if(result.rejected)$("impM").textContent+=` ${result.rejected} linha(s) não reconhecida(s).`; }catch(err){if(ticket===importRead)$("impM").textContent=/password/i.test(err.message)?"PDF protegido por senha. Envie uma cópia desbloqueada.":(err.message||"Não foi possível ler o arquivo.")}};
 $("impT").onchange=()=>{$("impQ").parentElement.hidden=$("impT").value!=="c";impBuild()};
 $("impS").onclick=()=>{
   const t=$("impT").value,m=mes(),sh=$("impQ").value==="c";let added=0;
@@ -875,8 +875,8 @@ $("impS").onclick=()=>{
     const nome=(x.n||"Importado").slice(0,60),kk=kOf(new Date(x.d.getFullYear(),x.d.getMonth(),1)),val=Math.abs(x.s);
     if(t==="c"){const mm=G.meses[kk]||(G.meses[kk]=ContivaIncome.createMonth(null,kk,kn)),iid=Math.random();
       if(x.s>0)(mm.reemb=mm.reemb||[]).push({id:iid,nome,valor:val,dia:x.d.getDate(),origem:"Extrato",ok:true,importKey:x.importKey});
-      else{mm.itens.push({id:iid,nome,valor:val,dia:x.d.getDate(),cat:guess(x.n),pago:true,rep:"u",importKey:x.importKey,...(sh?{casa:1,pg:"eu"}:{})});if(sh)(mm.pst=mm.pst||{})[iid]=true}}
-    else G.compras.push({id:Math.random(),card:+t,cat:guess(x.n),importKey:x.importKey,nome:x.s>0?"Crédito: "+nome:nome,valor:x.s>0?-val:val,mes:kk})});
+      else{mm.itens.push({id:iid,nome,valor:val,dia:x.d.getDate(),cat:x.cat,pago:true,rep:"u",importKey:x.importKey,...(sh?{casa:1,pg:"eu"}:{})});if(sh)(mm.pst=mm.pst||{})[iid]=true}}
+    else G.compras.push({id:Math.random(),card:+t,cat:x.cat,importKey:x.importKey,nome:x.s>0?"Crédito: "+nome:nome,valor:x.s>0?-val:val,mes:kk})});
   if(added&&IMP.length)cur=new Date(IMP[0].d.getFullYear(),IMP[0].d.getMonth(),1);if(added){save();render()}impBuild();$("impResult").textContent=added+" lançamento(s) importado(s).";
 };
 let EXP={},EDI=null;
