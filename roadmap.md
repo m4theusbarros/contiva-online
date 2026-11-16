@@ -1,7 +1,7 @@
 # Contiva roadmap
-- [ ] Registrar aceite individual de novos cadastros nos três serviços, com versão e data do servidor, sem retroatividade.
-- [ ] Invalidar somente o convite antigo ativo de Casal e preservar demais dados.
-- [ ] Entregar perguntas e documentos priorizados para advogado e contador.
+- [x] Registrar aceite individual de novos cadastros nos três serviços, com versão e data do servidor, sem retroatividade; seis testes e cadastros reais verificados, leitura individual e alterações bloqueadas.
+- [x] Invalidar somente o convite antigo ativo de Casal e preservar demais dados; uma linha alterada e expiração confirmada.
+- [x] Entregar perguntas e documentos priorizados para advogado e contador.
 - [x] Organizar pendências legais em lista priorizada de informações e validações profissionais antes de vender, preservando a decisão de não publicar endereço residencial; sem alterações públicas.
 - [x] Início reformulado com superfície clara neutra, três soluções equivalentes, navegação institucional, e-mail/Instagram oficiais e tema claro padrão.
 - [x] Termos, Privacidade e Reembolso revisados com fontes oficiais e links antes do cadastro/contratação; diagnóstico entregue sem alterar dados, preços, segurança ou integrações.
@@ -31,7 +31,7 @@
 - [x] Novas tabelas continuam vazias no projeto; IA segue desligada; nada publicado nem cobrança real ativada.
 
 ## Pendências externas
-- [ ] Identificação legal (CPF/endereço), contratos/transferências, prazos de retenção, backups reais e aprovação operacional de reembolsos: dependem do responsável e validação jurídica/contábil; sem registro individual de aceite nesta etapa.
+- [ ] Identificação legal (CPF/endereço não residencial adequado), contratos/transferências, prazos de retenção, backups reais e aprovação operacional de reembolsos: dependem do responsável e validação jurídica/contábil.
 - [ ] Solicitante concluir recuperação da conta existente pelo e-mail enviado; nenhuma senha existente foi alterada nem conta duplicada criada.
 - [x] Login real, conta e painéis empresariais verificados na conta de teste fornecida ao usuário.
 - [ ] Pagamentos reais/portal com assinatura real: aguardam configuração/verificação do vendedor no Paddle e uma assinatura de teste disponível; a prévia permanece em teste.
