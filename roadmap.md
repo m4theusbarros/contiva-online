@@ -1,4 +1,8 @@
 # Contiva roadmap
+- [ ] 21:44 UTC: facilitar edição auditável de pagamentos e hóspedes, destacar conta do hóspede e diagnosticar pendências após recebimento.
+- [ ] 21:44 UTC: transição de serviço sem exibir login a quem já está conectado.
+- [ ] 21:44 UTC: importar extratos PDF com revisão e categorização por descrição; preservar dados existentes e IA desligada.
+- [ ] 21:44 UTC: esclarecer Pix para assinatura ou hóspedes e implementar apenas o escopo confirmado e viável.
 - [x] Solicitação 21:22 UTC: orientação de preparação segura fornecida; exportação oficial confirmada pelo usuário como database_export_16_11_26 no Storage. Cloud não oferece importação integral self-service em outro projeto; remix não copia dados. Destino compatível separado de propriedade do usuário, integrações/tarefas isoladas e saída de rede bloqueada antes da importação são requisitos. Nenhuma restauração ou alteração na origem realizada; execução aguarda destino identificado e método oficial compatível com formato da exportação. Não solicitar arquivo sensível no chat.
 - [x] 21:15 UTC reembolso: approved em 21:10 UTC relido; transação adjusted_totals total/grand_total=0 confirma estorno integral fictício R$799. Renovação cancelada persistida; assinatura continua ativa até período final, estorno não revoga automaticamente acesso. Nenhuma escrita live.
 - [ ] 21:15 UTC restauração isolada: nenhum arquivo de exportação oficial fornecido; ferramentas não geram export nem leem inventário. Usuário orientado a gerar export oficial em Settings → Export data; restauração precisa de cópia e destino separado, nunca Restore no projeto real. Não usar dump manual nem exportação da conta como prova de backup completo; arquivos de storage são separados.
