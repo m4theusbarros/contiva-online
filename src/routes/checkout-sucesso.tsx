@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/site/Logo";
 
 export const Route = createFileRoute("/checkout-sucesso")({
+  staticData: { sitemap: false },
   validateSearch: s => z.object({ servico: z.enum(["finance", "restaurant", "hospitality"]).default("finance") }).parse(s),
   head: () => ({ meta: [{ title: "Confirmação da assinatura — Contiva" }, { name: "description", content: "Confira a liberação da assinatura do serviço contratado na Contiva." }, { property: "og:title", content: "Confirmação da assinatura — Contiva" }, { property: "og:description", content: "Situação da assinatura e acesso ao serviço contratado." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: Confirmation,
