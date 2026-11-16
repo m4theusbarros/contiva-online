@@ -1,4 +1,7 @@
 # Contiva roadmap
+- [ ] Registrar aceite individual de novos cadastros nos três serviços, com versão e data do servidor, sem retroatividade.
+- [ ] Invalidar somente o convite antigo ativo de Casal e preservar demais dados.
+- [ ] Entregar perguntas e documentos priorizados para advogado e contador.
 - [x] Organizar pendências legais em lista priorizada de informações e validações profissionais antes de vender, preservando a decisão de não publicar endereço residencial; sem alterações públicas.
 - [x] Início reformulado com superfície clara neutra, três soluções equivalentes, navegação institucional, e-mail/Instagram oficiais e tema claro padrão.
 - [x] Termos, Privacidade e Reembolso revisados com fontes oficiais e links antes do cadastro/contratação; diagnóstico entregue sem alterar dados, preços, segurança ou integrações.
