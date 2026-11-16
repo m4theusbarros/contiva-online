@@ -168,15 +168,15 @@ function Reservas({ d, org, reload }: P) {
     <Card className="space-y-3 p-4"><h3 className="font-semibold">Nova reserva</h3>
       {d.rooms.length === 0 || d.guests.length === 0 ? <p className="text-sm text-muted-foreground">Cadastre primeiro um quarto e um hóspede.</p> : <>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Field l="Quarto"><Sel value={f.room_id} onChange={(e) => { setCustomRate(false); setF({ ...f, room_id: e.target.value, daily_rate: "" }); }}><option value="">Escolha</option>{d.rooms.map((r) => <option key={r.id} value={r.id}>{roomLabel(r)}</option>)}</Sel></Field>
-        <Field l="Hóspede"><Sel value={f.guest_id} onChange={(e) => setF({ ...f, guest_id: e.target.value })}><option value="">Escolha</option>{d.guests.map((g) => <option key={g.id} value={g.id}>{g.full_name}</option>)}</Sel></Field>
+        <Field l="Quarto"><Sel aria-label="Quarto" value={f.room_id} onChange={(e) => { setCustomRate(false); setF({ ...f, room_id: e.target.value, daily_rate: "" }); }}><option value="">Escolha</option>{d.rooms.map((r) => <option key={r.id} value={r.id}>{roomLabel(r)}</option>)}</Sel></Field>
+        <Field l="Hóspede"><Sel aria-label="Hóspede" value={f.guest_id} onChange={(e) => setF({ ...f, guest_id: e.target.value })}><option value="">Escolha</option>{d.guests.map((g) => <option key={g.id} value={g.id}>{g.full_name}</option>)}</Sel></Field>
         <Field l="Entrada"><Input type="date" value={f.check_in} onChange={(e) => setF({ ...f, check_in: e.target.value })} /></Field>
         <Field l="Saída"><Input type="date" value={f.check_out} onChange={(e) => setF({ ...f, check_out: e.target.value })} /></Field>
         <Field l="Horário de entrada"><Input type="time" value={f.check_in_time} onChange={e=>setF({...f,check_in_time:e.target.value})}/></Field>
         <Field l="Horário de saída"><Input type="time" value={f.check_out_time} onChange={e=>setF({...f,check_out_time:e.target.value})}/></Field>
         <Field l="Adultos"><Input type="number" min={1} value={f.adults} onChange={(e) => setF({ ...f, adults: +e.target.value })} /></Field>
         <Field l="Crianças"><Input type="number" min={0} value={f.children} onChange={(e) => setF({ ...f, children: +e.target.value })} /></Field>
-        <Field l="Diária (R$)"><Input readOnly={!customRate} type="number" min={0} step="0.01" value={f.room_id ? (f.daily_rate === "" ? rate : f.daily_rate) : ""} onChange={(e) => setF({ ...f, daily_rate: e.target.value })} /><Button type="button" variant="outline" size="sm" disabled={!f.room_id} onClick={()=>{setCustomRate(!customRate);setF({...f,daily_rate:""});}}>{customRate ? "Usar preço do quarto" : "Ajustar diária"}</Button></Field>
+        <Field l="Diária (R$)"><Input aria-label="Diária (R$)" readOnly={!customRate} type="number" min={0} step="0.01" value={f.room_id ? (f.daily_rate === "" ? rate : f.daily_rate) : ""} onChange={(e) => setF({ ...f, daily_rate: e.target.value })} /><Button type="button" variant="outline" size="sm" disabled={!f.room_id} onClick={()=>{setCustomRate(!customRate);setF({...f,daily_rate:""});}}>{customRate ? "Usar preço do quarto" : "Ajustar diária"}</Button></Field>
         <Field l="Desconto (R$)"><Input type="number" min={0} step="0.01" value={f.discount} onChange={(e) => setF({ ...f, discount: +e.target.value })} /></Field>
         <Field l="Taxas adicionais (R$)"><Input type="number" min={0} step="0.01" value={f.fees} onChange={(e) => setF({ ...f, fees: +e.target.value })} /></Field>
         <Field l="Forma de pagamento"><Input value={f.payment_method} onChange={(e) => setF({ ...f, payment_method: e.target.value })} placeholder="Pix, cartão…" /></Field>
@@ -372,7 +372,7 @@ function Limpeza({ d, org, reload }: P) {
   const tasks = [...d.tasks].sort((a, b) => (b.opened_at as string).localeCompare(a.opened_at));
   return <div className="space-y-4">
     <Card className="flex flex-wrap items-end gap-2 p-4">
-      <Field l="Quarto"><Sel value={f.room_id} onChange={(e) => setF({ ...f, room_id: e.target.value })}><option value="">Escolha</option>{d.rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Sel></Field>
+      <Field l="Quarto"><Sel aria-label="Quarto" value={f.room_id} onChange={(e) => setF({ ...f, room_id: e.target.value })}><option value="">Escolha</option>{d.rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Sel></Field>
       <Field l="Tipo"><Sel value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}><option value="cleaning">Limpeza</option><option value="maintenance">Manutenção</option></Sel></Field>
       <Field l="Responsável"><Input value={f.assignee} onChange={(e) => setF({ ...f, assignee: e.target.value })} /></Field>
       <Field l="Descrição"><Input value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
