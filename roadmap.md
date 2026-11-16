@@ -1,4 +1,5 @@
 # Contiva roadmap
+- [ ] 21:50 UTC: indicadores clicáveis na hospedagem com detalhes e registro de recebimentos; faturamento/ticket/pedidos/itens clicáveis no restaurante.
 - [ ] 21:44 UTC: facilitar edição auditável de pagamentos e hóspedes, destacar conta do hóspede e diagnosticar pendências após recebimento.
 - [ ] 21:44 UTC: transição de serviço sem exibir login a quem já está conectado.
 - [ ] 21:44 UTC: importar extratos PDF com revisão e categorização por descrição; preservar dados existentes e IA desligada.
