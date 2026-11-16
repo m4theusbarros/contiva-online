@@ -191,7 +191,7 @@ h1,h2,.brand b{font-family:"Outfit","Plus Jakarta Sans",sans-serif;letter-spacin
     <div class="sub" id="fh" style="grid-column:1/-1"></div><button class="pri" type="submit" style="align-self:end">Salvar</button>
   </form>
 
-  <div id="vGeral"><div id="ovTop"></div><div class="g2" id="ovG" style="margin-top:26px"></div>
+  <div id="vGeral"><div id="ovSummary"></div><div id="ovTop" hidden></div><div class="g2" id="ovG" style="margin-top:26px"></div>
   <div class="grid">
     <div class="card a-sal" id="sec-sal">
       <span class="em">👛</span>
@@ -895,8 +895,8 @@ function renderOv(){
   const sm=a=>a.reduce((x,i)=>x+i.valor,0),li=(a,b,c)=>`<li class="it"><div class="n"><span>${esc(a)}</span><span class="sub">${b}</span></div><span class="v">${c}</span></li>`,bg=n=>`<div class="big" style="font-size:32px">${brl(n)}</div>`;
   const cd=(t,b,go,lab)=>`<div class="card"><h2>${t}</h2>${b}<button data-gov="${go}" style="margin-top:12px">${lab}</button></div>`;
   const overdue=L.filter(i=>kn(k)===nw&&i.dia<now.getDate()),income=m.sal+sm(R),spending=income-p.s;
-  $("ovTop").innerHTML=`<section class="overview-summary" aria-label="Resumo do mês"><div><h2>Entradas previstas</h2>${bg(income)}</div><div><h2>Gastos do mês</h2>${bg(spending)}</div><div><h2>Saldo previsto</h2><div class="big ${p.s<0?"neg":"ok"}">${brl(p.s)}</div></div><div><h2>Guardado hoje</h2>${bg(tot)}</div></section><section class="overview-focus"><div><p><b>${overdue.length?overdue.length+" conta(s) com vencimento passado":al.length?al.length+" categoria(s) perto do limite":"Seu mês em dia"}</b></p><p class="sub">${overdue.length?brl(sm(overdue))+" pendentes de confirmação de pagamento":L.length?L.length+" conta(s) a pagar · "+brl(sm(L)):"Nenhuma conta pendente neste mês"}</p></div><button data-gov="${overdue.length||!al.length?"conta":"plan"}">${al.length&&!overdue.length?"Ver orçamento":"Ver contas"}</button></section>`;
-  $("ovTop").onclick=e=>{const b=e.target.closest("[data-gov]");if(b)showView(b.dataset.gov)};
+  $("ovSummary").innerHTML=`<section class="overview-summary" aria-label="Resumo do mês"><div><h2>Entradas previstas</h2>${bg(income)}</div><div><h2>Gastos do mês</h2>${bg(spending)}</div><div><h2>Saldo previsto</h2><div class="big ${p.s<0?"neg":"ok"}">${brl(p.s)}</div></div><div><h2>Guardado hoje</h2>${bg(tot)}</div></section><section class="overview-focus"><div><p><b>${overdue.length?overdue.length+" conta(s) com vencimento passado":al.length?al.length+" categoria(s) perto do limite":"Seu mês em dia"}</b></p><p class="sub">${overdue.length?brl(sm(overdue))+" pendentes de confirmação de pagamento":L.length?L.length+" conta(s) a pagar · "+brl(sm(L)):"Nenhuma conta pendente neste mês"}</p></div><button data-gov="${overdue.length||!al.length?"conta":"plan"}">${al.length&&!overdue.length?"Ver orçamento":"Ver contas"}</button></section>`;
+  $("ovSummary").onclick=e=>{const b=e.target.closest("[data-gov]");if(b)showView(b.dataset.gov)};
   $("ovG").innerHTML=
     cd("Contas a pagar",bg(sm(L))+`<div class="sub" style="margin:6px 0 8px">${L.length} pendente(s) neste mês</div><ul>${L.slice(0,4).map(i=>li(i.nome,"dia "+i.dia,brl(i.valor))).join("")||'<div class="empty">Tudo pago.</div>'}</ul>`,"conta","Ver contas")+
     cd("Reembolsos e entradas",bg(sm(rp))+`<div class="sub" style="margin:6px 0 8px">a receber neste mês · ${brl(sm(R.filter(i=>i.ok)))} já recebido</div><ul>${rp.slice(0,4).map(i=>li(i.nome,"dia "+i.dia,"+ "+brl(i.valor))).join("")||'<div class="empty">Nada pendente.</div>'}</ul>`,"reemb","Ver renda")+
