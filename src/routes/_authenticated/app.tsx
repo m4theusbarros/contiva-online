@@ -40,6 +40,7 @@ function AppPage() {
   const { user } = Route.useRouteContext();
   const uid = user.id;
   const frame = useRef<HTMLIFrameElement>(null);
+  const flushFrame = useRef<(() => Promise<void>) | null>(null);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const runAi = useServerFn(aiJson);
@@ -208,6 +209,7 @@ function AppPage() {
       const child = frame.current?.contentWindow as (Window & { ctv?: { flushBeforeLeave?: () => Promise<void> } }) | null | undefined;
       if (child?.ctv?.flushBeforeLeave) await child.ctv.flushBeforeLeave();
     }
+    flushFrame.current = flushBeforeLeave;
     async function signOut() {
       await flushBeforeLeave();
       await queryClient.cancelQueries();
@@ -253,6 +255,7 @@ function AppPage() {
 
     return () => {
       alive = false;
+      flushFrame.current = null;
       window.removeEventListener("message", onMessage);
       supabase.removeChannel(channel);
     };
@@ -267,7 +270,13 @@ function AppPage() {
         <Link to="/" className="flex items-center gap-2 font-semibold">
           <Mark className="h-5 w-5" /> contiva<span className="-ml-2 text-leaf">.</span>
         </Link>
-        <Button variant="glass" size="sm" asChild><Link to="/conta">Minha conta</Link></Button>
+        <Button variant="glass" size="sm" asChild><Link to="/conta" onClick={(event) => {
+          event.preventDefault();
+          void (async () => {
+            try { await flushFrame.current?.(); await navigate({ to: "/conta" }); }
+            catch { toast.error("Não foi possível salvar suas alterações. Tente novamente antes de sair."); }
+          })();
+        }}>Minha conta</Link></Button>
         <Button variant="glass" size="sm" asChild><Link to="/empresas">Hospedagem e empresas</Link></Button>
         {!paid && !onTrial && (
           <Link to="/planos" className="rounded-full bg-leaf px-3 py-1 font-semibold text-accent-foreground">
