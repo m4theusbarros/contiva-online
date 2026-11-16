@@ -28,10 +28,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.45 "Plus Jak
 .side .on{background:rgba(11,122,85,.1)!important;color:var(--blue)!important}.side .on svg{opacity:1}
 .side .grp{text-transform:uppercase;letter-spacing:.08em;font-size:10px;margin:18px 0 6px 12px}
 .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#2cb574,#034a37);display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
-.aiFab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:30;padding:12px 18px;border-radius:99px;background:linear-gradient(135deg,#2cb574,#034a37);color:#fff;box-shadow:0 8px 24px rgba(11,122,85,.4);font-weight:700}
-.aiP{position:fixed;right:20px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:31;width:min(380px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:var(--card);border-radius:18px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
-.aiP textarea{width:100%;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);resize:vertical}
-.aiEx{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.aiEx button{font-size:12px;padding:5px 10px;text-align:left}
 .ok2{padding:8px 10px;border-radius:10px;background:var(--soft);margin:6px 0;font-size:13px}
 .lb input,.lb select{color:var(--ink);font-weight:500;font-size:14px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border-radius:16px;padding:12px 16px;margin-bottom:16px}
@@ -133,7 +129,6 @@ button{background:var(--card);border:1px solid var(--line);font-weight:500;borde
 .split div:first-child{color:var(--prit)}.split div:last-child{color:#fff}
 .fill{background:color-mix(in srgb,var(--ink) 8%,transparent);border-top:2px solid var(--ink)}
 .chart em{background:var(--card);color:var(--ink);border:1px solid var(--line)}
-.aiFab{background:var(--pri);color:var(--prit);box-shadow:0 8px 24px rgba(0,0,0,.25)}
 #uA,#accAv{color:var(--prit)}
 .card{grid-area:auto!important;min-width:0}
 .grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-areas:none;gap:26px;align-items:start}
@@ -154,7 +149,7 @@ h1,h2,.brand b{font-family:"Outfit","Plus Jakarta Sans",sans-serif;letter-spacin
 .ctvlogo{width:34px;height:34px;flex:none;object-fit:contain}
 .brand b{font-size:19px;font-weight:700}.brand b i{font-style:normal;color:#2cb574}
 @media(max-width:900px){.side{width:100%;max-width:100vw;min-width:0;overflow-x:auto}.side .nv{flex-shrink:0}}
-@media(max-width:600px){dialog{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto}.aiP{left:12px;right:12px;width:auto;max-height:calc(100dvh - 100px);overflow:auto}.top>div{max-width:100%}.mes{min-width:0}.wrap{overflow-wrap:anywhere}#shareD input{min-width:0}}
+@media(max-width:600px){dialog{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto}.top>div{max-width:100%}.mes{min-width:0}.wrap{overflow-wrap:anywhere}#shareD input{min-width:0}}
  .overview-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:0 0 24px;padding:22px 0;border-bottom:1px solid var(--line)}.overview-summary .big{font-size:28px;letter-spacing:0;overflow-wrap:anywhere}.overview-summary h2{font-size:12px;color:var(--mut);margin:0 0 12px}.overview-focus{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:var(--soft);padding:16px;margin-bottom:24px;border-radius:8px}.overview-focus p{margin:0}.overview-summary>div{min-width:0}@media(max-width:700px){.overview-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{@page{size:A4;margin:12mm}.side,.top,#ctvPrint,.btns{display:none!important}.app{display:block}.wrap{margin:0!important;border:0!important;width:100%;max-width:none}.card{break-inside:avoid}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
@@ -389,15 +384,6 @@ h1,h2,.brand b{font-family:"Outfit","Plus Jakarta Sans",sans-serif;letter-spacin
   </div>
 </div></div>
 
-<button id="aiFab" class="aiFab" hidden aria-label="Assistente de IA">✨ IA</button>
-<div id="aiP" class="aiP" hidden role="dialog" aria-label="Assistente de IA">
-  <div class="two"><b>✨ Assistente</b><button class="x" id="aiX" aria-label="Fechar">×</button></div>
-  <div class="sub" style="margin:4px 0 10px">Escreva o que aconteceu e eu cadastro para você. Você confirma antes de salvar.</div>
-  <textarea id="aiT" rows="3" placeholder="Ex: comprei um notebook de R$ 6.000 em 10x no Nubank" aria-label="O que você quer cadastrar"></textarea>
-  <div class="aiEx" id="aiEx"></div>
-  <button class="pri" id="aiGo" style="width:100%;margin-top:10px">Enviar</button>
-  <div id="aiR" style="margin-top:10px"></div>
-</div>
 <dialog id="impD" aria-labelledby="impT2">
   <h2 id="impT2" style="margin:0 0 6px;font-size:18px">Importar extrato</h2>
   <div class="sub" style="margin-bottom:12px">Envie o arquivo OFX ou CSV do banco ou do cartão. Saídas e entradas aparecem na lista. As entradas entram como valores positivos e você revisa tudo antes de salvar.</div>
@@ -792,61 +778,6 @@ const nz=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowe
 const ymTxt=d=>MESES[d.getMonth()].slice(0,3)+"/"+d.getFullYear();
 function aiMes(s){const m=/^(\d{4})-(\d{1,2})$/.exec(s||"");return m?new Date(+m[1],+m[2]-1,1):new Date(cur.getFullYear(),cur.getMonth(),1)}
 function aiCard(n){const q=nz(n);if(!q)return G.cards.length===1?G.cards[0]:null;return G.cards.find(c=>nz(c.nome).includes(q)||q.includes(nz(c.nome)))||null}
-function aiPlan(a){
-  if(!a||typeof a!=="object")return{erro:"Resposta inválida do assistente."};
-  if(a.tipo!=="resposta"&&(!Number.isFinite(a.valor)||a.valor<0))return{erro:"Valor financeiro inválido."};
-  if(a.parcelas!==undefined&&(!Number.isInteger(a.parcelas)||a.parcelas<1))return{erro:"Número de parcelas inválido."};
-  if(a.mes_inicio!==undefined&&!/^\d{4}-(0[1-9]|1[0-2])$/.test(a.mes_inicio))return{erro:"Mês inválido."};
-  if(a.dia!==undefined&&(!Number.isInteger(a.dia)||a.dia<1||a.dia>31))return{erro:"Dia de vencimento inválido."};
-  const v=+a.valor,n=Math.max(1,Math.round(+a.parcelas||1)),ini=aiMes(a.mes_inicio),nome=String(a.nome||"Sem nome").slice(0,60),dia=Math.min(31,Math.max(1,Math.round(+a.dia||1)));
-  if(a.tipo==="resposta")return{txt:String(a.texto||""),info:1,run(){}};
-  if(a.tipo==="salario"){if(!(v>=0))return{erro:"Faltou o valor do salário."};const par=a.quem==="parceiro";return{txt:`Salário ${par?"de "+G.cfg.par:"seu"}: ${brl(v)} em ${MESES[cur.getMonth()]}`,run(){const m=mes();if(par)m.salP=v;else m.sal=v}}}
-  if(!(v>0))return{erro:`Faltou o valor de "${nome}".`};
-  if(a.tipo==="compra_cartao"){
-    const c=aiCard(a.cartao);if(!c)return{erro:G.cards.length?`Qual cartão? Não encontrei "${a.cartao||""}". Cadastre-o antes, se for novo.`:"Cadastre um cartão antes (Visão geral > Cartões)."};
-    const tot=a.valor_eh!=="parcela",per=tot?v/n:v;
-    return{txt:`Compra "${nome}": ${n}× ${brl(per)} no ${c.nome}, a partir de ${ymTxt(ini)}`,run(){const id=Math.random();let rest=tot?v:per*n;for(let i=0;i<n;i++){const p=i<n-1?Math.round(per*100)/100:Math.round(rest*100)/100;rest-=p;G.compras.push({id:Math.random(),card:c.id,nome:n>1?`${nome} (${i+1}/${n})`:nome,valor:p,mes:kOf(add(ini,i)),plano:id,pnome:nome,pn:n})}}};
-  }
-  if(a.tipo==="reembolso"){const per=a.valor_eh==="total"?v/n:v;return{txt:`Reembolso "${nome}": ${n}× ${brl(per)} a partir de ${ymTxt(ini)}`,run(){G.prog.push({id:Math.random(),nome,valor:Math.round(per*100)/100,n,inicio:kOf(ini),dia})}}}
-  if(a.tipo==="conta"){const cat=CATS.find(c=>nz(c)===nz(a.categoria))||"Outros",casa=!!a.casa;return{txt:`Conta "${nome}": ${brl(v)} · dia ${dia} · ${cat}${casa?" · da casa (dividida)":""} em ${MESES[cur.getMonth()]}`,run(){mes().itens.push({id:Math.random(),nome,valor:v,dia,cat,pago:false,...(casa?{casa:1,pg:"eu"}:{})})}}}
-  return{erro:"Não entendi um dos itens."};
-}
-function aiPrompt(txt){
-  const mm=cur.getFullYear()+"-"+String(cur.getMonth()+1).padStart(2,"0");
-  return `Você é o assistente de um app de finanças de casal. Converta o pedido do usuário em ações. Responda SOMENTE com JSON válido no formato {"acoes":[...],"duvida":""}.
-Hoje é ${new Date().toLocaleDateString("pt-BR")}. Mês em exibição: ${mm} (formato AAAA-MM).
-Cartões cadastrados: ${G.cards.map(c=>c.nome).join(", ")||"nenhum"}.
-Categorias válidas: ${CATS.join(", ")}.
-Tipos de ação:
-- {"tipo":"compra_cartao","nome":texto,"cartao":texto,"valor":número,"valor_eh":"total"|"parcela","parcelas":inteiro>=1,"mes_inicio":"AAAA-MM"}
-- {"tipo":"conta","nome":texto,"valor":número,"dia":1-31,"categoria":texto,"casa":true|false} (conta do mês em exibição; casa=true se for da casa, dividida entre o casal)
-- {"tipo":"reembolso","nome":texto,"valor":número,"valor_eh":"total"|"parcela","parcelas":inteiro>=1,"mes_inicio":"AAAA-MM","dia":1-31}
-- {"tipo":"salario","quem":"eu"|"parceiro","valor":número}
-- {"tipo":"resposta","texto":resposta curta em português a uma pergunta do usuário, usando só o resumo abaixo}
-Resumo do mês em exibição: gastos por categoria ${JSON.stringify(gastoCat(mes(),kOf(cur)))}; limites ${JSON.stringify(G.orc)}; metas ${JSON.stringify(G.metas.map(t=>({nome:t.nome,alvo:t.alvo,guardado:t.g,ate:t.ate})))}.
-Se o usuário fizer uma pergunta, responda só com uma ação "resposta".
-Regras: use só esses tipos. Se faltar informação essencial (valor, ou qual cartão quando há vários e não foi dito), deixe "acoes" vazio e escreva a pergunta em "duvida". Se o mês de início não for dito, use o mês em exibição. Se não disser se o valor é total ou da parcela, assuma total. Nunca invente valores.
-Pedido do usuário: ${txt}`;
-}
-let aiS=null;
-async function aiInit(){/* Assistente de IA desativado para todos */}
-$("aiFab").onclick=()=>{const p=$("aiP");p.hidden=!p.hidden;if(!p.hidden)$("aiT").focus()};
-$("aiX").onclick=()=>{$("aiP").hidden=true};
-$("aiEx").innerHTML=["Comprei um tênis de R$ 600 em 3x no cartão","Reembolso de R$ 500 em 10x a partir de março","Conta de luz da casa R$ 180 dia 12"].map(t=>`<button type="button">${esc(t)}</button>`).join("");
-$("aiEx").onclick=e=>{if(e.target.tagName==="BUTTON")$("aiT").value=e.target.textContent};
-$("aiGo").onclick=async()=>{
-  const txt=$("aiT").value.trim(),R=$("aiR");if(!txt||!aiS)return;
-  $("aiGo").disabled=true;R.textContent="Pensando…";
-  try{
-    const out=await aiS.json(aiPrompt(txt),{cache:false,modelTier:"quick"}),plans=((out&&out.acoes)||[]).map(aiPlan),okc=plans.filter(p=>!p.erro);
-    if(!plans.length)R.innerHTML=`<div class="ok2">${esc((out&&out.duvida)||"Não entendi. Pode dar mais detalhes (valor, cartão, parcelas)?")}</div>`;
-    else{
-      R.innerHTML=plans.map(p=>`<div class="ok2"${p.erro?' style="color:var(--red)"':""}>${esc(p.erro||p.txt)}</div>`).join("")+(okc.some(p=>!p.info)?'<div style="display:flex;gap:8px"><button class="pri" id="aiOk">Confirmar e salvar</button><button id="aiNo">Cancelar</button></div>':"");
-      if(okc.some(p=>!p.info)){$("aiOk").onclick=()=>{okc.forEach(p=>p.run());save();render();R.innerHTML='<div class="ok2" style="color:var(--green)">Pronto! Cadastrei ✓</div>';$("aiT").value=""};$("aiNo").onclick=()=>{R.innerHTML=""}}
-    }
-  }catch(e){R.textContent=e&&e.code==="not_granted"?"A permissão para usar a IA foi negada.":"Não consegui falar com a IA agora. Tente de novo."}
-  $("aiGo").disabled=false;
-};
 (()=>{const q=id=>$("sec-"+id);$("ovTop").append(q("sal"));$("pCart").append(q("car"));$("pCasa").append(q("div"),q("mor"),q("obr"));q("obr").style.gridColumn="1/-1";$("pConta").append(q("con"))})();
 const peOf=m=>G.cfg.modo==="sal"&&m.sal+m.salP>0?m.sal/(m.sal+m.salP):.5;
 function gastoCat(m,k){const pe=peOf(m),r={};m.itens.forEach(i=>{const c=i.cat||"Outros";r[c]=(r[c]||0)+(i.casa?i.valor*pe:i.valor)});G.compras.filter(p=>p.mes===k).forEach(p=>{const c=p.cat||"Cartão";r[c]=(r[c]||0)+p.valor});return r}
@@ -1000,7 +931,7 @@ $("ctvPrint").onclick=()=>{showView("rel");window.print()};
 const welcome=document.createElement("section");welcome.id="ctvWelcome";welcome.className="card";welcome.innerHTML='<h2>Bem-vindo à Contiva</h2><div style="display:flex;flex-wrap:wrap;gap:8px"><button data-first="reemb">Registrar renda</button><button data-first="conta">Adicionar primeira conta</button><button data-first="cart">Cadastrar cartão</button></div>';$("ovG").before(welcome);welcome.onclick=e=>{const b=e.target.closest("[data-first]");if(b)showView(b.dataset.first)};
 const beforeWelcome=render;render=function(){beforeWelcome();welcome.hidden=!!(G.cards.length||G.compras.length||Object.values(G.meses).some(m=>(m.itens||[]).length||m.sal>0||(m.reemb||[]).length))};
 const reminder=document.createElement("button");reminder.textContent="Lembretes no calendário";reminder.type="button";$("vConta").prepend(reminder);reminder.onclick=()=>{const m=mes(),pe=peOf(m),k=kOf(cur),pending=m.itens.filter(i=>!(i.casa?(m.pst&&m.pst[i.id]):i.pago)).map(i=>({nome:i.nome,dia:i.dia}));for(const c of G.cards){const v=G.compras.filter(x=>x.card===c.id&&x.mes===k).reduce((s,x)=>s+x.valor,0);if(v>0&&!(m.fat&&m.fat[c.id]))pending.push({nome:"Fatura "+c.nome,dia:c.vence})}if(!pending.length){alert("Nenhuma conta pendente neste mês.");return}const clean=s=>String(s).replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/[,;]/g,c=>"\\"+c);const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Contiva//Lembretes//PT-BR","CALSCALE:GREGORIAN"];pending.forEach((i,index)=>{const day=Math.min(Math.max(1,Number(i.dia)||1),new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate()),d=new Date(cur.getFullYear(),cur.getMonth(),day),date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(day).padStart(2,"0")].join("");lines.push("BEGIN:VEVENT","UID:"+Date.now()+"-"+index+"@contiva.online","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+Z/,"Z"),"DTSTART;VALUE=DATE:"+date,"SUMMARY:"+clean(i.nome),"BEGIN:VALARM","TRIGGER:-P1D","ACTION:DISPLAY","DESCRIPTION:Conta a vencer","END:VALARM","END:VEVENT")});lines.push("END:VCALENDAR");const u=URL.createObjectURL(new Blob([lines.join("\r\n")],{type:"text/calendar;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download="contiva-vencimentos.ics";a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)};
-load();render();setSync("Conectando…",0);initSync();aiInit();
+load();render();setSync("Conectando…",0);initSync();
 $("shRevoke")&&($("shRevoke").onclick=async()=>{if(!confirm("Cancelar o link atual? Quem tiver o link antigo não conseguirá entrar."))return;try{const u=await ctv.call("invite.revoke");if(u){LINK=u;$("shLink").value=u;$("shWa").href="https://wa.me/?text="+encodeURIComponent("Entra na nossa casa na Contiva: "+u)}}catch(e){alert("Não foi possível cancelar o link.")}});
 async function ctvInvite(){try{const u=await ctv.call("invite");if(!u){$("shLink").value="Salvando sua casa… tente de novo em instantes";return}LINK=u;$("shLink").value=u;$("shWa").href="https://wa.me/?text="+encodeURIComponent("Entra na nossa casa na Contiva: "+u)}catch(e){}}
 document.querySelectorAll("[data-share]").forEach(b=>b.addEventListener("click",ctvInvite));

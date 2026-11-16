@@ -60,11 +60,10 @@
     id: function () { return call("user.id"); },
     profiles: function (ids) { return call("user.profiles", { ids: ids }); },
   };
-  var sample = { json: function (prompt) { return call("ai.json", { prompt: prompt }); } };
   window.claude = {
     use: function (name) {
       if (window.parent === window) return Promise.resolve(null);
-      return Promise.resolve(name === "db" ? db : name === "user" ? user : name === "sample" ? sample : null);
+      return Promise.resolve(name === "db" ? db : name === "user" ? user : null);
     },
   };
   window.ctv = {

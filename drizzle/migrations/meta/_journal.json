@@ -120,6 +120,20 @@
       "when": 1794857134527,
       "tag": "0016_company_edit_and_archive",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1794857609203,
+      "tag": "0017_company_contact_service_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1794858072560,
+      "tag": "0018_restaurant_inventory_recipes_cmv",
+      "breakpoints": true
     }
   ]
 }
