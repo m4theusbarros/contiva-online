@@ -32,7 +32,7 @@ use the editor.
 ## Project rules
 - Restaurant tables use `rest_*` with tenant RLS and composite foreign keys; order writes only use authenticated role-checking RPCs that snapshot menu prices and lock orders. Why: prevent cross-company links, forged prices and concurrent status changes without modifying existing records.
 - Public business choices navigate to `/empresas` with the validated optional `tipo` search field; finance navigates to `/app`. Why: preserve the chosen business type through the existing sign-in redirect without changing data.
-- Room batch registration generates unused numbers and inserts only new rooms; editing omits photo fields. Why: contractor-controlled inventory must preserve existing room data.
+- Room batches insert unused numbers; edits omit photos. Why: preserve contractor inventory.
 - The finance app itself is the static page `public/financas/app.html` (ported from the user's original HTML), embedded in an iframe by `src/routes/_authenticated/app.tsx`. Why: keeps every original feature intact while the React shell owns auth, data and AI.
 - `public/financas/bridge.js` replaces the original `claude.use("db"|"user"|"sample")` APIs with postMessage calls to the parent page; the parent maps `casal/main` → `households` row and `data/users/<uid>/dados` → `user_data` row, and AI → `aiJson` server function. Why: all data access stays in the signed-in React page under RLS.
 - Edit the finance app's HTML directly in `public/financas/app.html`; keep its local cache key per user (`ctv_<uid>`). Why: shared browsers must not leak one account's data into another.
@@ -48,7 +48,7 @@ use the editor.
 - Financial rows (user_data, households read/update) require `has_access()` in RLS; payment webhooks record each event in `payment_events` and skip duplicates or events older than one already processed. Why: entitlement and event order must hold outside the app UI.
 - Business modules are scoped by `organizations` + `organization_members` (role enum); membership/role changes go only through security-definer functions that also write `audit_log`. Why: tenant isolation and auditable permissions.
 - Hospitality module tables are `hosp_*` scoped by `org_id`; reservation overlap is enforced by a DB exclusion constraint, check-in/out/task completion go through security-definer RPCs, and payments are insert-only (corrections via refunds). Why: integrity must hold outside the UI.
-- Business ledger entries use tenant-scoped `biz_*` tables and authenticated creation/settlement RPCs; settled records are immutable. Why: prevent forged status changes and cross-company contact links.
+- CompanyLedger embeds tenant-scoped `biz_*` accounts/contacts in each business service; authenticated RPCs create/settle entries. Why: prevent forged status and cross-company links.
 - Team invitations store only SHA-256 token hashes and are single-use; membership changes lock the organization and preserve its last owner. Why: prevent invitation replay and role escalation.
 - Guest pre-check-in stores a separate single-use submission without overwriting the guest or marking arrival; public RPCs expose only reservation dates and company name. Why: minimize public data and keep arrival under staff control.
 - Room blocks and reservations lock the same room before overlap validation. Why: concurrent maintenance and reservations must not both succeed.
@@ -57,4 +57,5 @@ use the editor.
 - Business plan pages are public siblings of the finance pricing route and link to typed company selection; no business checkout exists without an approved catalog. Why: keep financial subscriptions distinct from company offerings.
 - The pricing overview uses PlanChoices with shared plan calculations and the existing finance checkout; business actions retain typed company navigation. Why: compare offerings without inventing business payment flows.
 - Public service pages precede typed login; shared LegalLinks exposes documents before signup/payment. Why: selection grants no access and buyers can read conditions.
-- Entitlements use service_entitlements, not profile trial dates. Why: service clocks are independent.
+- Entitlements use service_entitlements, not profile trial dates. Why: independent clocks.
+- manage_company audits owner archive and owner/manager rename; archive preserves rows and revokes operation. Why: safe removal.
