@@ -13,8 +13,8 @@ import { cn } from "@/lib/utils";
 import { LegalLinks } from "./LegalLinks";
 
 const businessServices = {
-  restaurant: ["Cardápio com categorias, preços e disponibilidade", "Mesas e pedidos de balcão", "Pedidos com itens, quantidades e observações", "Acompanhamento do preparo e impressão para cozinha", "Fechamento e cálculo da divisão da conta", "Relatório de vendas com exportação", "Equipe sem limite, com papéis e convites"],
-  hospitality: ["Quartos sem limite, com capacidade e tarifas", "Reservas e calendário de ocupação", "Proteção contra reservas sobrepostas", "Hóspedes e pré-check-in por link", "Check-in, check-out e tarefas de limpeza", "Bloqueios de quartos para manutenção", "Consumos, recebimentos, despesas e relatórios", "Equipe sem limite, com papéis e convites"],
+  restaurant: ["Cardápio com categorias, preços e disponibilidade", "Mesas e pedidos de balcão", "Pedidos com itens, quantidades e observações", "Acompanhamento do preparo e impressão para cozinha", "Fechamento e cálculo da divisão da conta", "Relatório de vendas com exportação", "Contas a pagar e receber, clientes, fornecedores e caixa manual", "Equipe sem limite, com papéis e convites"],
+  hospitality: ["Quartos sem limite, com capacidade e tarifas", "Reservas e calendário de ocupação", "Proteção contra reservas sobrepostas", "Hóspedes e pré-check-in por link", "Check-in, check-out e tarefas de limpeza", "Bloqueios de quartos para manutenção", "Consumos, recebimentos, despesas e relatórios", "Contas a pagar e receber, clientes, fornecedores e caixa manual", "Equipe sem limite, com papéis e convites"],
 };
 
 export function PlanChoices() {
