@@ -1,5 +1,6 @@
 # Contiva roadmap
-- [ ] Contas a pagar no financeiro: pendentes e saídas após pagamento, sem duplicação.
+- [x] Contas a pagar integradas ao financeiro/relatórios de Hospedagem; cadastro e pagamento de conta de luz R$120 verificados pela tela, sem duplicação, em dois temas/tamanhos.
+- [ ] Conferir geração e apresentação do link de pré-check-in para o hóspede.
 - [ ] Reservas com horário de entrada/saída e proteção de sobreposição por horário; ainda não implementado.
 - [ ] 22:04 UTC: diária da reserva preenchida pelo quarto/tarifa vigente; alteração de valor apenas por escolha explícita.
 - [ ] 22:03 UTC: retirar número duplicado na opção de quarto da reserva, sem alterar nomes ou números cadastrados.
