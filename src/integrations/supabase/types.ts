@@ -1096,6 +1096,33 @@ export type Database = {
         }
         Relationships: []
       }
+      terms_acceptances: {
+        Row: {
+          accepted_at: string
+          id: string
+          service: string
+          source: string
+          terms_version: string
+          user_id: string
+        }
+        Insert: {
+          accepted_at?: string
+          id?: string
+          service: string
+          source: string
+          terms_version: string
+          user_id: string
+        }
+        Update: {
+          accepted_at?: string
+          id?: string
+          service?: string
+          source?: string
+          terms_version?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_data: {
         Row: {
           data: Json
@@ -1191,6 +1218,10 @@ export type Database = {
       org_service_access: {
         Args: { _env?: string; _org: string }
         Returns: string
+      }
+      record_terms_acceptance: {
+        Args: { _accepted: boolean; _service: string; _version: string }
+        Returns: undefined
       }
       remove_member: {
         Args: { _org: string; _user: string }
