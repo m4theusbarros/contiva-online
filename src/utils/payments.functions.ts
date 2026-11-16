@@ -1,13 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { checkoutPriceSchema } from "@/lib/payment-catalog";
 
 type Env = "sandbox" | "live";
-const PRICE_IDS = ["individual_monthly", "individual_yearly", "casal_monthly", "casal_yearly"];
 
 export const resolvePaddlePrice = createServerFn({ method: "GET" })
   .inputValidator((data: { priceId: string; environment: Env }) => {
-    if (!PRICE_IDS.includes(data.priceId)) throw new Error("Preço inválido");
+    if (!checkoutPriceSchema.safeParse(data.priceId).success) throw new Error("Preço inválido");
     if (data.environment !== "sandbox" && data.environment !== "live") throw new Error("Ambiente inválido");
     return data;
   })
@@ -15,7 +15,7 @@ export const resolvePaddlePrice = createServerFn({ method: "GET" })
     const { gatewayFetch } = await import("@/lib/paddle.server");
     const response = await gatewayFetch(data.environment, `/prices?external_id=${encodeURIComponent(data.priceId)}`);
     const result = (await response.json()) as { data?: { id: string }[] };
-    if (!result.data?.length) throw new Error("Price not found");
+    if (!result.data?.length) throw new Error("Preço indisponível");
     const price = result.data?.[0];
     if (!response.ok || !price) throw new Error("Preço indisponível");
     return price.id;
@@ -24,7 +24,7 @@ export const resolvePaddlePrice = createServerFn({ method: "GET" })
 /** The caller selects a price, never an account or entitlement environment. */
 export const prepareCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ priceId: z.enum(["individual_monthly", "individual_yearly", "casal_monthly", "casal_yearly"]) }).parse(input))
+  .inputValidator((input: unknown) => z.object({ priceId: checkoutPriceSchema }).parse(input))
   .handler(async ({ data, context }) => {
     const environment = import.meta.env["VITE_PAYMENTS_CLIENT_TOKEN"]?.startsWith("test_") ? "sandbox" : "live";
     const { gatewayFetch, getWebhookSecret } = await import("@/lib/paddle.server");
