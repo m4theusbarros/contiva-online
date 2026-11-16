@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 
-const { capture } = vi.hoisted(() => ({ capture: vi.fn(() => () => new Response('ok')) }))
+const { capture } = vi.hoisted(() => ({
+  capture: vi.fn((_options: { emails: Record<string, unknown>; senderDomain: string }) => () => new Response('ok')),
+}))
 vi.mock('@lovable.dev/email-js', () => ({ createAuthEmailHandler: capture }))
 vi.mock('@tanstack/react-router', () => ({ createFileRoute: () => (options: unknown) => options }))
 
