@@ -1,0 +1,3 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { ServicePage } from "@/components/site/ServicePage";
+export const Route = createFileRoute("/financas")({ staticData: { sitemap: true }, head: () => ({ meta: [{ title: "Contiva Finanças — Individual e Casal" }, { name: "description", content: "Contas, cartões, orçamento e metas para você ou para o casal. Teste grátis por 7 dias." }, { property: "og:title", content: "Contiva Finanças — Individual e Casal" }, { property: "og:description", content: "Contas, cartões, orçamento e metas para você ou para o casal." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: () => <ServicePage service="finance" /> });
