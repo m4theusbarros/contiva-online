@@ -1,4 +1,5 @@
 # Contiva roadmap
+- [ ] Mostrar confirmação após importação efetiva de extrato em Finanças, sem sucesso falso em cancelamento/duplicação.
 - [ ] Unificar visual de Restaurante/Hospedagem com Finanças Individual/Casal, preservando funções e temas.
 - [ ] Itens de venda direta do cardápio vinculados ao insumo (ex.: cerveja), com baixa automática ao fechar pedido e custo preservado.
 - [ ] Colaboradores e salários em Clientes e fornecedores nos serviços empresariais; preservar permissões e dados existentes.
