@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/site/Logo";
+import { authErrorMessage, localizeInvalidInput } from "@/lib/auth-errors";
 
 export const Route = createFileRoute("/reset-password")({
   staticData: { sitemap: false },
@@ -41,22 +42,17 @@ function ResetPassword() {
       }
       const { error } = await supabase.auth.updateUser({ password });
       if (error) {
-        const m = error.message.toLowerCase();
         setMsg({
           ok: false,
-          text: m.includes("weak") || m.includes("easy to guess")
-            ? "Essa senha é muito fácil de adivinhar. Escolha outra, com letras, números e símbolos."
-            : m.includes("different")
-              ? "A nova senha precisa ser diferente da atual."
-              : m.includes("at least")
-                ? "A senha precisa ter pelo menos 6 caracteres."
-                : "Não foi possível trocar a senha. Peça um novo link em \"Esqueci a senha\".",
+          text: authErrorMessage(error),
         });
         return;
       }
       setMsg({ ok: true, text: "Senha atualizada com sucesso! Abrindo seu painel…" });
       toast.success("Senha atualizada!");
       setTimeout(() => navigate({ to: "/app" }), 1500);
+    } catch (error) {
+      setMsg({ ok: false, text: authErrorMessage(error) });
     } finally {
       setBusy(false);
     }
@@ -65,7 +61,7 @@ function ResetPassword() {
   return (
     <div className="grid-paper flex min-h-screen flex-col items-center justify-center px-5">
       <Logo className="mb-8" />
-      <form onSubmit={onSubmit} className="w-full max-w-sm rounded-3xl border border-border bg-card p-8 shadow-soft">
+      <form onSubmit={onSubmit} onInvalid={localizeInvalidInput} onInput={e => { if (e.target instanceof HTMLInputElement) e.target.setCustomValidity(""); }} className="w-full max-w-sm rounded-3xl border border-border bg-card p-8 shadow-soft">
         <h1 className="text-2xl font-bold">Crie uma nova senha</h1>
         <div className="mt-6 grid gap-1.5">
           <Label htmlFor="pw">Nova senha</Label>

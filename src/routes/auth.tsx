@@ -18,6 +18,7 @@ import { safeRedirect } from "@/lib/safe-redirect";
 import { TRIAL_DAYS } from "@/lib/plans";
 import { SERVICE_NAMES, serviceDestination, serviceFromRedirect, type Service } from "@/lib/services";
 import { BedDouble, PiggyBank, UtensilsCrossed } from "lucide-react";
+import { authErrorMessage, localizeInvalidInput } from "@/lib/auth-errors";
 
 const search = z.object({
   modo: z.enum(["entrar", "cadastro"]).optional(),
@@ -75,6 +76,8 @@ function AuthPage() {
           const value = acceptanceSchema.parse(JSON.parse(pending));
           const { error } = await supabase.rpc("record_terms_acceptance", { _service: value.service, _version: value.version, _accepted: value.accepted });
           if (error) throw error;
+          const trial = await supabase.rpc("start_service_trial", { _service: value.service, _accepted: true });
+          if (trial.error) throw trial.error;
           sessionStorage.removeItem(AKEY);
         }
         if (cancelled) return;
@@ -118,10 +121,7 @@ function AuthPage() {
         setSent("Se existir uma conta com " + email + ", você vai receber um link para criar uma nova senha.");
       }
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Algo deu errado";
-      toast.error(
-        msg.includes("Invalid login") ? "E-mail ou senha incorretos." : msg.includes("already registered") ? "Esse e-mail já tem conta. Tente entrar." : msg,
-      );
+      toast.error(authErrorMessage(err));
     } finally {
       setBusy(false);
     }
@@ -188,7 +188,7 @@ function AuthPage() {
                   </div>
                 </div>
               )}
-              <form onSubmit={onSubmit} className="grid gap-4">
+              <form onSubmit={onSubmit} onInvalid={localizeInvalidInput} onInput={e => { if (e.target instanceof HTMLInputElement) e.target.setCustomValidity(""); }} className="grid gap-4">
                 {mode === "cadastro" && (
                   <div className="grid gap-1.5">
                     <Label htmlFor="name">Seu nome</Label>
