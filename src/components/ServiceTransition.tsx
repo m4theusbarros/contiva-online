@@ -2,7 +2,7 @@ import { BedDouble, LoaderCircle, PiggyBank, UtensilsCrossed } from "lucide-reac
 import { Logo } from "@/components/site/Logo";
 import { SERVICE_NAMES, type Service } from "@/lib/services";
 
-export function ServiceTransition({ service }: { service?: Service }) {
+export function ServiceTransition({ service }: { service?: Service | undefined }) {
   const Icon = service === "hospitality" ? BedDouble : service === "restaurant" ? UtensilsCrossed : PiggyBank;
   return <main className="flex min-h-[70vh] flex-col items-center justify-center gap-5 bg-background px-6 text-center" role="status" aria-live="polite">
     <Logo />
