@@ -1,5 +1,6 @@
 # Contiva roadmap
-- [ ] Publicar versão corrigida com os seis modelos preservados e tentar recuperação real para o solicitante; conferir disponibilidade e eventos, sem declarar SPF/DKIM/DMARC validados sem cabeçalhos recebidos.
+- [x] Publicar versão corrigida com os seis modelos preservados: página pública HTTP 200, webhook sem assinatura HTTP 401 (não mais 404); recuperação real HTTP 200 e evento sent em 2026-11-16T19:01:46Z para o solicitante. Entrega e SPF/DKIM/DMARC não comprovados sem cabeçalhos recebidos.
+- [x] Responder à preocupação de segurança: checagem básica sem achados; dependências com alertas altos/moderados, sem evidência de invasão. Iniciada análise aprofundada; não afirmar proteção absoluta nem modificar dependências nesta revisão.
 - [x] Investigar 404 do endereço de e-mails: domínio público retorna “No published build”, URL publicada ausente; handler local responde 401 por falta de assinatura/timestamp, prévia externa exige autorização. Não há correção adicional de código indicada; domínio técnico já corrigido. Preservar /lovable/email/auth/webhook e proteção do SDK; disponibilização pública depende de autorização para publicar. Cabeçalhos originais devem vir da mensagem recebida (Gmail Mostrar original / Outlook detalhes da mensagem), sem compartilhar link ou código de acesso.
 - [x] Corrigir domínio técnico de envio dos seis e-mails de acesso para notify.contiva.online; remetente visível noreply@contiva.online, modelos e português preservados. Prévias autorizadas dos seis modelos conferidas no celular/computador, claro/escuro, sem publicar.
 - [x] Verificar validação de notify.contiva.online: ativo e configuração de acesso concluída; SPF/MX/DMARC e servidores DNS corretos. DKIM não exposto pelas ferramentas disponíveis; nenhum registro faltante reportado. Não alterar DNS nem publicar; envio real não comprovado.
@@ -41,6 +42,7 @@
 - [x] Novas tabelas continuam vazias no projeto; IA segue desligada; nada publicado nem cobrança real ativada.
 
 ## Pendências externas
+- [ ] Concluir avaliação de segurança: análise aprofundada em execução, resultado depende do serviço de análise; avaliar correções dos alertas de dependências conhecidos, sem ignorar riscos.
 - [ ] Comprovar entrega e autenticação real: publicação autorizada e teste de envio solicitado; análise SPF/DKIM/DMARC depende dos cabeçalhos originais da mensagem recebida.
 - [ ] Identificação legal (CPF/endereço não residencial adequado), contratos/transferências, prazos de retenção, backups reais e aprovação operacional de reembolsos: dependem do responsável e validação jurídica/contábil.
 - [ ] Solicitante concluir recuperação da conta existente pelo e-mail enviado; nenhuma senha existente foi alterada nem conta duplicada criada.
