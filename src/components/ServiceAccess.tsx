@@ -6,7 +6,10 @@ import { getPaddleEnvironment } from "@/lib/paddle";
 import { Button } from "@/components/ui/button";
 
 export function ServiceAccess({ org, service, children }: { org: string; service: "restaurant" | "hospitality"; children: ReactNode }) {
-  const access = useQuery({ queryKey: ["service-access", org, getPaddleEnvironment()], queryFn: async () => {
+  const access = useQuery({ queryKey: ["service-access", org, service, getPaddleEnvironment()], queryFn: async () => {
+    const organization = await supabase.from("organizations").select("kind").eq("id", org).maybeSingle();
+    if (organization.error) throw organization.error;
+    if (organization.data?.kind !== service) return "none";
     const result = await supabase.rpc("org_service_access", { _org: org, _env: getPaddleEnvironment() });
     if (result.error) throw result.error;
     return result.data;
