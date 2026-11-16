@@ -1,10 +1,13 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { BedDouble, Check, PiggyBank, UtensilsCrossed } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/session-context";
-import { openCheckout } from "@/lib/paddle";
+import { getPaddleEnvironment, openCheckout } from "@/lib/paddle";
+import { supabase } from "@/integrations/supabase/client";
+import { hasFinanceSubscription } from "@/lib/plan-access";
 import { BUSINESS_PLANS, PLANS, PRICE_IDS, brl, yearlySavings, yearlySavingsPct, type Billing, type PlanId } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 import { LegalLinks } from "./LegalLinks";
@@ -18,7 +21,24 @@ export function PlanChoices() {
   const [finance, setFinance] = useState<PlanId>("individual");
   const [billing, setBilling] = useState<Billing>("anual");
   const [busy, setBusy] = useState(false);
-  const { session } = useSession();
+  const { session, ready } = useSession();
+  const access = useQuery({
+    queryKey: ["plan-choices-access", session?.user.id, getPaddleEnvironment()],
+    enabled: ready && Boolean(session),
+    queryFn: async () => {
+      if (!session) return { finance: undefined, permanent: false };
+      const [status, entitlements] = await Promise.all([
+        supabase.rpc("my_service_access", { check_env: getPaddleEnvironment() }),
+        supabase.from("service_entitlements").select("service,permanent").eq("user_id", session.user.id),
+      ]);
+      if (status.error) throw status.error;
+      if (entitlements.error) throw entitlements.error;
+      const map = status.data && typeof status.data === "object" && !Array.isArray(status.data) ? status.data : {};
+      const financeAccess = "finance" in map && typeof map["finance"] === "string" ? map["finance"] : undefined;
+      return { finance: financeAccess, permanent: entitlements.data.some(row => row.service === "finance" && row.permanent) };
+    },
+  });
+  const alreadySubscribed = hasFinanceSubscription(access.data?.finance, access.data?.permanent ?? false);
   const financialPlan = PLANS.find(p => p.id === finance);
   if (!financialPlan) return null;
   const choices = [
@@ -27,7 +47,7 @@ export function PlanChoices() {
     { id: "finance", title: "Finanças", subtitle: "Seu dinheiro, sozinho ou a dois.", icon: PiggyBank, plan: financialPlan, services: financialPlan.features },
   ];
   async function buy() {
-    if (!session || busy) return;
+    if (!session || busy || !access.isSuccess || alreadySubscribed) return;
     setBusy(true);
     try { await openCheckout({ priceId: PRICE_IDS[finance][billing], userId: session.user.id, email: session.user.email }); }
     catch { toast.error("Não foi possível abrir o pagamento. Tente novamente."); }
@@ -50,7 +70,7 @@ export function PlanChoices() {
       <ul className="mb-6 mt-4 flex-1 space-y-3">{choice.services.map(service => <li key={service} className="flex gap-2 text-sm leading-relaxed"><Check className="mt-1 h-4 w-4 shrink-0 text-primary" /><span>{service}</span></li>)}</ul>
       {choice.id === "finance" ? <div className="space-y-3">
         <div className="grid grid-cols-2 gap-2" role="group" aria-label="Cobrança de Finanças">{(["mensal", "anual"] as const).map(period => <Button key={period} variant={billing === period ? "default" : "outline"} onClick={() => setBilling(period)} aria-pressed={billing === period}>{period === "mensal" ? "Mensal" : "Anual"}</Button>)}</div>
-        {session ? <Button className="w-full" disabled={busy} onClick={() => void buy()}>{busy ? "Abrindo…" : `Assinar ${financialPlan.name} ${billing}`}</Button> : <Button className="w-full" asChild><Link to="/auth" search={{ modo: "cadastro", redirect: "/planos" }}>Testar Finanças grátis por 7 dias</Link></Button>}
+        {!ready || (session && access.isPending) ? <Button className="w-full" disabled>Conferindo acesso…</Button> : session && access.isError ? <Button className="w-full" variant="outline" onClick={() => void access.refetch()}>Conferir acesso novamente</Button> : session && alreadySubscribed ? <><p className="text-sm font-semibold text-primary">{access.data?.permanent ? "Acesso permanente · Individual e Casal incluídos" : "Finanças já contratadas · Casal inclui Individual"}</p><Button className="w-full" asChild><Link to="/app">Acessar Finanças</Link></Button><Button className="w-full" variant="outline" asChild><Link to="/conta">Minha assinatura</Link></Button></> : session ? <Button className="w-full" disabled={busy} onClick={() => void buy()}>{busy ? "Abrindo…" : `Assinar ${financialPlan.name} ${billing}`}</Button> : <Button className="w-full" asChild><Link to="/auth" search={{ modo: "cadastro", redirect: "/planos" }}>Testar Finanças grátis por 7 dias</Link></Button>}
         <p className="text-xs text-muted-foreground">{financialPlan.name} · {brl(billing === "mensal" ? financialPlan.monthly : financialPlan.yearly)}/{billing === "mensal" ? "mês" : "ano"}</p>
       </div> : <div className="space-y-3">
         <Button asChild className="w-full"><Link to="/empresas" search={{ tipo: choice.id === "restaurant" ? "restaurant" : "hospitality" }}>{session ? `Acessar ${choice.title}` : `Testar grátis por ${choice.plan.trialDays} dias`}</Link></Button>
