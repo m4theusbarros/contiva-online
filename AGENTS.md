@@ -57,3 +57,4 @@ use the editor.
 - Business plan pages are public siblings of the finance pricing route and link to typed company selection; no business checkout exists without an approved catalog. Why: keep financial subscriptions distinct from company offerings.
 - The pricing overview uses PlanChoices with shared plan calculations and the existing finance checkout; business actions retain typed company navigation. Why: compare offerings without inventing business payment flows.
 - Public service pages precede typed login; shared LegalLinks exposes documents before signup/payment. Why: selection grants no access and buyers can read conditions.
+- Entitlements use service_entitlements, not profile trial dates. Why: service clocks are independent.

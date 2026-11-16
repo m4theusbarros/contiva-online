@@ -1,8 +1,8 @@
 # Contiva roadmap
-- [ ] Liberar permanentemente os três serviços para a conta solicitada, preservando isolamento de dados e demais contas.
-- [ ] Traduzir mensagens de senha e autenticação para português brasileiro e testar senha fraca.
-- [ ] Separar o início e a duração dos testes grátis por serviço; cadastrar em um serviço não libera os outros.
-- [ ] Permitir salários diferentes por mês no Individual e Casal, preservando os valores dos demais meses.
+- [x] Liberar permanentemente os três serviços para a conta solicitada; três acessos permanentes conferidos na conta e em Finanças, sem alterar permissões de outras contas.
+- [x] Traduzir mensagens de senha e autenticação para português brasileiro; senha fraca e validação local verificadas no celular.
+- [x] Separar início e duração dos testes grátis por serviço; sete dias, não reinício, expiração e isolamento testados em base descartável; início explícito de Finanças verificado com conta temporária. Cadastro real de verificação foi recusado pelo domínio reservado, sem criar contas adicionais.
+- [x] Permitir salários diferentes por mês no Individual e Casal; testes automatizados e leitura após recarregar confirmaram os dois salários preservados em outubro e novembro, usando apenas conta temporária.
 - [x] Registrar aceite individual de novos cadastros nos três serviços, com versão e data do servidor, sem retroatividade; seis testes e cadastros reais verificados, leitura individual e alterações bloqueadas.
 - [x] Invalidar somente o convite antigo ativo de Casal e preservar demais dados; uma linha alterada e expiração confirmada.
 - [x] Entregar perguntas e documentos priorizados para advogado e contador.
