@@ -1,4 +1,5 @@
 # Contiva roadmap
+- [ ] Restaurante: mostrar pendências de estoque na Visão geral, com itens, quantidades e acesso ao estoque; validar reposição e atualização.
 - [x] Contas a pagar integradas ao financeiro/relatórios de Hospedagem; luz R$120 e água R$80 cadastradas, pendentes, pagas pelo Financeiro e Contas, relidas, detalhes/relatório/CSV R$200 e resultado -R$200 verificados em 390/1280 claro/escuro; atualização cruzada corrigida, sem duplicação. 16 testes passaram; não publicado.
 - [x] Pré-check-in: botão Gerar link aparece após escolher reserva em status booked; Copiar link só após geração, token não é armazenado recuperável. Orientação enviada ao usuário.
 - [ ] Reservas com horário de entrada/saída e proteção de sobreposição por horário; ainda não implementado.
