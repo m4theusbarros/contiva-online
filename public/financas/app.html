@@ -8,6 +8,7 @@
 <script src="/financas/bridge.js"></script>
 <script src="/financas/papaparse.min.js"></script>
 <script src="/financas/finance-io.js"></script>
+<script src="/financas/month-income.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eef4f0;--card:#fff;--ink:#0b2a20;--mut:#5f7169;--line:#e1eae5;--blue:#0b7a55;--green:#1f9d63;--red:#e11d48;--pink:#f43f6e;--soft:#f1f6f3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -350,7 +351,7 @@ h1,h2,.brand b{font-family:"Outfit","Plus Jakarta Sans",sans-serif;letter-spacin
 
   <div id="vReemb" class="hide">
     <div class="g2">
-      <div class="card s2"><h2>Salários do mês</h2><div style="display:flex;gap:24px;flex-wrap:wrap"><label class="sub">Seu salário<br><input class="sal" id="rSal" type="number" min="0" style="font-size:18px"></label><label class="sub"><span id="rParN"></span><br><input class="sal" id="rSalP" type="number" min="0" style="font-size:18px"></label></div></div>
+      <div class="card s2"><h2 id="rSalaryMonth">Salários do mês</h2><div style="display:flex;gap:24px;flex-wrap:wrap"><label class="sub">Seu salário<br><input class="sal" id="rSal" type="number" step="0.01" min="0" style="font-size:18px"></label><label class="sub"><span id="rParN"></span><br><input class="sal" id="rSalP" type="number" step="0.01" min="0" style="font-size:18px"></label></div></div>
       <div class="card"><span class="em">🧾</span><h2>A receber neste mês</h2><div class="big" id="rPend" style="font-size:40px"></div><div class="sub" id="rPendT" style="margin-top:8px"></div></div>
       <div class="card"><span class="em">✅</span><h2>Já recebido</h2><div class="big" id="rRec" style="font-size:40px"></div><div class="sub" style="margin-top:8px">Reembolsos marcados como recebidos neste mês</div></div>
       <div class="card"><h2>Saldo previsto + reembolsos</h2><div class="big" id="rTot" style="font-size:32px"></div><div class="sub" style="margin-top:8px">Sobra do mês somada a todos os reembolsos previstos</div></div>
@@ -463,8 +464,7 @@ function mes(){
   const k=kOf(cur);
   if(!G.meses[k]){
     const p=G.meses[kOf(add(cur,-1))];
-    G.meses[k]=p?{sal:p.sal,salP:p.salP,fat:{},ok:false,itens:p.itens.filter(i=>i.rep!=="u"&&!(i.rep&&kn(i.rep)<kn(k))).map(i=>({...i,id:Math.random(),pago:false}))}:
-    {sal:0,salP:0,fat:{},ok:false,invReal:null,reemb:[],itens:[]};
+    G.meses[k]=ContivaIncome.createMonth(p,k,kn);
   }
   return G.meses[k];
 }
@@ -502,7 +502,7 @@ function renderReemb(){
   $("rPendT").textContent=pend.length?pend.length+" reembolso(s) esperando":"Nada pendente neste mês";
   let n=0,t=0;Object.values(G.meses).forEach(x=>(x.reemb||[]).forEach(i=>{if(!i.ok){n++;t+=i.valor}}));G.prog.forEach(p=>{const s=p.inicio.split("-");for(let i=0;i<p.n;i++){const mm=G.meses[kOf(new Date(+s[0],+s[1]-1+i,1))];if(!(mm&&mm.pst&&mm.pst[p.id])){n++;t+=p.valor}}});
   big($("rAll"),t);$("rAllT").textContent=n+" reembolso(s) ainda não recebidos";
-  $("rMes").textContent=MESES[cur.getMonth()].toLowerCase();$("rSal").value=m.sal;$("rSalP").value=m.salP;$("rParN").textContent="Salário de "+G.cfg.par;
+  $("rMes").textContent=MESES[cur.getMonth()].toLowerCase();$("rSalaryMonth").textContent="Salários · "+MESES[cur.getMonth()]+" "+cur.getFullYear();$("rSal").value=m.sal;$("rSalP").value=m.salP;$("rParN").textContent="Salário de "+G.cfg.par;
   $("rList").innerHTML=R.length?R.slice().sort((a,b)=>a.dia-b.dia).map(i=>`<li class="it${i.ok?" paga":""}"><input type="checkbox" class="chk" data-rid="${i.id}" ${i.ok?"checked":""} aria-label="Marcar ${esc(i.nome)} como recebido"><div class="n"><span>${esc(i.nome)}</span><span class="sub">dia ${i.dia} · ${esc(i.origem)}</span></div><span class="v" style="color:var(--green)">+ ${brl(i.valor)}</span>${i.prog?"":`<button class="x" data-rdel="${i.id}" aria-label="Excluir ${esc(i.nome)}">×</button>`}</li>`).join(""):'<div class="empty">Nenhum reembolso neste mês. Adicione acima.</div>';
 }
 $("rList").onclick=e=>{const m=mes(),d=e.target.dataset;if(d.rdel)m.reemb=(m.reemb||[]).filter(i=>String(i.id)!==d.rdel);else if(d.rid){if(d.rid[0]==="p")(m.pst=m.pst||{})[d.rid.slice(1)]=e.target.checked;else m.reemb.find(i=>String(i.id)===d.rid).ok=e.target.checked}else return;save();render()};
@@ -560,8 +560,8 @@ $("fp2").onsubmit=e=>{
   }
   $("pErr").textContent="";e.target.reset();$("px").value=1;$("pt").onchange();save();render();
 };
-$("rSal").onchange=e=>{mes().sal=Math.max(0,+e.target.value||0);save();render()};
-$("rSalP").onchange=e=>{mes().salP=Math.max(0,+e.target.value||0);save();render()};
+$("rSal").onchange=e=>{mes();if(ContivaIncome.setSalary(G.meses,kOf(cur),"sal",+e.target.value)){save();render()}};
+$("rSalP").onchange=e=>{mes();if(ContivaIncome.setSalary(G.meses,kOf(cur),"salP",+e.target.value)){save();render()}};
 function themeUI(){const d=document.documentElement,dk=d.dataset.theme?d.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;$("thL").classList.toggle("sel2",!dk);$("thD").classList.toggle("sel2",dk)}
 $("thL").onclick=()=>{document.documentElement.dataset.theme="light";localStorage.setItem("contiva-theme","light");window.parent.dispatchEvent(new Event("contiva-theme"));themeUI()};
 $("thD").onclick=()=>{document.documentElement.dataset.theme="dark";localStorage.setItem("contiva-theme","dark");window.parent.dispatchEvent(new Event("contiva-theme"));themeUI()};
@@ -924,7 +924,7 @@ $("impS").onclick=()=>{
   const seen=new Set([...G.compras,...Object.values(G.meses).flatMap(m=>[...(m.itens||[]),...(m.reemb||[])])].map(x=>x.importKey).filter(Boolean));
   IMP.forEach((x,i)=>{const c=$("impL").querySelector(`[data-i="${i}"]`);if(!c||!c.checked||seen.has(x.importKey))return;seen.add(x.importKey);added++;
     const nome=(x.n||"Importado").slice(0,60),kk=kOf(new Date(x.d.getFullYear(),x.d.getMonth(),1)),val=Math.abs(x.s);
-    if(t==="c"){const mm=G.meses[kk]||(G.meses[kk]={sal:m.sal,salP:m.salP,fat:{},ok:false,invReal:null,reemb:[],itens:[]}),iid=Math.random();
+    if(t==="c"){const mm=G.meses[kk]||(G.meses[kk]=ContivaIncome.createMonth(null,kk,kn)),iid=Math.random();
       if(x.s>0)(mm.reemb=mm.reemb||[]).push({id:iid,nome,valor:val,dia:x.d.getDate(),origem:"Extrato",ok:true,importKey:x.importKey});
       else{mm.itens.push({id:iid,nome,valor:val,dia:x.d.getDate(),cat:guess(x.n),pago:true,rep:"u",importKey:x.importKey,...(sh?{casa:1,pg:"eu"}:{})});if(sh)(mm.pst=mm.pst||{})[iid]=true}}
     else G.compras.push({id:Math.random(),card:+t,cat:guess(x.n),importKey:x.importKey,nome:x.s>0?"Crédito: "+nome:nome,valor:x.s>0?-val:val,mes:kk})});
