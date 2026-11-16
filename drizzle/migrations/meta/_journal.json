@@ -99,6 +99,13 @@
       "when": 1794839050641,
       "tag": "0013_close_service_access_bypasses",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1794841908806,
+      "tag": "0014_individual_terms_acceptances",
+      "breakpoints": true
     }
   ]
 }
