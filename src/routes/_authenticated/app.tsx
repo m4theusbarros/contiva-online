@@ -4,7 +4,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef } from "react";
 import type { Json } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
-import { aiJson } from "@/lib/ai.functions";
 import { stableJson } from "@/lib/stable-json";
 import { trialDaysLeft } from "@/lib/plans";
 import { getPaddleEnvironment } from "@/lib/paddle";
@@ -43,7 +42,6 @@ function AppPage() {
   const flushFrame = useRef<(() => Promise<void>) | null>(null);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const runAi = useServerFn(aiJson);
 
   const profile = useQuery({
     queryKey: ["profile", uid],
@@ -198,8 +196,6 @@ function AppPage() {
           st.invite = data ?? null;
           return st.invite ? `${window.location.origin}/convite/${st.invite}` : null;
         }
-        case "ai.json":
-          return JSON.parse(await runAi({ data: { prompt: String(args["prompt"] ?? "") } })) as unknown;
         default:
           throw new Error("unknown_op");
       }
@@ -259,7 +255,7 @@ function AppPage() {
       window.removeEventListener("message", onMessage);
       supabase.removeChannel(channel);
     };
-  }, [uid, navigate, queryClient, runAi, authorized]);
+  }, [uid, navigate, queryClient, authorized]);
 
   const days = entitlement.data?.trial_ends_at ? trialDaysLeft(entitlement.data.trial_ends_at) : null;
   const onTrial = access.data === "trial";
