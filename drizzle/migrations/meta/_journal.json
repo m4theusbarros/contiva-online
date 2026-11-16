@@ -148,6 +148,13 @@
       "when": 1794865565358,
       "tag": "0020_hospitality_payment_corrections",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1794867960156,
+      "tag": "0021_company_employee_salaries",
+      "breakpoints": true
     }
   ]
 }

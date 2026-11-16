@@ -96,6 +96,50 @@ export type Database = {
           },
         ]
       }
+      biz_employees: {
+        Row: {
+          active: boolean
+          created_at: string
+          email: string
+          id: string
+          name: string
+          org_id: string
+          pay_day: number
+          phone: string
+          salary: number
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          email?: string
+          id?: string
+          name: string
+          org_id: string
+          pay_day?: number
+          phone?: string
+          salary?: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          email?: string
+          id?: string
+          name?: string
+          org_id?: string
+          pay_day?: number
+          phone?: string
+          salary?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "biz_employees_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       biz_entries: {
         Row: {
           amount: number
