@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState, type ReactNode } from "react";
+import { Pencil, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,7 @@ import { CompanyLedger } from "@/components/CompanyLedger";
 import { HospitalityExtras } from "@/components/hospitality/HospitalityExtras";
 import { ServiceAccess } from "@/components/ServiceAccess";
 import { csv, downloadText, printRows } from "@/lib/exports";
-import { brl, nights, occupancy, resBalance, resTotal, roomNumbers } from "@/lib/hosp";
+import { brl, nights, occupancy, resBalance, resTotal, roomNumbers, effectivePayments } from "@/lib/hosp";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
@@ -20,7 +21,7 @@ const RES_ST: Record<string, string> = { booked: "Reservada", checked_in: "Hospe
 const CHARGE_CATS = ["Restaurante", "Bebidas", "Frigobar", "Lavanderia", "Serviços", "Produtos", "Outros"];
 const today = () => new Date().toISOString().slice(0, 10);
 const addDays = (s: string, n: number) => { const d = new Date(s + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-const ERR: Record<string, string> = { hosp_no_overlap: "Esse quarto já está reservado nessas datas.", forbidden: "Seu papel não permite essa ação.", invalid_status: "Essa ação não vale para o status atual." };
+const ERR: Record<string, string> = { hosp_no_overlap: "Esse quarto já está reservado nessas datas.", forbidden: "Seu papel não permite essa ação.", invalid_status: "Essa ação não vale para o status atual.", already_corrected: "Esse lançamento já foi corrigido. Atualize a página.", invalid_payment: "Confira valor, taxa, forma e data do pagamento." };
 const errMsg = (e: { message?: string; code?: string } | null) => { const m = e?.message ?? ""; for (const k in ERR) if (m.includes(k)) return ERR[k]; if (e?.code === "42501" || m.includes("row-level")) return ERR["forbidden"]; return "Não foi possível salvar."; };
 
 export const Route = createFileRoute("/_authenticated/hospedagem/$orgId")({
@@ -44,12 +45,13 @@ function useHosp(org: string) {
   return useQuery({
     queryKey: ["hosp", org],
     queryFn: async () => {
-      const t = ["hosp_rooms", "hosp_rates", "hosp_guests", "hosp_reservations", "hosp_charges", "hosp_payments", "hosp_expenses", "hosp_tasks"];
+      const t = ["hosp_rooms", "hosp_rates", "hosp_guests", "hosp_reservations", "hosp_charges", "hosp_payments", "hosp_expenses", "hosp_tasks", "hosp_payment_corrections"];
       const rs = await Promise.all([db.from("organizations").select("name").eq("id", org).single(), ...t.map((x) => db.from(x).select("*").eq("org_id", org))]);
-      const [o, rooms, rates, guests, res, charges, pays, exps, tasks] = rs;
-      if (o.error || rooms.error) throw o.error ?? rooms.error;
+      const [o, rooms, rates, guests, res, charges, pays, exps, tasks, corrections] = rs;
+      const failed = rs.find((result, i) => i !== 3 && result.error);
+      if (failed) throw failed.error;
       return { name: o.data.name as string, rooms: (rooms.data ?? []) as Row[], rates: (rates.data ?? []) as Row[], guests: (guests.data ?? []) as Row[], guestsHidden: !!guests.error,
-        res: (res.data ?? []) as Row[], charges: (charges.data ?? []) as Row[], pays: (pays.data ?? []) as Row[], exps: (exps.data ?? []) as Row[], tasks: (tasks.data ?? []) as Row[] };
+        res: (res.data ?? []) as Row[], charges: (charges.data ?? []) as Row[], pays: effectivePayments((pays.data ?? []) as Row[], corrections.data ?? []), payHistory: (pays.data ?? []) as Row[], corrections: (corrections.data ?? []) as Row[], exps: (exps.data ?? []) as Row[], tasks: (tasks.data ?? []) as Row[] };
     },
   });
 }
@@ -185,7 +187,7 @@ function Reservas({ d, org, reload }: P) {
         {r.status === "booked" && <Button size="sm" onClick={() => act(() => db.rpc("hosp_check_in", { _res: r.id }), "Check-in feito.")}>Fazer check-in</Button>}
         {r.status === "checked_in" && <Button size="sm" onClick={() => { if (bal > 0.004 && !confirm(`Ainda há ${brl(bal)} pendente. Fazer check-out mesmo assim?`)) return; act(() => db.rpc("hosp_check_out", { _res: r.id }), "Check-out feito; quarto enviado para limpeza."); }}>Fazer check-out</Button>}
         {r.status === "booked" && <Button size="sm" variant="outline" onClick={() => confirm("Cancelar esta reserva?") && act(() => db.from("hosp_reservations").update({ status: "cancelled", cancelled_at: new Date().toISOString() }).eq("id", r.id), "Reserva cancelada.")}>Cancelar</Button>}
-        <Button size="sm" variant="ghost" onClick={() => setOpen(open === r.id ? null : r.id)}>{open === r.id ? "Fechar conta" : "Conta do hóspede"}</Button>
+        <Button aria-expanded={open === r.id} className="h-10" onClick={() => setOpen(open === r.id ? null : r.id)}><Wallet className="h-4 w-4" />{open === r.id ? "Fechar conta" : "Conta do hóspede"}</Button>
       </div>
       {open === r.id && <Conta r={r} d={d} org={org} reload={reload} />}
     </Card>; })}</div>
@@ -195,6 +197,20 @@ function Reservas({ d, org, reload }: P) {
 function Conta({ r, d, org, reload }: P & { r: Row }) {
   const [c, setC] = useState({ category: "Frigobar", description: "", amount: "" });
   const [p, setP] = useState({ kind: "payment", method: r.payment_method || "Pix", amount: "", fee: "" });
+  const [editing, setEditing] = useState<Row | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [edit, setEdit] = useState({ method: "", amount: "", fee: "", paid_at: "" });
+  const [history, setHistory] = useState(false);
+  const correct = async () => {
+    if (!editing || saving) return;
+    if (!(Number(edit.amount) > 0) || Number(edit.fee) < 0 || !edit.method.trim() || !edit.paid_at) { toast.error("Confira valor, taxa, forma e data."); return; }
+    setSaving(true);
+    try {
+      const result = await db.rpc("hosp_correct_payment", { _payment: editing.id, _method: edit.method, _amount: Number(edit.amount), _fee: Number(edit.fee), _paid_at: new Date(edit.paid_at + "T12:00:00").toISOString() });
+      if (result.error) { toast.error(errMsg(result.error)); return; }
+      toast.success("Pagamento corrigido; histórico preservado."); setEditing(null); reload();
+    } finally { setSaving(false); }
+  };
   const charges = d.charges.filter((x) => x.reservation_id === r.id); const pays = d.pays.filter((x) => x.reservation_id === r.id);
   const add = async (t: string, v: Row) => { const { error } = await db.from(t).insert({ ...v, org_id: org, reservation_id: r.id }); if (error) toast.error(errMsg(error)); else { toast.success("Lançado."); reload(); } };
   return <div className="mt-3 grid gap-3 border-t pt-3 sm:grid-cols-2">
@@ -207,14 +223,16 @@ function Conta({ r, d, org, reload }: P & { r: Row }) {
         <Button size="sm" onClick={() => +c.amount > 0 && add("hosp_charges", { ...c, amount: +c.amount }).then(() => setC({ ...c, description: "", amount: "" }))}>Lançar</Button></div>}
     </div>
     <div className="space-y-2"><p className="text-sm font-semibold">Pagamentos e estornos</p>
-      {pays.map((x) => <p key={x.id} className="text-xs">{x.kind === "refund" ? "Estorno" : "Pagamento"} · {x.method} · {brl(Number(x.amount))}{Number(x.fee) ? ` (taxa ${brl(Number(x.fee))})` : ""} · {new Date(x.paid_at).toLocaleDateString("pt-BR")}</p>)}
+      {pays.map((x) => <div key={x.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-border py-2"><p className="text-sm">{x.kind === "refund" ? "Estorno" : "Pagamento"} · {x.method} · {brl(Number(x.amount))}{Number(x.fee) ? ` (taxa ${brl(Number(x.fee))})` : ""} · {new Date(x.paid_at).toLocaleDateString("pt-BR")}</p><Button size="sm" variant="outline" aria-label={`Editar ${x.kind === "refund" ? "estorno" : "pagamento"} de ${brl(Number(x.amount))}`} onClick={() => { setEditing(x); setEdit({method:x.method, amount:String(x.amount), fee:String(x.fee), paid_at:x.paid_at.slice(0,10)}); }}><Pencil className="h-4 w-4" />Editar</Button></div>)}
+      {editing && <section className="space-y-3 border-l-2 border-primary pl-3"><h4 className="font-semibold">Editar {editing.kind === "refund" ? "estorno" : "pagamento"}</h4><div className="grid grid-cols-2 gap-2"><Field l="Forma de pagamento"><Input value={edit.method} onChange={e=>setEdit({...edit,method:e.target.value})} /></Field><Field l="Valor recebido (R$)"><Input type="number" min="0.01" step="0.01" value={edit.amount} onChange={e=>setEdit({...edit,amount:e.target.value})} /></Field><Field l="Taxa (R$)"><Input type="number" min="0" step="0.01" value={edit.fee} onChange={e=>setEdit({...edit,fee:e.target.value})} /></Field><Field l="Data do pagamento"><Input type="date" value={edit.paid_at} onChange={e=>setEdit({...edit,paid_at:e.target.value})} /></Field></div><div className="flex flex-wrap gap-2"><Button disabled={saving} onClick={()=>void correct()}>Salvar correção</Button><Button variant="outline" disabled={saving} onClick={()=>setEditing(null)}>Cancelar edição</Button></div></section>}
       <div className="flex flex-wrap gap-1">
         <Sel value={p.kind} onChange={(e) => setP({ ...p, kind: e.target.value })}><option value="payment">Pagamento</option><option value="refund">Estorno/reembolso</option></Sel>
-        <Input className="w-24" placeholder="Forma" value={p.method} onChange={(e) => setP({ ...p, method: e.target.value })} />
-        <Input className="w-24" type="number" step="0.01" placeholder="R$" value={p.amount} onChange={(e) => setP({ ...p, amount: e.target.value })} />
-        <Input className="w-20" type="number" step="0.01" placeholder="Taxa" value={p.fee} onChange={(e) => setP({ ...p, fee: e.target.value })} />
+        <Input aria-label="Forma do recebimento" className="w-24" placeholder="Forma" value={p.method} onChange={(e) => setP({ ...p, method: e.target.value })} />
+        <Input aria-label="Valor do recebimento" className="w-24" type="number" min="0.01" step="0.01" placeholder="R$" value={p.amount} onChange={(e) => setP({ ...p, amount: e.target.value })} />
+        <Input aria-label="Taxa do recebimento" className="w-20" type="number" min="0" step="0.01" placeholder="Taxa" value={p.fee} onChange={(e) => setP({ ...p, fee: e.target.value })} />
         <Button size="sm" onClick={() => +p.amount > 0 && add("hosp_payments", { kind: p.kind, method: p.method, amount: +p.amount, fee: +p.fee || 0 }).then(() => setP({ ...p, amount: "", fee: "" }))}>Registrar</Button></div>
-      <p className="text-xs text-muted-foreground">Pagamentos não podem ser apagados; para corrigir, registre um estorno.</p>
+      <p className="text-sm font-semibold">{money(d).balance(r) > 0 ? `A receber: ${brl(money(d).balance(r))}` : money(d).balance(r) < 0 ? `Crédito do hóspede: ${brl(-money(d).balance(r))}` : "Conta quitada"}</p>
+      {d.corrections.some(x => x.org_id === org && d.payHistory.some(p=>p.id===x.original_id&&p.reservation_id===r.id)) && <><Button size="sm" variant="ghost" onClick={()=>setHistory(!history)}>{history ? "Ocultar histórico" : "Histórico de correções"}</Button>{history && d.payHistory.filter(x=>x.reservation_id===r.id).map(x=><p key={x.id} className="text-xs text-muted-foreground">{d.corrections.some(c=>c.original_id===x.id) ? "Original corrigido" : d.corrections.some(c=>c.reversal_id===x.id) ? "Compensação da correção" : "Lançamento"} · {x.method} · {brl(Number(x.amount))} · {new Date(x.paid_at).toLocaleDateString("pt-BR")}</p>)}</>}
     </div>
   </div>;
 }
@@ -293,21 +311,33 @@ function Quartos({ d, org, reload }: P) {
 function Hospedes({ d, org, reload }: P) {
   const blank = { full_name: "", document: "", phone: "", email: "", address: "", birth_date: "", preferences: "", notes: "" };
   const [f, setF] = useState(blank); const [s, setS] = useState("");
+  const [editing, setEditing] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const m = money(d);
   if (d.guestsHidden) return <p className="p-4 text-sm text-muted-foreground">Seu papel nesta empresa não permite ver dados de hóspedes.</p>;
-  const save = async () => { if (!f.full_name.trim()) { toast.error("Informe o nome."); return; } const { error } = await db.from("hosp_guests").insert({ ...f, birth_date: f.birth_date || null, org_id: org }); if (error) { toast.error(errMsg(error)); return; } setF(blank); toast.success("Hóspede cadastrado."); reload(); };
+  const save = async () => {
+    if (saving) return;
+    if (!f.full_name.trim()) { toast.error("Informe o nome."); return; }
+    setSaving(true);
+    try {
+      const values = {...f,full_name:f.full_name.trim(),birth_date:f.birth_date||null,org_id:org};
+      const result = editing ? await db.from("hosp_guests").update(values).eq("id",editing).eq("org_id",org).select("id").single() : await db.from("hosp_guests").insert(values);
+      if (result.error) { toast.error(errMsg(result.error)); return; }
+      setF(blank); setEditing(null); toast.success(editing ? "Cadastro atualizado." : "Hóspede cadastrado."); reload();
+    } finally { setSaving(false); }
+  };
   const norm = (x: string) => x.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   const list = d.guests.filter((g) => !s || norm(`${g.full_name} ${g.document} ${g.phone} ${g.email}`).includes(norm(s)));
   return <div className="space-y-4">
-    <Card className="space-y-3 p-4"><h3 className="font-semibold">Novo hóspede</h3>
+    <Card className="space-y-3 p-4"><h3 id="guest-form" className="font-semibold">{editing ? "Editar hóspede" : "Novo hóspede"}</h3>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {([["full_name", "Nome completo"], ["document", "CPF ou documento"], ["phone", "Telefone"], ["email", "E-mail"], ["address", "Endereço"], ["preferences", "Preferências"], ["notes", "Observações"]] as const).map(([k, l]) => <Field key={k} l={l}><Input value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></Field>)}
         <Field l="Nascimento"><Input type="date" value={f.birth_date} onChange={(e) => setF({ ...f, birth_date: e.target.value })} /></Field>
-      </div><Button onClick={save}>Cadastrar</Button>
+      </div><div className="flex gap-2"><Button disabled={saving} onClick={save}>{editing ? "Salvar cadastro" : "Cadastrar"}</Button>{editing && <Button variant="outline" disabled={saving} onClick={()=>{setEditing(null);setF(blank);}}>Cancelar edição</Button>}</div>
     </Card>
     <Input placeholder="Buscar por nome, documento, telefone ou e-mail" value={s} onChange={(e) => setS(e.target.value)} />
     <div className="space-y-2">{list.map((g) => { const st = d.res.filter((r) => r.guest_id === g.id && r.status !== "cancelled"); return <Card key={g.id} className="p-3">
-      <p className="font-medium">{g.full_name}</p><p className="text-xs text-muted-foreground">{[g.document, g.phone, g.email].filter(Boolean).join(" · ")}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-medium">{g.full_name}</p><Button size="sm" variant="outline" onClick={()=>{setEditing(g.id);setF(Object.fromEntries(Object.keys(blank).map(k=>[k,g[k]??""])) as typeof blank);document.getElementById("guest-form")?.scrollIntoView({block:"center"});}}><Pencil className="h-4 w-4" />Editar hóspede</Button></div><p className="text-xs text-muted-foreground">{[g.document, g.phone, g.email].filter(Boolean).join(" · ")}</p>
       {g.preferences && <p className="text-xs">Preferências: {g.preferences}</p>}
       <p className="text-xs">{st.length} hospedagem(ns) · {brl(st.reduce((x, r) => x + m.total(r), 0))}</p>
     </Card>; })}</div>
@@ -358,9 +388,10 @@ function Financeiro({ d, org, reload }: P) {
       <Stat l="Receita de hospedagem (reservas)" v={brl(stay)} /><Stat l="Receitas adicionais" v={brl(extra)} />
       <Stat l="Pagamentos recebidos" v={brl(recv)} /><Stat l="Estornos e reembolsos" v={brl(refunds)} />
       <Stat l="Taxas de pagamento" v={brl(fees)} /><Stat l="Despesas operacionais" v={brl(expT)} />
-      <Stat l="Valores pendentes (todas)" v={brl(pending)} /><Stat l="Resultado (caixa)" v={brl(recv - refunds - fees - expT)} />
+      <Stat l="A receber · todas as reservas" v={brl(pending)} /><Stat l="Resultado (caixa)" v={brl(recv - refunds - fees - expT)} />
     </div>
     <p className="text-xs text-muted-foreground">O caixa conta só o dinheiro recebido; a receita por reserva mostra o que foi vendido. Um não soma no outro, então não há duplicidade.</p>
+    <section className="space-y-2 border-y border-border py-4"><h3 className="font-semibold">Reservas com saldo a receber</h3>{d.res.filter(r=>r.status!=="cancelled"&&m.balance(r)>0).map(r=><div key={r.id} className="flex flex-wrap justify-between gap-2 text-sm"><span>{d.guests.find(g=>g.id===r.guest_id)?.full_name??"Hóspede"} · {d.rooms.find(q=>q.id===r.room_id)?.name} · {r.check_in.split("-").reverse().join("/")}</span><strong>{brl(m.balance(r))}</strong></div>)}{pending===0&&<p className="text-sm text-muted-foreground">Nenhuma reserva com saldo pendente.</p>}</section>
     <Card className="flex flex-wrap items-end gap-2 p-4"><h3 className="w-full font-semibold">Nova despesa</h3>
       <Field l="Categoria"><Sel value={e.category} onChange={(x) => setE({ ...e, category: x.target.value })}>{["Operacional", "Limpeza", "Manutenção", "Pessoal", "Energia e água", "Marketing", "Outros"].map((x) => <option key={x}>{x}</option>)}</Sel></Field>
       <Field l="Descrição"><Input value={e.description} onChange={(x) => setE({ ...e, description: x.target.value })} /></Field>
@@ -390,7 +421,7 @@ function Relatorios({ d }: P) {
     <Period a={a} b={b} set={(x, y) => { setA(x); setB(y); }} />
     <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => downloadText(csv(exportRows), "contiva-hospedagem.csv")}>Exportar relatório</Button><Button variant="outline" onClick={() => { try { printRows(`Contiva · ${d.name}`, ["Indicador", "Valor"], exportRows.slice(1)); } catch { toast.error("Permita a janela de impressão."); } }}>Imprimir / PDF</Button></div>
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-      <Stat l="Reservas" v={rs.length} /><Stat l="Cancelamentos" v={`${rs.length - ok.length} (${rs.length ? Math.round(((rs.length - ok.length) / rs.length) * 100) : 0}%)`} />
+      <Stat l="A receber · reservas do período" v={brl(ok.reduce((s,r)=>s+Math.max(0,m.balance(r)),0))} /><Stat l="Reservas" v={rs.length} /><Stat l="Cancelamentos" v={`${rs.length - ok.length} (${rs.length ? Math.round(((rs.length - ok.length) / rs.length) * 100) : 0}%)`} />
       <Stat l="Ocupação" v={`${Math.round(occupancy(d.res as never, d.rooms.length, a, addDays(b, 1)) * 100)}%`} /><Stat l="Resultado financeiro" v={brl(cash - expT)} />
     </div>
     <Card className="p-4"><h3 className="mb-2 font-semibold">Receita por quarto e desempenho</h3>
