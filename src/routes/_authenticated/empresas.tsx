@@ -15,7 +15,7 @@ const ROLES: Record<string, string> = { owner: "Dono", manager: "Gerente", finan
 
 export const Route = createFileRoute("/_authenticated/empresas")({
   staticData: { sitemap: false },
-  validateSearch: (s) => ({ tipo: z.enum(["hospitality", "restaurant"]).optional().catch(undefined).parse(s.tipo) }),
+  validateSearch: (s) => z.object({ tipo: z.preprocess(value => value === "restaurant" || value === "hospitality" ? value : undefined, z.enum(["hospitality", "restaurant"]).optional()) }).parse(s),
   head: () => ({
     meta: [
       { title: "Minhas empresas — Contiva" },
@@ -77,7 +77,7 @@ function Empresas() {
           {(orgs.data ?? []).filter(o => !tipo || o.kind === tipo).map((o) => (
             <Card key={o.id} className="p-4 flex flex-wrap justify-between gap-3">
               <div><p className="font-medium">{o.name}</p><p className="text-sm text-muted-foreground">{KINDS[o.kind as Kind]} · {o.organization_members.length} pessoa(s)</p></div>
-              <div className="flex items-center gap-3"><Button variant="outline" asChild><Link to="/equipe/$orgId" params={{ orgId: o.id }}>Equipe</Link></Button>{o.kind === "business" && <Button asChild><Link to="/gestao/$orgId" params={{ orgId: o.id }}>Abrir gestão</Link></Button>}<span className="text-sm">{ROLES[o.myRole ?? ""] ?? ""}</span>{o.kind === "hospitality" && <Button asChild><Link to="/hospedagem/$orgId" params={{ orgId: o.id }}>Abrir hospedagem</Link></Button>}{o.kind === "restaurant" && <Button asChild><Link to="/restaurante/$orgId" params={{ orgId: o.id }}>Abrir restaurante</Link></Button>}</div>
+              <div className="flex items-center gap-3"><Button variant="outline" asChild><Link to="/equipe/$orgId" params={{ orgId: o.id }}>Equipe</Link></Button><span className="text-sm">{ROLES[o.myRole ?? ""] ?? ""}</span>{o.kind === "hospitality" && <Button asChild><Link to="/hospedagem/$orgId" params={{ orgId: o.id }}>Abrir hospedagem</Link></Button>}{o.kind === "restaurant" && <Button asChild><Link to="/restaurante/$orgId" params={{ orgId: o.id }}>Abrir restaurante</Link></Button>}</div>
             </Card>
           ))}
         </ul>
