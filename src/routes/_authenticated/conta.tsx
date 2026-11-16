@@ -11,7 +11,7 @@ import { getPaddleEnvironment } from "@/lib/paddle";
 import { downloadText } from "@/lib/exports";
 import { ThemeToggle } from "@/components/ThemeToggle";
 const options = (id: string) => queryOptions({ queryKey: ["account", id], queryFn: async () => {
-  const [profile, subscriptions, access] = await Promise.all([supabase.from("profiles").select("name,plan,trial_ends_at").eq("id", id).single(), supabase.from("subscriptions").select("price_id,status,environment,current_period_end").eq("user_id", id).eq("environment", getPaddleEnvironment()).order("created_at", { ascending: false }), supabase.rpc("my_access", { check_env: getPaddleEnvironment() })]);
+  const [profile, subscriptions, access] = await Promise.all([supabase.from("profiles").select("name,plan,trial_ends_at").eq("id", id).maybeSingle(), supabase.from("subscriptions").select("price_id,status,environment,current_period_end").eq("user_id", id).eq("environment", getPaddleEnvironment()).order("created_at", { ascending: false }), supabase.rpc("my_access", { check_env: getPaddleEnvironment() })]);
   for (const r of [profile, subscriptions, access]) if (r.error) throw r.error;
   return { profile: profile.data, subscriptions: subscriptions.data ?? [], access: access.data };
 } });
