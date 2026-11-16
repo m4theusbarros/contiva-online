@@ -26,7 +26,7 @@ export function PlanChoices() {
     queryKey: ["plan-choices-access", session?.user.id, getPaddleEnvironment()],
     enabled: ready && Boolean(session),
     queryFn: async () => {
-      if (!session) return { finance: undefined, permanent: false };
+      if (!session) return { finance: undefined, restaurant: undefined, hospitality: undefined, permanent: false };
       const [status, entitlements] = await Promise.all([
         supabase.rpc("my_service_access", { check_env: getPaddleEnvironment() }),
         supabase.from("service_entitlements").select("service,permanent").eq("user_id", session.user.id),
@@ -35,7 +35,7 @@ export function PlanChoices() {
       if (entitlements.error) throw entitlements.error;
       const map = status.data && typeof status.data === "object" && !Array.isArray(status.data) ? status.data : {};
       const financeAccess = "finance" in map && typeof map["finance"] === "string" ? map["finance"] : undefined;
-      return { finance: financeAccess, permanent: entitlements.data.some(row => row.service === "finance" && row.permanent) };
+      return { finance: financeAccess, restaurant: "restaurant" in map ? map["restaurant"] : undefined, hospitality: "hospitality" in map ? map["hospitality"] : undefined, permanent: entitlements.data.some(row => row.service === "finance" && row.permanent) };
     },
   });
   const alreadySubscribed = hasFinanceSubscription(access.data?.finance, access.data?.permanent ?? false);
@@ -46,10 +46,10 @@ export function PlanChoices() {
     { id: "hospitality", title: "Hospedagem", subtitle: "Reservas e operação da sua hospedagem.", icon: BedDouble, plan: BUSINESS_PLANS.hospitality, services: businessServices.hospitality },
     { id: "finance", title: "Finanças", subtitle: "Seu dinheiro, sozinho ou a dois.", icon: PiggyBank, plan: financialPlan, services: financialPlan.features },
   ];
-  async function buy() {
-    if (!session || busy || !access.isSuccess || alreadySubscribed) return;
+  async function buy(service: "finance" | "restaurant" | "hospitality" = "finance") {
+    if (!session || busy || !access.isSuccess || (service === "finance" ? alreadySubscribed : access.data?.[service] === "paid")) return;
     setBusy(true);
-    try { await openCheckout({ priceId: PRICE_IDS[finance][billing], userId: session.user.id, email: session.user.email }); }
+    try { await openCheckout({ priceId: service === "finance" ? PRICE_IDS[finance][billing] : `${service}_${billing === "mensal" ? "monthly" : "yearly"}`, userId: session.user.id, email: session.user.email }); }
     catch { toast.error("Não foi possível abrir o pagamento. Tente novamente."); }
     finally { setBusy(false); }
   }
@@ -75,7 +75,9 @@ export function PlanChoices() {
       </div> : <div className="space-y-3">
         <Button asChild className="w-full"><Link to="/empresas" search={{ tipo: choice.id === "restaurant" ? "restaurant" : "hospitality" }}>{session ? `Acessar ${choice.title}` : `Testar grátis por ${choice.plan.trialDays} dias`}</Link></Button>
         <Button asChild variant="outline" className="w-full"><Link to={choice.id === "restaurant" ? "/planos-restaurante" : "/planos-hospedagem"}>Todos os serviços</Link></Button>
-        <p className={cn("text-xs text-muted-foreground")}>Cobrança empresarial ainda não ativada.</p>
+        <div className="grid grid-cols-2 gap-2" role="group" aria-label={`Cobrança de ${choice.title}`}>{(["mensal", "anual"] as const).map(period => <Button key={period} variant={billing === period ? "default" : "outline"} onClick={() => setBilling(period)} aria-pressed={billing === period}>{period === "mensal" ? "Mensal" : "Anual"}</Button>)}</div>
+        {session && (choice.id === "restaurant" || choice.id === "hospitality") && (access.data?.[choice.id] === "paid" ? <p className="text-sm font-semibold text-primary">Serviço já contratado ou permanente</p> : <Button className="w-full" disabled={busy || !access.isSuccess} onClick={() => void buy(choice.id as "restaurant" | "hospitality")}>{busy ? "Abrindo…" : `Assinar ${choice.title} ${billing}`}</Button>)}
+        <p className={cn("text-xs text-muted-foreground")}>{brl(billing === "mensal" ? choice.plan.monthly : choice.plan.yearly)}/{billing === "mensal" ? "mês" : "ano"} · Confira o total antes de pagar.</p>
       </div>}
     </article>)}
   </div><div className="mt-8 space-y-3"><p className="text-center text-xs text-muted-foreground">Assinaturas pagas renovam automaticamente até o cancelamento; anual em pagamento único. O teste de cadastro não cria cobrança. Consulte os documentos antes de contratar.</p><LegalLinks /></div></>;
