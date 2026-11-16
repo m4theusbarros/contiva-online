@@ -7,6 +7,7 @@ import { useSession } from "@/hooks/session-context";
 import { openCheckout } from "@/lib/paddle";
 import { BUSINESS_PLANS, PLANS, PRICE_IDS, brl, yearlySavings, yearlySavingsPct, type Billing, type PlanId } from "@/lib/plans";
 import { cn } from "@/lib/utils";
+import { LegalLinks } from "./LegalLinks";
 
 const businessServices = {
   restaurant: ["Cardápio com categorias, preços e disponibilidade", "Mesas e pedidos de balcão", "Pedidos com itens, quantidades e observações", "Acompanhamento do preparo e impressão para cozinha", "Fechamento e cálculo da divisão da conta", "Relatório de vendas com exportação", "Equipe sem limite, com papéis e convites"],
@@ -32,7 +33,7 @@ export function PlanChoices() {
     catch { toast.error("Não foi possível abrir o pagamento. Tente novamente."); }
     finally { setBusy(false); }
   }
-  return <div className="grid items-stretch gap-5 lg:grid-cols-3">
+  return <><div className="grid items-stretch gap-5 lg:grid-cols-3">
     {choices.map(choice => <article key={choice.id} aria-label={`Plano ${choice.title}`} className="flex min-w-0 flex-col rounded-lg border border-border bg-card p-5 shadow-soft sm:p-6">
       <header className="min-h-24 space-y-3"><choice.icon className="h-7 w-7 text-primary" /><h2 className="text-2xl font-bold">{choice.title}</h2><p className="text-sm text-muted-foreground">{choice.subtitle}</p></header>
       <div className="mt-5 flex min-h-10 items-center gap-2">
@@ -57,5 +58,5 @@ export function PlanChoices() {
         <p className={cn("text-xs text-muted-foreground")}>Cobrança empresarial ainda não ativada.</p>
       </div>}
     </article>)}
-  </div>;
+  </div><div className="mt-8 space-y-3"><p className="text-center text-xs text-muted-foreground">Assinaturas pagas renovam automaticamente até o cancelamento; anual em pagamento único. O teste de cadastro não cria cobrança. Consulte os documentos antes de contratar.</p><LegalLinks /></div></>;
 }

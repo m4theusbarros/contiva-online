@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { LegalLinks } from "./LegalLinks";
 import { toast } from "sonner";
 import { useSession } from "@/hooks/session-context";
 import { openCheckout } from "@/lib/paddle";
@@ -104,6 +105,7 @@ export function Pricing() {
           );
         })}
       </div>
+      <div className="mx-auto mt-8 max-w-3xl space-y-3 px-5"><p className="text-center text-xs text-muted-foreground">Assinaturas renovam automaticamente até o cancelamento. Anual em pagamento único. O cadastro gratuito não autoriza cobrança; confira o total no checkout.</p><LegalLinks /></div>
     </div>
   );
 }

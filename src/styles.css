@@ -201,3 +201,34 @@
 @utility animate-rise {
   animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
+
+/* Public editorial surface: neutral canvas, original green identity as an accent. */
+.site-surface {
+  --background: oklch(0.99 0.002 160);
+  --foreground: oklch(0.23 0.006 160);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --secondary: oklch(0.965 0.003 160);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.96 0.003 160);
+  --muted-foreground: oklch(0.5 0.008 160);
+  --border: oklch(0.9 0.004 160);
+  --radius: 0.5rem;
+  background: var(--background);
+  color: var(--foreground);
+}
+.dark .site-surface {
+  --background: oklch(0.18 0.004 160);
+  --foreground: oklch(0.95 0.003 160);
+  --card: oklch(0.22 0.005 160);
+  --card-foreground: var(--foreground);
+  --secondary: oklch(0.23 0.004 160);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.24 0.004 160);
+  --muted-foreground: oklch(0.73 0.005 160);
+  --border: oklch(0.33 0.005 160);
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise, .animate-float { animation: none; }
+  html { scroll-behavior: auto; }
+}

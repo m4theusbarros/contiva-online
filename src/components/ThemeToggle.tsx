@@ -5,7 +5,7 @@ export function ThemeToggle() {
   const [dark, setDark] = useState(false);
   useEffect(() => {
     const apply = () => { let theme = ""; try { theme = localStorage.getItem("contiva-theme") ?? ""; } catch { /* storage unavailable */ }
-      const value = theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      const value = theme === "dark";
       document.documentElement.classList.toggle("dark", value); setDark(value);
       document.querySelectorAll("iframe").forEach(frame => frame.contentWindow?.postMessage({ __ctv: 1, t: "theme", value: value ? "dark" : "light" }, location.origin));
     };

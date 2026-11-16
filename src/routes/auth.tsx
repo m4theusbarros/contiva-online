@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/site/Logo";
+import { LegalLinks } from "@/components/site/LegalLinks";
 import { HeroMock } from "@/components/site/HeroMock";
 import { useSession } from "@/hooks/session-context";
 import { safeRedirect } from "@/lib/safe-redirect";
@@ -206,6 +207,7 @@ function AuthPage() {
               </p>
             </>
           )}
+          <div className="mt-8 space-y-3"><p className="text-center text-xs text-muted-foreground">Antes de criar sua conta, consulte as condições e como seus dados são tratados.</p><LegalLinks /></div>
         </div>
       </div>
       <div className="hidden items-center justify-center bg-gradient-deep p-12 lg:flex">
