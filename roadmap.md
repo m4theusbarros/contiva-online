@@ -1,4 +1,6 @@
 # Contiva roadmap
+- [ ] Liberar permanentemente os três serviços para a conta solicitada, preservando isolamento de dados e demais contas.
+- [ ] Traduzir mensagens de senha e autenticação para português brasileiro e testar senha fraca.
 - [x] Registrar aceite individual de novos cadastros nos três serviços, com versão e data do servidor, sem retroatividade; seis testes e cadastros reais verificados, leitura individual e alterações bloqueadas.
 - [x] Invalidar somente o convite antigo ativo de Casal e preservar demais dados; uma linha alterada e expiração confirmada.
 - [x] Entregar perguntas e documentos priorizados para advogado e contador.
