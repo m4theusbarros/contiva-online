@@ -58,14 +58,14 @@ function Empresas() {
     <main className="mx-auto max-w-3xl p-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{tipo ? KINDS[tipo] : "Minhas empresas"}</h1>
-        <Link to="/app" className="text-sm text-muted-foreground underline">Voltar ao painel</Link>
+        <div className="flex gap-3"><Button variant="outline" asChild><Link to="/auth">Trocar serviço</Link></Button><Button variant="outline" asChild><Link to="/conta">Minha conta</Link></Button></div>
       </div>
       <section className="space-y-3 border-y py-4">
         <h2 className="font-semibold">Nova empresa</h2>
         <form className="flex flex-col gap-3 sm:flex-row" onSubmit={(e) => { e.preventDefault(); if (name.trim()) create.mutate(); }}>
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome da empresa" maxLength={120} aria-label="Nome da empresa" />
           <select className="rounded-md border border-input bg-background px-3 py-2 text-sm" value={kind} onChange={(e) => setKind(e.target.value as Kind)} aria-label="Tipo">
-            {Object.entries(KINDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            {Object.entries(KINDS).filter(([k]) => !tipo || k === tipo).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
           <Button type="submit" disabled={create.isPending || !name.trim()}>Criar</Button>
         </form>
@@ -73,7 +73,7 @@ function Empresas() {
       {orgs.isLoading ? <p className="text-muted-foreground">Carregando…</p> : orgs.error ? <p className="text-destructive">Não foi possível carregar.</p> : (
         <ul className="space-y-2">
           {(orgs.data ?? []).length === 0 && <p className="text-muted-foreground">Você ainda não tem empresas.</p>}
-          {(orgs.data ?? []).map((o) => (
+          {(orgs.data ?? []).filter(o => !tipo || o.kind === tipo).map((o) => (
             <Card key={o.id} className="p-4 flex flex-wrap justify-between gap-3">
               <div><p className="font-medium">{o.name}</p><p className="text-sm text-muted-foreground">{KINDS[o.kind as Kind]} · {o.organization_members.length} pessoa(s)</p></div>
               <div className="flex items-center gap-3"><Button variant="outline" asChild><Link to="/equipe/$orgId" params={{ orgId: o.id }}>Equipe</Link></Button>{o.kind === "business" && <Button asChild><Link to="/gestao/$orgId" params={{ orgId: o.id }}>Abrir gestão</Link></Button>}<span className="text-sm">{ROLES[o.myRole ?? ""] ?? ""}</span>{o.kind === "hospitality" && <Button asChild><Link to="/hospedagem/$orgId" params={{ orgId: o.id }}>Abrir hospedagem</Link></Button>}{o.kind === "restaurant" && <Button asChild><Link to="/restaurante/$orgId" params={{ orgId: o.id }}>Abrir restaurante</Link></Button>}</div>

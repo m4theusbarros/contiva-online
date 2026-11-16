@@ -39,6 +39,7 @@ export function PlanChoices() {
         {choice.id === "finance" ? <div className="flex gap-2" role="group" aria-label="Tipo de Finanças">{(["individual", "casal"] as const).map(id => <Button key={id} variant={finance === id ? "default" : "outline"} aria-pressed={finance === id} onClick={() => setFinance(id)}>{id === "individual" ? "Individual" : "Casal"}</Button>)}</div> : <span className="text-sm font-semibold text-primary">Equipe sem limite{choice.id === "hospitality" ? " · Quartos sem limite" : ""}</span>}
       </div>
       <p className="mt-3 text-sm font-semibold text-primary">{choice.plan.trialDays} dias grátis para experimentar</p>
+      <p className="mt-2 text-sm text-muted-foreground">Assinatura exclusiva de {choice.title}. Não inclui os outros serviços.</p>
       <dl className="mt-5 space-y-4 border-y border-border py-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2"><dt className="text-sm text-muted-foreground">Mensal</dt><dd><span className="text-2xl font-bold">{brl(choice.plan.monthly)}</span><span className="text-sm text-muted-foreground">/mês</span></dd></div>
         <div className="flex flex-wrap items-baseline justify-between gap-2"><dt className="text-sm text-muted-foreground">Anual</dt><dd><span className="text-2xl font-bold">{brl(choice.plan.yearly)}</span><span className="text-sm text-muted-foreground">/ano</span></dd></div>

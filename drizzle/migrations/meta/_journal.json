@@ -85,6 +85,13 @@
       "when": 1794781309372,
       "tag": "0011_team_management_and_guest_links",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1794837713161,
+      "tag": "0012_isolate_service_entitlements",
+      "breakpoints": true
     }
   ]
 }

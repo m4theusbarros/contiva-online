@@ -1,4 +1,8 @@
 # Contiva roadmap
+- [x] Separar assinaturas e permissões de Finanças, Restaurante e Hospedagem; regressões em banco descartável aprovadas e situação por serviço verificada com login real.
+- [x] Apresentação própria para cada serviço, incluindo Finanças sem redirecionar ao login; computador e celular verificados.
+- [x] Login com escolha entre Finanças, Restaurante e Hospedagem e destinos verificados na conta de teste.
+- [x] Painéis de Hospedagem e Restaurante com prioridades do dia e acessos rápidos; navegação entre apresentação, planos, conta e operação verificada.
 - [x] Entrar destacado no celular/computador, com formulário existente verificado; oferta de 7 dias grátis em todos os planos e páginas empresariais. 19 testes passaram. Cobrança e expiração empresarial ainda não ativadas.
 - [x] Planos reorganizado em três escolhas com serviços, mensal, anual e economia visíveis; Individual/Casal dentro de Finanças. Comparação e controles verificados no celular/computador, sem mudar preços ou cobranças.
 - [x] Serviços dos planos detalhados e verificados nas páginas, incluindo funções disponíveis e exclusões empresariais.
@@ -20,7 +24,7 @@
 
 ## Pendências externas
 - [ ] Solicitante concluir recuperação da conta existente pelo e-mail enviado; nenhuma senha existente foi alterada nem conta duplicada criada.
-- [ ] Testar novas telas com login real: solicitante sem conta correspondente e geração da sessão recusada; testes locais de permissões não substituem essa validação.
+- [x] Login real, conta e painéis empresariais verificados na conta de teste fornecida ao usuário.
 - [ ] Pagamentos reais/portal com assinatura real: aguardam configuração/verificação do vendedor no Paddle e uma assinatura de teste disponível; a prévia permanece em teste.
 - [ ] Lembretes automáticos por e-mail: sem caminho documentado permitido de envio futuro individual; serviço proíbe criar tarefas de envio em lote/recorrentes. Status do remetente de app inconclusivo (ferramenta informa sem domínio para app, mas auth configurado). Calendário entregue como alternativa, não como e-mail.
 

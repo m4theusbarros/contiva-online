@@ -1165,6 +1165,11 @@ export type Database = {
       is_housemate: { Args: { _other: string }; Returns: boolean }
       join_household: { Args: { _code: string }; Returns: string }
       my_access: { Args: { check_env?: string }; Returns: string }
+      my_business_service_access: {
+        Args: { _env: string; _service: string }
+        Returns: string
+      }
+      my_service_access: { Args: { check_env?: string }; Returns: Json }
       org_has_role: {
         Args: {
           _org: string
@@ -1172,6 +1177,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      org_has_service_access: { Args: { _org: string }; Returns: boolean }
       org_invite_accept: { Args: { _token: string }; Returns: string }
       org_invite_create: {
         Args: { _org: string; _role: Database["public"]["Enums"]["org_role"] }
@@ -1181,6 +1187,10 @@ export type Database = {
       org_role_of: {
         Args: { _org: string }
         Returns: Database["public"]["Enums"]["org_role"]
+      }
+      org_service_access: {
+        Args: { _env?: string; _org: string }
+        Returns: string
       }
       remove_member: {
         Args: { _org: string; _user: string }
@@ -1209,6 +1219,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      service_subscription_active: {
+        Args: { _env: string; _service: string; _uid: string }
+        Returns: boolean
+      }
       set_member_role: {
         Args: {
           _org: string
@@ -1219,6 +1233,10 @@ export type Database = {
       }
       sub_active: {
         Args: { _casal_only: boolean; _env: string; _uid: string }
+        Returns: boolean
+      }
+      subscription_matches_service: {
+        Args: { _product: string; _service: string }
         Returns: boolean
       }
     }

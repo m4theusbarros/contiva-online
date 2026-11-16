@@ -1,0 +1,3 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { ServicePage } from "@/components/site/ServicePage";
+export const Route = createFileRoute("/restaurante")({ staticData: { sitemap: true }, head: () => ({ meta: [{ title: "Contiva Restaurante — Mesas, cardápio e pedidos" }, { name: "description", content: "Organize cardápio, mesas, pedidos e relatórios com sua equipe. Teste grátis por 7 dias." }, { property: "og:title", content: "Contiva Restaurante — Mesas, cardápio e pedidos" }, { property: "og:description", content: "Organize cardápio, mesas, pedidos e relatórios com sua equipe." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: () => <ServicePage service="restaurant" /> });

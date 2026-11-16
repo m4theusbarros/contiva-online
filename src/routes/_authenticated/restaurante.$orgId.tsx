@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Restaurant } from "@/components/restaurant/Restaurant";
+import { ServiceAccess } from "@/components/ServiceAccess";
 export const Route = createFileRoute("/_authenticated/restaurante/$orgId")({
   staticData: { sitemap: false },
   head: () => ({ meta: [
@@ -15,5 +16,5 @@ export const Route = createFileRoute("/_authenticated/restaurante/$orgId")({
 });
 function RestaurantPage() {
   const { orgId } = Route.useParams();
-  return <Restaurant key={orgId} org={orgId} />;
+  return <ServiceAccess org={orgId} service="restaurant"><Restaurant key={orgId} org={orgId} /></ServiceAccess>;
 }

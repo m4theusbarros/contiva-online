@@ -39,6 +39,7 @@ use the editor.
 - Partners join a household only through the `join_household` database function (invite code). Why: owner/partner columns are not client-writable.
 - Plan, price and trial rules live in `src/lib/plans.ts` (tested in `plans.test.ts`). Why: one source for the landing page, pricing and the trial banner.
 - App access is decided by the `my_access(check_env)` database function (paid / trial / expired; a Casal subscription covers the housemate); subscriptions are written only by the payment webhook at `src/routes/api/public/payments/webhook.ts`. Why: one server-side source of truth that clients cannot fake.
+- Service entitlements use database product matching, `my_service_access` and owner-funded `org_service_access`; restrictive business RLS and role-checking RPCs enforce the same service boundary. Why: unrelated subscriptions must never authorize operational reads or writes, while team membership and expired data remain preserved.
 - Financial file parsing/export uses the shared browser-safe ContivaIO module and vendored Papa Parse from the installed dependency; test the same shipped code. Why: avoid divergent import handlers and external parser services.
 - AI server responses pass a discriminated action schema before reaching confirmation controls. Why: syntactically valid JSON is not sufficient financial validation.
 - New checkout metadata is signed server-side with a domain-separated HMAC and verified against the webhook catalog and environment. Why: client-supplied user IDs must not assign subscriptions.
@@ -55,3 +56,4 @@ use the editor.
 - Phone home-screen support is manifest-only with no app-shell service worker; theme uses one browser preference shared with the finance iframe. Why: prevent stale previews while keeping consistent appearance.
 - Business plan pages are public siblings of the finance pricing route and link to typed company selection; no business checkout exists without an approved catalog. Why: keep financial subscriptions distinct from company offerings.
 - The pricing overview uses PlanChoices with shared plan calculations and the existing finance checkout; business actions retain typed company navigation. Why: compare offerings without inventing business payment flows.
+- Public service pages precede shared login with typed service destinations. Why: choosing a service must not grant subscription access.
