@@ -1588,6 +1588,16 @@ export type Database = {
         Args: { _id: string; _method: string; _status: string }
         Returns: undefined
       }
+      biz_update_entry: {
+        Args: {
+          _amount: number
+          _contact: string
+          _description: string
+          _due: string
+          _id: string
+        }
+        Returns: undefined
+      }
       can_create_organization: {
         Args: { _env?: string; _kind: Database["public"]["Enums"]["org_kind"] }
         Returns: boolean
