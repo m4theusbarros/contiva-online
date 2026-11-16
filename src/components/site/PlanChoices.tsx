@@ -34,7 +34,7 @@ export function PlanChoices() {
       if (status.error) throw status.error;
       if (entitlements.error) throw entitlements.error;
       const map = status.data && typeof status.data === "object" && !Array.isArray(status.data) ? status.data : {};
-      const financeAccess = "finance" in map && typeof map.finance === "string" ? map.finance : undefined;
+      const financeAccess = "finance" in map && typeof map["finance"] === "string" ? map["finance"] : undefined;
       return { finance: financeAccess, permanent: entitlements.data.some(row => row.service === "finance" && row.permanent) };
     },
   });
