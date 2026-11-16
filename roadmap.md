@@ -1,4 +1,5 @@
 # Contiva roadmap
+- [ ] Cadastrar catálogo de pagamentos dos quatro planos com preços aprovados em modo teste, sem duplicar produtos existentes nem publicar.
 - [ ] Incluir botões de editar nome e apagar empresa em Restaurante/Hospedagem, com confirmação e permissões verificadas; preservar histórico por arquivamento.
 - [ ] Retirar Gestão Empresarial como área separada; aproveitar contas/contatos/caixa nos serviços compatíveis, preservando registros existentes.
 - [ ] Remover acesso pela Lovable e oferecer Google/Apple com aceite e destino por serviço preservados; conferir fluxo e informar limites de identidade visual externa, sem publicar.
