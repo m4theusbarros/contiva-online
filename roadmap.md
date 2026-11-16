@@ -1,4 +1,5 @@
 # Contiva roadmap
+- [x] Organizar pendências legais em lista priorizada de informações e validações profissionais antes de vender, preservando a decisão de não publicar endereço residencial; sem alterações públicas.
 - [x] Início reformulado com superfície clara neutra, três soluções equivalentes, navegação institucional, e-mail/Instagram oficiais e tema claro padrão.
 - [x] Termos, Privacidade e Reembolso revisados com fontes oficiais e links antes do cadastro/contratação; diagnóstico entregue sem alterar dados, preços, segurança ou integrações.
 - [x] Auditar assinatura única: matriz dos quatro produtos sob RLS autenticada em banco descartável, URLs incompatíveis com sessão real e expiração simulada no navegador; totais de reservas e escritas financeiras reforçados, sem editar registros atuais nem publicar.
