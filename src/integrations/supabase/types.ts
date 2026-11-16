@@ -872,6 +872,57 @@ export type Database = {
         }
         Relationships: []
       }
+      rest_ingredients: {
+        Row: {
+          active: boolean
+          average_cost: number
+          id: string
+          minimum: number
+          name: string
+          org_id: string
+          stock: number
+          supplier_id: string | null
+          unit: string
+        }
+        Insert: {
+          active?: boolean
+          average_cost?: number
+          id?: string
+          minimum?: number
+          name: string
+          org_id: string
+          stock?: number
+          supplier_id?: string | null
+          unit: string
+        }
+        Update: {
+          active?: boolean
+          average_cost?: number
+          id?: string
+          minimum?: number
+          name?: string
+          org_id?: string
+          stock?: number
+          supplier_id?: string | null
+          unit?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rest_ingredients_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rest_ingredients_org_id_supplier_id_fkey"
+            columns: ["org_id", "supplier_id"]
+            isOneToOne: false
+            referencedRelation: "rest_suppliers"
+            referencedColumns: ["org_id", "id"]
+          },
+        ]
+      }
       rest_menu_items: {
         Row: {
           available: boolean
@@ -1016,6 +1067,238 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "rest_tables"
             referencedColumns: ["org_id", "id"]
+          },
+        ]
+      }
+      rest_recipe_lines: {
+        Row: {
+          ingredient_id: string
+          org_id: string
+          quantity: number
+          recipe_id: string
+        }
+        Insert: {
+          ingredient_id: string
+          org_id: string
+          quantity: number
+          recipe_id: string
+        }
+        Update: {
+          ingredient_id?: string
+          org_id?: string
+          quantity?: number
+          recipe_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rest_recipe_lines_org_id_ingredient_id_fkey"
+            columns: ["org_id", "ingredient_id"]
+            isOneToOne: false
+            referencedRelation: "rest_ingredients"
+            referencedColumns: ["org_id", "id"]
+          },
+          {
+            foreignKeyName: "rest_recipe_lines_org_id_recipe_id_fkey"
+            columns: ["org_id", "recipe_id"]
+            isOneToOne: false
+            referencedRelation: "rest_recipes"
+            referencedColumns: ["org_id", "id"]
+          },
+        ]
+      }
+      rest_recipes: {
+        Row: {
+          id: string
+          instructions: string
+          menu_item_id: string
+          org_id: string
+          yield_quantity: number
+        }
+        Insert: {
+          id?: string
+          instructions?: string
+          menu_item_id: string
+          org_id: string
+          yield_quantity: number
+        }
+        Update: {
+          id?: string
+          instructions?: string
+          menu_item_id?: string
+          org_id?: string
+          yield_quantity?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rest_recipes_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rest_recipes_org_id_menu_item_id_fkey"
+            columns: ["org_id", "menu_item_id"]
+            isOneToOne: true
+            referencedRelation: "rest_menu_items"
+            referencedColumns: ["org_id", "id"]
+          },
+        ]
+      }
+      rest_sale_costs: {
+        Row: {
+          at: string
+          cost: number
+          covered: boolean
+          id: string
+          order_id: string
+          order_item_id: string
+          org_id: string
+          revenue: number
+        }
+        Insert: {
+          at?: string
+          cost: number
+          covered: boolean
+          id?: string
+          order_id: string
+          order_item_id: string
+          org_id: string
+          revenue: number
+        }
+        Update: {
+          at?: string
+          cost?: number
+          covered?: boolean
+          id?: string
+          order_id?: string
+          order_item_id?: string
+          org_id?: string
+          revenue?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rest_sale_costs_order_item_id_fkey"
+            columns: ["order_item_id"]
+            isOneToOne: true
+            referencedRelation: "rest_order_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rest_sale_costs_org_id_order_id_fkey"
+            columns: ["org_id", "order_id"]
+            isOneToOne: false
+            referencedRelation: "rest_orders"
+            referencedColumns: ["org_id", "id"]
+          },
+        ]
+      }
+      rest_stock_moves: {
+        Row: {
+          actor_id: string
+          at: string
+          id: string
+          ingredient_id: string
+          kind: string
+          notes: string
+          order_id: string | null
+          org_id: string
+          quantity: number
+          supplier_id: string | null
+          unit_cost: number
+        }
+        Insert: {
+          actor_id: string
+          at?: string
+          id?: string
+          ingredient_id: string
+          kind: string
+          notes?: string
+          order_id?: string | null
+          org_id: string
+          quantity: number
+          supplier_id?: string | null
+          unit_cost: number
+        }
+        Update: {
+          actor_id?: string
+          at?: string
+          id?: string
+          ingredient_id?: string
+          kind?: string
+          notes?: string
+          order_id?: string | null
+          org_id?: string
+          quantity?: number
+          supplier_id?: string | null
+          unit_cost?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rest_stock_moves_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rest_stock_moves_org_id_ingredient_id_fkey"
+            columns: ["org_id", "ingredient_id"]
+            isOneToOne: false
+            referencedRelation: "rest_ingredients"
+            referencedColumns: ["org_id", "id"]
+          },
+          {
+            foreignKeyName: "rest_stock_moves_org_id_order_id_fkey"
+            columns: ["org_id", "order_id"]
+            isOneToOne: false
+            referencedRelation: "rest_orders"
+            referencedColumns: ["org_id", "id"]
+          },
+          {
+            foreignKeyName: "rest_stock_moves_org_id_supplier_id_fkey"
+            columns: ["org_id", "supplier_id"]
+            isOneToOne: false
+            referencedRelation: "rest_suppliers"
+            referencedColumns: ["org_id", "id"]
+          },
+        ]
+      }
+      rest_suppliers: {
+        Row: {
+          active: boolean
+          email: string
+          id: string
+          name: string
+          notes: string
+          org_id: string
+          phone: string
+        }
+        Insert: {
+          active?: boolean
+          email?: string
+          id?: string
+          name: string
+          notes?: string
+          org_id: string
+          phone?: string
+        }
+        Update: {
+          active?: boolean
+          email?: string
+          id?: string
+          name?: string
+          notes?: string
+          org_id?: string
+          phone?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rest_suppliers_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1279,9 +1562,42 @@ export type Database = {
         }
         Returns: string
       }
+      rest_move_stock: {
+        Args: {
+          _cost: number
+          _ingredient: string
+          _kind: string
+          _notes: string
+          _org: string
+          _quantity: number
+          _supplier: string
+        }
+        Returns: undefined
+      }
       rest_order_status: {
         Args: { _order: string; _status: string }
         Returns: undefined
+      }
+      rest_save_ingredient: {
+        Args: {
+          _id: string
+          _minimum: number
+          _name: string
+          _org: string
+          _supplier: string
+          _unit: string
+        }
+        Returns: string
+      }
+      rest_save_recipe: {
+        Args: {
+          _instructions: string
+          _lines: Json
+          _menu: string
+          _org: string
+          _yield: number
+        }
+        Returns: string
       }
       rest_set_order_item: {
         Args: {
