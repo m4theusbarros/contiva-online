@@ -1482,10 +1482,26 @@ export type Database = {
         Args: { _id: string; _method: string; _status: string }
         Returns: undefined
       }
-      create_organization: {
-        Args: { _kind: Database["public"]["Enums"]["org_kind"]; _name: string }
-        Returns: string
+      can_create_organization: {
+        Args: { _env?: string; _kind: Database["public"]["Enums"]["org_kind"] }
+        Returns: boolean
       }
+      create_organization:
+        | {
+            Args: {
+              _kind: Database["public"]["Enums"]["org_kind"]
+              _name: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              _env: string
+              _kind: Database["public"]["Enums"]["org_kind"]
+              _name: string
+            }
+            Returns: string
+          }
       current_invite: { Args: { _renew?: boolean }; Returns: string }
       has_access: { Args: never; Returns: boolean }
       hosp_check_in: { Args: { _res: string }; Returns: undefined }
