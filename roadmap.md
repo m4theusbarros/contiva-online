@@ -1,4 +1,5 @@
 # Contiva roadmap
+- [ ] 22:03 UTC: retirar número duplicado na opção de quarto da reserva, sem alterar nomes ou números cadastrados.
 - [ ] 22:01 UTC: ao editar quarto, perguntar Sim/Não para aplicar atributos alterados aos demais; preservar nomes/números individuais.
 - [x] 21:50 UTC: oito indicadores de Hospedagem abrem detalhes, conta do hóspede e recebimento dentro da receita; quatro indicadores do Restaurante abrem pedidos/itens do mesmo período. Testados com R$210 de reserva+consumo e pedido 2×R$30, em 390/1280px, sem erros. Não publicado.
 - [x] 21:44 UTC: pagamentos corrigidos atomicamente por compensação/substituição auditável, taxas antigas excluídas dos totais, hóspedes editáveis e conta destacada. Testes autenticados salvaram/releram correção R$100→150 (taxa 3→2), saldo zero e caixa R$148; SQL isolado passou bloqueios de duplicação, valor zero, taxa negativa, terceiro, viewer e empresa arquivada. Base revelou outras reservas antigas sem pagamentos; valores existentes não alterados. Exportação inclui mapeamento de correções.
