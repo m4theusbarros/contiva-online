@@ -57,6 +57,7 @@ function Hosp() {
   const { orgId } = Route.useParams();
   const q = useHosp(orgId);
   const qc = useQueryClient();
+  const [tab, setTab] = useState("painel");
   const reload = () => qc.invalidateQueries({ queryKey: ["hosp", orgId] });
   if (q.isLoading) return <main className="p-6 text-muted-foreground">Carregando…</main>;
   if (q.error || !q.data) return <main className="space-y-4 p-6"><p className="text-destructive">Não foi possível abrir esta hospedagem. Confira se ela pertence à sua conta.</p><Button onClick={() => void q.refetch()}>Tentar novamente</Button><Button variant="outline" asChild><Link to="/empresas">Minhas empresas</Link></Button></main>;
@@ -66,13 +67,13 @@ function Hosp() {
     <main className="mx-auto max-w-6xl space-y-4 p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div><p className="text-sm text-muted-foreground">Contiva Hospedagem</p><h1 className="text-2xl font-bold">{d.name}</h1></div>
-        <Link to="/empresas" className="text-sm text-muted-foreground underline">Minhas empresas</Link>
+        <div className="flex gap-2"><Button variant="outline" asChild><Link to="/empresas" search={{ tipo: "hospitality" }}>Minhas hospedagens</Link></Button><Button variant="outline" asChild><Link to="/conta">Minha conta</Link></Button></div>
       </div>
-      <Tabs defaultValue="painel">
+      <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="flex h-auto w-full flex-wrap justify-start">
           {([["painel", "Painel"], ["reservas", "Reservas"], ["calendario", "Calendário"], ["quartos", "Quartos"], ["hospedes", "Hóspedes"], ["limpeza", "Limpeza e manutenção"], ["financeiro", "Financeiro"], ["relatorios", "Relatórios"], ["extras", "Pré-check-in e bloqueios"]] as const).map(([v, l]) => <TabsTrigger key={v} value={v}>{l}</TabsTrigger>)}
         </TabsList>
-        <TabsContent value="painel"><Painel {...p} /></TabsContent>
+        <TabsContent value="painel"><section className="space-y-5 border-b border-border py-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">Hoje na hospedagem</h2><p className="text-sm text-muted-foreground">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p></div><Button onClick={() => setTab("reservas")}>Nova reserva</Button></div><div className="grid gap-3 sm:grid-cols-3">{[["Chegadas", d.res.filter(r => r.check_in === today() && r.status === "booked"), "reservas"], ["Saídas", d.res.filter(r => r.check_out === today() && r.status === "checked_in"), "reservas"], ["Limpeza pendente", d.tasks.filter(t => t.kind === "cleaning" && t.status !== "done"), "limpeza"]].map(([label, rows, target]) => <Button key={String(label)} variant="outline" className="h-auto justify-between p-4" onClick={() => setTab(String(target))}><span>{String(label)}</span><strong className="text-2xl">{Array.isArray(rows) ? rows.length : 0}</strong></Button>)}</div><div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => setTab("calendario")}>Calendário de ocupação</Button><Button variant="outline" onClick={() => setTab("quartos")}>Quartos</Button><Button variant="outline" onClick={() => setTab("hospedes")}>Hóspedes</Button><Button variant="outline" onClick={() => setTab("financeiro")}>Recebimentos</Button></div></section><Painel {...p} /></TabsContent>
         <TabsContent value="reservas"><Reservas {...p} /></TabsContent>
         <TabsContent value="calendario"><Calendario {...p} /></TabsContent>
         <TabsContent value="quartos"><Quartos {...p} /></TabsContent>

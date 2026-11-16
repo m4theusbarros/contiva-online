@@ -57,7 +57,8 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<string | null>(null);
   const [service, setService] = useState<Service | undefined>(servico ?? serviceFromRedirect(redirect));
-  const target = service ? safeRedirect(serviceFromRedirect(redirect) === service ? redirect : undefined, serviceDestination(service)) : safeRedirect(redirect, "/conta");
+  const inferred = serviceFromRedirect(redirect);
+  const target = service ? safeRedirect(!inferred || inferred === service ? redirect : undefined, serviceDestination(service)) : safeRedirect(redirect, "/conta");
 
   useEffect(() => {
     if (!ready || !session || !service) return;
