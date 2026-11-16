@@ -37,7 +37,7 @@
 - [x] Novas tabelas continuam vazias no projeto; IA segue desligada; nada publicado nem cobrança real ativada.
 
 ## Pendências externas
-- [ ] Confirmar domínio de envio: configuração dos e-mails de acesso aparece concluída, mas consultas de domínio não encontram contiva.online; concluir/verificar pelo diálogo de e-mails antes de afirmar entrega pelo domínio próprio.
+- [ ] Confirmar domínio de envio: notify.contiva.online configurado e em verificação de DNS; acompanhar em Mais → E-mails (até 72 horas). Os seis modelos personalizados existentes foram preservados; envio pelo domínio próprio ainda não comprovado, sem publicar.
 - [ ] Identificação legal (CPF/endereço não residencial adequado), contratos/transferências, prazos de retenção, backups reais e aprovação operacional de reembolsos: dependem do responsável e validação jurídica/contábil.
 - [ ] Solicitante concluir recuperação da conta existente pelo e-mail enviado; nenhuma senha existente foi alterada nem conta duplicada criada.
 - [x] Login real, conta e painéis empresariais verificados na conta de teste fornecida ao usuário.
