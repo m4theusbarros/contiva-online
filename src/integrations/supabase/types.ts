@@ -334,6 +334,62 @@ export type Database = {
           },
         ]
       }
+      hosp_payment_corrections: {
+        Row: {
+          actor_id: string
+          at: string
+          org_id: string
+          original_id: string
+          replacement_id: string
+          reversal_id: string
+        }
+        Insert: {
+          actor_id: string
+          at?: string
+          org_id: string
+          original_id: string
+          replacement_id: string
+          reversal_id: string
+        }
+        Update: {
+          actor_id?: string
+          at?: string
+          org_id?: string
+          original_id?: string
+          replacement_id?: string
+          reversal_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hosp_payment_corrections_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hosp_payment_corrections_original_id_fkey"
+            columns: ["original_id"]
+            isOneToOne: true
+            referencedRelation: "hosp_payments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hosp_payment_corrections_replacement_id_fkey"
+            columns: ["replacement_id"]
+            isOneToOne: true
+            referencedRelation: "hosp_payments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hosp_payment_corrections_reversal_id_fkey"
+            columns: ["reversal_id"]
+            isOneToOne: true
+            referencedRelation: "hosp_payments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hosp_payments: {
         Row: {
           amount: number
@@ -1506,6 +1562,16 @@ export type Database = {
       has_access: { Args: never; Returns: boolean }
       hosp_check_in: { Args: { _res: string }; Returns: undefined }
       hosp_check_out: { Args: { _res: string }; Returns: undefined }
+      hosp_correct_payment: {
+        Args: {
+          _amount: number
+          _fee: number
+          _method: string
+          _paid_at: string
+          _payment: string
+        }
+        Returns: string
+      }
       hosp_finish_task: { Args: { _task: string }; Returns: undefined }
       hosp_guest_link_create: {
         Args: { _reservation: string }

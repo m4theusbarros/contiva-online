@@ -141,6 +141,13 @@
       "when": 1794862991550,
       "tag": "0019_guard_company_creation_by_service",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1794865565358,
+      "tag": "0020_hospitality_payment_corrections",
+      "breakpoints": true
     }
   ]
 }
