@@ -197,7 +197,7 @@ function Reservas({ d, org, reload }: P) {
 
 function Conta({ r, d, org, reload }: P & { r: Row }) {
   const [c, setC] = useState({ category: "Frigobar", description: "", amount: "" });
-  const [p, setP] = useState({ kind: "payment", method: r.payment_method || "Pix", amount: "", fee: "" });
+  const [p, setP] = useState({ kind: "payment", method: r.payment_method || "Pix", amount: money(d).balance(r) > 0 ? money(d).balance(r).toFixed(2) : "", fee: "" });
   const [editing, setEditing] = useState<Row | null>(null);
   const [saving, setSaving] = useState(false);
   const [edit, setEdit] = useState({ method: "", amount: "", fee: "", paid_at: "" });
@@ -207,13 +207,13 @@ function Conta({ r, d, org, reload }: P & { r: Row }) {
     if (!(Number(edit.amount) > 0) || Number(edit.fee) < 0 || !edit.method.trim() || !edit.paid_at) { toast.error("Confira valor, taxa, forma e data."); return; }
     setSaving(true);
     try {
-      const result = await db.rpc("hosp_correct_payment", { _payment: editing.id, _method: edit.method, _amount: Number(edit.amount), _fee: Number(edit.fee), _paid_at: new Date(edit.paid_at + "T12:00:00").toISOString() });
+      const result = await db.rpc("hosp_correct_payment", { _payment: editing.id, _method: edit.method, _amount: Number(edit.amount), _fee: Number(edit.fee), _paid_at: edit.paid_at === editing.paid_at.slice(0,10) ? editing.paid_at : new Date(edit.paid_at + "T12:00:00").toISOString() });
       if (result.error) { toast.error(errMsg(result.error)); return; }
       toast.success("Pagamento corrigido; histórico preservado."); setEditing(null); reload();
     } finally { setSaving(false); }
   };
   const charges = d.charges.filter((x) => x.reservation_id === r.id); const pays = d.pays.filter((x) => x.reservation_id === r.id);
-  const add = async (t: string, v: Row) => { const { error } = await db.from(t).insert({ ...v, org_id: org, reservation_id: r.id }); if (error) toast.error(errMsg(error)); else { toast.success("Lançado."); reload(); } };
+  const add = async (t: string, v: Row) => { if (saving) return false; setSaving(true); try { const { error } = await db.from(t).insert({ ...v, org_id: org, reservation_id: r.id }); if (error) { toast.error(errMsg(error)); return false; } toast.success("Lançado."); reload(); return true; } finally { setSaving(false); } };
   return <div className="mt-3 grid gap-3 border-t pt-3 sm:grid-cols-2">
     <div className="space-y-2"><p className="text-sm font-semibold">Consumos · {nights(r.check_in, r.check_out)} diária(s) de {brl(Number(r.daily_rate))}</p>
       {charges.map((x) => <p key={x.id} className="text-xs">{x.category} — {x.description} · {brl(Number(x.amount))}</p>)}
@@ -221,7 +221,7 @@ function Conta({ r, d, org, reload }: P & { r: Row }) {
         <Sel value={c.category} onChange={(e) => setC({ ...c, category: e.target.value })}>{CHARGE_CATS.map((x) => <option key={x}>{x}</option>)}</Sel>
         <Input className="w-32" placeholder="Descrição" value={c.description} onChange={(e) => setC({ ...c, description: e.target.value })} />
         <Input className="w-24" type="number" step="0.01" placeholder="R$" value={c.amount} onChange={(e) => setC({ ...c, amount: e.target.value })} />
-        <Button size="sm" onClick={() => +c.amount > 0 && add("hosp_charges", { ...c, amount: +c.amount }).then(() => setC({ ...c, description: "", amount: "" }))}>Lançar</Button></div>}
+        <Button size="sm" disabled={saving} onClick={() => +c.amount > 0 && add("hosp_charges", { ...c, amount: +c.amount }).then(ok => { if (ok) setC({ ...c, description: "", amount: "" }); })}>Lançar</Button></div>}
     </div>
     <div className="space-y-2"><p className="text-sm font-semibold">Pagamentos e estornos</p>
       {pays.map((x) => <div key={x.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-border py-2"><p className="text-sm">{x.kind === "refund" ? "Estorno" : "Pagamento"} · {x.method} · {brl(Number(x.amount))}{Number(x.fee) ? ` (taxa ${brl(Number(x.fee))})` : ""} · {new Date(x.paid_at).toLocaleDateString("pt-BR")}</p><Button size="sm" variant="outline" aria-label={`Editar ${x.kind === "refund" ? "estorno" : "pagamento"} de ${brl(Number(x.amount))}`} onClick={() => { setEditing(x); setEdit({method:x.method, amount:String(x.amount), fee:String(x.fee), paid_at:x.paid_at.slice(0,10)}); }}><Pencil className="h-4 w-4" />Editar</Button></div>)}
@@ -231,7 +231,7 @@ function Conta({ r, d, org, reload }: P & { r: Row }) {
         <Input aria-label="Forma do recebimento" className="w-24" placeholder="Forma" value={p.method} onChange={(e) => setP({ ...p, method: e.target.value })} />
         <Input aria-label="Valor do recebimento" className="w-24" type="number" min="0.01" step="0.01" placeholder="R$" value={p.amount} onChange={(e) => setP({ ...p, amount: e.target.value })} />
         <Input aria-label="Taxa do recebimento" className="w-20" type="number" min="0" step="0.01" placeholder="Taxa" value={p.fee} onChange={(e) => setP({ ...p, fee: e.target.value })} />
-        <Button size="sm" onClick={() => +p.amount > 0 && add("hosp_payments", { kind: p.kind, method: p.method, amount: +p.amount, fee: +p.fee || 0 }).then(() => setP({ ...p, amount: "", fee: "" }))}>Registrar</Button></div>
+        <Button size="sm" disabled={saving || !(+p.amount > 0) || +p.fee < 0 || !p.method.trim()} onClick={() => +p.amount > 0 && add("hosp_payments", { kind: p.kind, method: p.method.trim(), amount: +p.amount, fee: +p.fee || 0 }).then(ok => { if (ok) setP({ ...p, amount: "", fee: "" }); })}>Registrar</Button></div>
       <p className="text-sm font-semibold">{money(d).balance(r) > 0 ? `A receber: ${brl(money(d).balance(r))}` : money(d).balance(r) < 0 ? `Crédito do hóspede: ${brl(-money(d).balance(r))}` : "Conta quitada"}</p>
       {d.corrections.some(x => x.org_id === org && d.payHistory.some(p=>p.id===x.original_id&&p.reservation_id===r.id)) && <><Button size="sm" variant="ghost" onClick={()=>setHistory(!history)}>{history ? "Ocultar histórico" : "Histórico de correções"}</Button>{history && d.payHistory.filter(x=>x.reservation_id===r.id).map(x=><p key={x.id} className="text-xs text-muted-foreground">{d.corrections.some(c=>c.original_id===x.id) ? "Original corrigido" : d.corrections.some(c=>c.reversal_id===x.id) ? "Compensação da correção" : "Lançamento"} · {x.method} · {brl(Number(x.amount))} · {new Date(x.paid_at).toLocaleDateString("pt-BR")}</p>)}</>}
     </div>
