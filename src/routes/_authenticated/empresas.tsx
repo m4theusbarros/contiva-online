@@ -60,11 +60,11 @@ function Empresas() {
   });
   const create = useMutation({
     mutationFn: async () => {
-      const { data, error } = await supabase.rpc("create_organization", { _name: name.trim(), _kind: kind });
+      const { data, error } = await supabase.rpc("create_organization", { _name: name.trim(), _kind: tipo ?? kind });
       if (error) throw error;
       return data;
     },
-    onSuccess: (id) => { setName(""); toast.success("Empresa criada."); qc.invalidateQueries({ queryKey: ["orgs"] }); if (kind === "hospitality" && id) void navigate({ to: "/hospedagem/$orgId", params: { orgId: id } }); if (kind === "restaurant" && id) void navigate({ to: "/restaurante/$orgId", params: { orgId: id } }); },
+    onSuccess: (id) => { setName(""); toast.success("Empresa criada."); qc.invalidateQueries({ queryKey: ["orgs"] }); if ((tipo ?? kind) === "hospitality" && id) void navigate({ to: "/hospedagem/$orgId", params: { orgId: id } }); if ((tipo ?? kind) === "restaurant" && id) void navigate({ to: "/restaurante/$orgId", params: { orgId: id } }); },
     onError: () => toast.error("Não foi possível criar a empresa."),
   });
 
@@ -78,7 +78,7 @@ function Empresas() {
         <h2 className="font-semibold">Nova empresa</h2>
         <form className="flex flex-col gap-3 sm:flex-row" onSubmit={(e) => { e.preventDefault(); if (name.trim()) create.mutate(); }}>
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome da empresa" maxLength={120} aria-label="Nome da empresa" />
-          <select className="rounded-md border border-input bg-background px-3 py-2 text-sm" value={kind} onChange={(e) => setKind(e.target.value as Kind)} aria-label="Tipo">
+          <select className="rounded-md border border-input bg-background px-3 py-2 text-sm" value={tipo ?? kind} onChange={(e) => setKind(e.target.value as Kind)} aria-label="Tipo">
             {Object.entries(KINDS).filter(([k]) => !tipo || k === tipo).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
           <Button type="submit" disabled={create.isPending || !name.trim()}>Criar</Button>
