@@ -134,6 +134,13 @@
       "when": 1794858072560,
       "tag": "0018_restaurant_inventory_recipes_cmv",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1794862991550,
+      "tag": "0019_guard_company_creation_by_service",
+      "breakpoints": true
     }
   ]
 }
