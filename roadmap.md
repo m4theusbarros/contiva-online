@@ -1,4 +1,5 @@
 # Contiva roadmap
+- [ ] 22:04 UTC: diária da reserva preenchida pelo quarto/tarifa vigente; alteração de valor apenas por escolha explícita.
 - [ ] 22:03 UTC: retirar número duplicado na opção de quarto da reserva, sem alterar nomes ou números cadastrados.
 - [ ] 22:01 UTC: ao editar quarto, perguntar Sim/Não para aplicar atributos alterados aos demais; preservar nomes/números individuais.
 - [x] 21:50 UTC: oito indicadores de Hospedagem abrem detalhes, conta do hóspede e recebimento dentro da receita; quatro indicadores do Restaurante abrem pedidos/itens do mesmo período. Testados com R$210 de reserva+consumo e pedido 2×R$30, em 390/1280px, sem erros. Não publicado.
