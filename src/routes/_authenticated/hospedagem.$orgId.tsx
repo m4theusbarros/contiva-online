@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CompanyLedger } from "@/components/CompanyLedger";
@@ -92,7 +93,7 @@ function Hosp() {
 }
 type P = { d: NonNullable<ReturnType<typeof useHosp>["data"]>; org: string; reload: () => void };
 
-const Stat = ({ l, v }: { l: string; v: ReactNode }) => <Card className="p-3"><p className="text-xs text-muted-foreground">{l}</p><p className="text-lg font-semibold">{v}</p></Card>;
+const Stat = ({ l, v, onClick }: { l: string; v: ReactNode; onClick?: () => void }) => onClick ? <Button variant="outline" aria-label={`Ver ${l}`} className="h-full min-h-24 min-w-0 flex-col items-start justify-center whitespace-normal p-3 text-left" onClick={onClick}><span className="text-xs text-muted-foreground">{l}</span><span className="text-lg font-semibold">{v}</span></Button> : <Card className="p-3"><p className="text-xs text-muted-foreground">{l}</p><p className="text-lg font-semibold">{v}</p></Card>;
 const Field = ({ l, children }: { l: string; children: ReactNode }) => <label className="flex flex-col gap-1 text-xs text-muted-foreground">{l}{children}</label>;
 const Sel = (props: React.SelectHTMLAttributes<HTMLSelectElement>) => <select {...props} className="h-9 rounded-md border border-input bg-background px-2 text-sm text-foreground" />;
 const Bars = ({ items }: { items: [string, number][] }) => { const max = Math.max(1, ...items.map((i) => i[1])); return (
@@ -370,6 +371,9 @@ function Limpeza({ d, org, reload }: P) {
 }
 
 function Financeiro({ d, org, reload }: P) {
+  const [detail, setDetail] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [receivedOnly, setReceivedOnly] = useState(false);
   const [a, setA] = useState(addDays(today(), -29)); const [b, setB] = useState(today());
   const [e, setE] = useState({ category: "Operacional", description: "", amount: "", spent_on: today() });
   const m = money(d);
@@ -383,12 +387,19 @@ function Financeiro({ d, org, reload }: P) {
   const pending = d.res.filter((r) => r.status !== "cancelled").reduce((s, r) => s + Math.max(0, m.balance(r)), 0);
   const add = async () => { if (!(+e.amount > 0)) return; const { error } = await db.from("hosp_expenses").insert({ ...e, amount: +e.amount, org_id: org }); if (error) { toast.error(errMsg(error)); return; } toast.success("Despesa lançada."); setE({ ...e, description: "", amount: "" }); reload(); };
   return <div className="space-y-4">
+    <Dialog open={detail!==null} onOpenChange={open=>{if(!open){setDetail(null);setSelected(null);}}}><DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl"><DialogHeader><DialogTitle>{detail}</DialogTitle><DialogDescription>{detail === "A receber · todas as reservas" ? "Saldos em aberto de todas as reservas." : `${a.split("-").reverse().join("/")} a ${b.split("-").reverse().join("/")}`}</DialogDescription></DialogHeader>
+      {selected ? <><Button variant="outline" onClick={()=>setSelected(null)}>Voltar aos lançamentos</Button>{d.res.filter(r=>r.id===selected).map(r=><div key={r.id}><h3 className="font-semibold">{d.guests.find(g=>g.id===r.guest_id)?.full_name??"Hóspede"} · {d.rooms.find(q=>q.id===r.room_id)?.name}</h3><p className="text-sm">Total {brl(m.total(r))} · A receber {brl(Math.max(0,m.balance(r)))}</p><Conta r={r} d={d} org={org} reload={reload} /></div>)}</> : <>
+      {["Receita de hospedagem (reservas)","Receitas adicionais","A receber · todas as reservas"].includes(detail??"") && <><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={receivedOnly} onChange={e=>setReceivedOnly(e.target.checked)} />Somente saldo pendente</label>{(detail==="A receber · todas as reservas" ? d.res.filter(r=>r.status!=="cancelled") : resIn).filter(r=>(!receivedOnly&&detail!=="A receber · todas as reservas")||m.balance(r)>0).map(r=><div key={r.id} className="space-y-2 border-b border-border py-3"><div className="flex flex-wrap justify-between gap-2"><div><p className="font-medium">{d.guests.find(g=>g.id===r.guest_id)?.full_name??"Hóspede"} · {d.rooms.find(q=>q.id===r.room_id)?.name}</p><p className="text-sm text-muted-foreground">{r.check_in.split("-").reverse().join("/")} · {m.balance(r)>0 ? `A receber ${brl(m.balance(r))}` : m.balance(r)<0 ? `Crédito ${brl(-m.balance(r))}` : "Quitada"}</p></div><strong>{brl(detail==="Receitas adicionais"?m.chargeBy(r.id):detail==="A receber · todas as reservas"?m.balance(r):resTotal(r as never,0))}</strong></div>{detail==="Receitas adicionais"&&d.charges.filter(c=>c.reservation_id===r.id).map(c=><p key={c.id} className="text-sm">{c.category} · {c.description} · {brl(Number(c.amount))}</p>)}<Button size="sm" onClick={()=>setSelected(r.id)}><Wallet className="h-4 w-4" />{m.balance(r)>0?"Registrar recebimento":"Conta do hóspede"}</Button></div>)}</>}
+      {["Pagamentos recebidos","Estornos e reembolsos","Taxas de pagamento","Resultado (caixa)"].includes(detail??"") && pays.filter(p=>detail==="Pagamentos recebidos"?p.kind==="payment":detail==="Estornos e reembolsos"?p.kind==="refund":detail==="Taxas de pagamento"?Number(p.fee)>0:true).map(p=><div key={p.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-border py-3"><div><p className="font-medium">{d.guests.find(g=>g.id===d.res.find(r=>r.id===p.reservation_id)?.guest_id)?.full_name??"Hóspede"}</p><p className="text-sm text-muted-foreground">{p.kind==="refund"?"Estorno":"Recebido"} · {p.method} · {new Date(p.paid_at).toLocaleDateString("pt-BR")} · {brl(Number(p.amount))}{Number(p.fee)>0?` · Taxa ${brl(Number(p.fee))}`:""}</p></div><Button variant="outline" size="sm" onClick={()=>setSelected(p.reservation_id)}>Ver pagamento</Button></div>)}
+      {["Despesas operacionais","Resultado (caixa)"].includes(detail??"") && exps.map(e=><div key={e.id} className="flex flex-wrap justify-between gap-2 border-b border-border py-3 text-sm"><span>{e.category} · {e.description} · {e.spent_on.split("-").reverse().join("/")}</span><strong>{brl(Number(e.amount))}</strong></div>)}
+      <p className="text-sm text-muted-foreground">{detail==="Resultado (caixa)"?`Recebimentos − estornos − taxas − despesas = ${brl(recv-refunds-fees-expT)}`:detail==="Despesas operacionais"&&exps.length===0?"Nenhuma despesa no período.":""}</p></>}
+    </DialogContent></Dialog>
     <Period a={a} b={b} set={(x, y) => { setA(x); setB(y); }} />
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-      <Stat l="Receita de hospedagem (reservas)" v={brl(stay)} /><Stat l="Receitas adicionais" v={brl(extra)} />
-      <Stat l="Pagamentos recebidos" v={brl(recv)} /><Stat l="Estornos e reembolsos" v={brl(refunds)} />
-      <Stat l="Taxas de pagamento" v={brl(fees)} /><Stat l="Despesas operacionais" v={brl(expT)} />
-      <Stat l="A receber · todas as reservas" v={brl(pending)} /><Stat l="Resultado (caixa)" v={brl(recv - refunds - fees - expT)} />
+      <Stat onClick={()=>{setDetail("Receita de hospedagem (reservas)");setSelected(null);setReceivedOnly(false);}} l="Receita de hospedagem (reservas)" v={brl(stay)} /><Stat onClick={()=>{setDetail("Receitas adicionais");setSelected(null);setReceivedOnly(false);}} l="Receitas adicionais" v={brl(extra)} />
+      <Stat onClick={()=>{setDetail("Pagamentos recebidos");setSelected(null);setReceivedOnly(false);}} l="Pagamentos recebidos" v={brl(recv)} /><Stat onClick={()=>{setDetail("Estornos e reembolsos");setSelected(null);setReceivedOnly(false);}} l="Estornos e reembolsos" v={brl(refunds)} />
+      <Stat onClick={()=>{setDetail("Taxas de pagamento");setSelected(null);setReceivedOnly(false);}} l="Taxas de pagamento" v={brl(fees)} /><Stat onClick={()=>{setDetail("Despesas operacionais");setSelected(null);setReceivedOnly(false);}} l="Despesas operacionais" v={brl(expT)} />
+      <Stat onClick={()=>{setDetail("A receber · todas as reservas");setSelected(null);setReceivedOnly(false);}} l="A receber · todas as reservas" v={brl(pending)} /><Stat onClick={()=>{setDetail("Resultado (caixa)");setSelected(null);setReceivedOnly(false);}} l="Resultado (caixa)" v={brl(recv - refunds - fees - expT)} />
     </div>
     <p className="text-xs text-muted-foreground">O caixa conta só o dinheiro recebido; a receita por reserva mostra o que foi vendido. Um não soma no outro, então não há duplicidade.</p>
     <section className="space-y-2 border-y border-border py-4"><h3 className="font-semibold">Reservas com saldo a receber</h3>{d.res.filter(r=>r.status!=="cancelled"&&m.balance(r)>0).map(r=><div key={r.id} className="flex flex-wrap justify-between gap-2 text-sm"><span>{d.guests.find(g=>g.id===r.guest_id)?.full_name??"Hóspede"} · {d.rooms.find(q=>q.id===r.room_id)?.name} · {r.check_in.split("-").reverse().join("/")}</span><strong>{brl(m.balance(r))}</strong></div>)}{pending===0&&<p className="text-sm text-muted-foreground">Nenhuma reserva com saldo pendente.</p>}</section>
