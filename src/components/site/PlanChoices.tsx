@@ -33,8 +33,9 @@ export function PlanChoices() {
       ]);
       if (status.error) throw status.error;
       if (entitlements.error) throw entitlements.error;
-      const rows = status.data as unknown as { service: string; access: string }[];
-      return { finance: rows.find(row => row.service === "finance")?.access, permanent: entitlements.data.some(row => row.service === "finance" && row.permanent) };
+      const map = status.data && typeof status.data === "object" && !Array.isArray(status.data) ? status.data : {};
+      const financeAccess = "finance" in map && typeof map.finance === "string" ? map.finance : undefined;
+      return { finance: financeAccess, permanent: entitlements.data.some(row => row.service === "finance" && row.permanent) };
     },
   });
   const alreadySubscribed = hasFinanceSubscription(access.data?.finance, access.data?.permanent ?? false);
