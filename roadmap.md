@@ -1,4 +1,6 @@
 # Contiva roadmap
+- [ ] Reformular início com tema claro neutro, três soluções equivalentes, navegação institucional e contatos oficiais.
+- [ ] Revisar Termos, Privacidade e Reembolso com fontes oficiais, vínculos antes do cadastro/contratação e diagnóstico sem alterar dados ou integrações.
 - [x] Auditar assinatura única: matriz dos quatro produtos sob RLS autenticada em banco descartável, URLs incompatíveis com sessão real e expiração simulada no navegador; totais de reservas e escritas financeiras reforçados, sem editar registros atuais nem publicar.
 - [x] Melhorar os três painéis: vendas, ticket médio, canais e curva ABC no Restaurante; resumo e prioridades em Finanças; chegadas e disponibilidade em Hospedagem. Proposta comercial ajustada à oferta somente de sistema; estoque, CMV, DRE e integrações não são anunciados como disponíveis.
 - [x] Separar assinaturas e permissões de Finanças, Restaurante e Hospedagem; regressões em banco descartável aprovadas e situação por serviço verificada com login real.
