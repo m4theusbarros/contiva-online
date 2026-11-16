@@ -69,7 +69,7 @@ function Hosp() {
   const d = q.data;
   const p = { d, org: orgId, reload };
   return (
-    <main className="mx-auto max-w-6xl space-y-4 p-4 sm:p-6">
+    <main className="business-surface mx-auto max-w-6xl space-y-4 p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div><p className="text-sm text-muted-foreground">Contiva Hospedagem</p><h1 className="text-2xl font-bold">{d.name}</h1></div>
         <div className="flex gap-2"><Button variant="outline" asChild><Link to="/empresas" search={{ tipo: "hospitality" }}>Minhas hospedagens</Link></Button><Button variant="outline" asChild><Link to="/conta">Minha conta</Link></Button></div>
