@@ -55,7 +55,7 @@ use the editor.
 - Shared browser exports use escaped CSV and cent-based bill splitting; account exports paginate under the caller's RLS. Why: avoid formula injection, lost cents and silently truncated downloads.
 - Phone home-screen support is manifest-only with no app-shell service worker; theme uses one browser preference shared with the finance iframe. Why: prevent stale previews while keeping consistent appearance.
 - Business plan pages are public siblings of the finance pricing route and link to typed company selection; no business checkout exists without an approved catalog. Why: keep financial subscriptions distinct from company offerings.
-- The pricing overview uses PlanChoices with shared plan calculations and the existing finance checkout; business actions retain typed company navigation. Why: compare offerings without inventing business payment flows.
+- All eight checkout prices use payment-catalog validation, signed bindings and webhook product matching; success polls persisted subscriptions. Why: only confirmed payments unlock their service.
 - Public service pages precede typed login; shared LegalLinks exposes documents before signup/payment. Why: selection grants no access and buyers can read conditions.
 - Entitlements use service_entitlements, not profile trial dates. Why: independent clocks.
 - manage_company audits owner archive and owner/manager rename; archive preserves rows and revokes operation. Why: safe removal.
