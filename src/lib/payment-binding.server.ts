@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { checkoutPriceSchema } from "./payment-catalog";
 
 const bindingSchema = z.object({
   userId: z.string().uuid(),
-  priceId: z.enum(["individual_monthly", "individual_yearly", "casal_monthly", "casal_yearly"]),
+  priceId: checkoutPriceSchema,
   environment: z.enum(["sandbox", "live"]),
 });
 export type PaymentBinding = z.infer<typeof bindingSchema>;

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { PaddleEnv } from "@/lib/paddle.server";
 import { creationDecision, subscriptionEvent } from "@/lib/payment-event";
+import { checkoutProduct } from "@/lib/payment-catalog";
 
 async function db() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -14,7 +15,7 @@ async function onCreated(input: unknown, env: PaddleEnv) {
   const binding = await verifyPaymentBinding(data.customData, getWebhookSecret(env));
   const userId = binding.userId;
   const { priceId, productId } = data;
-  const expectedProduct = binding.priceId.startsWith("casal_") ? "casal_plan" : "individual_plan";
+  const expectedProduct = checkoutProduct(binding.priceId);
   if (binding.environment !== env || binding.priceId !== priceId || productId !== expectedProduct) throw new Error("Invalid subscription catalog binding");
   const client = await db();
   const { data: existing, error: lookupError } = await client.from("subscriptions")

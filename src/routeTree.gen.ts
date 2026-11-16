@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CheckoutSucessoRouteImport } from './routes/checkout-sucesso'
 import { Route as FinancasRouteImport } from './routes/financas'
 import { Route as HospedagemRouteImport } from './routes/hospedagem'
 import { Route as McpRouteImport } from './routes/mcp'
@@ -52,6 +53,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutSucessoRoute = CheckoutSucessoRouteImport.update({
+  id: '/checkout-sucesso',
+  path: '/checkout-sucesso',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FinancasRoute = FinancasRouteImport.update({
@@ -199,6 +205,7 @@ const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/checkout-sucesso': typeof CheckoutSucessoRoute
   '/financas': typeof FinancasRoute
   '/hospedagem': typeof HospedagemRoute
   '/mcp': typeof McpRoute
@@ -230,6 +237,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/checkout-sucesso': typeof CheckoutSucessoRoute
   '/financas': typeof FinancasRoute
   '/hospedagem': typeof HospedagemRoute
   '/mcp': typeof McpRoute
@@ -263,6 +271,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/checkout-sucesso': typeof CheckoutSucessoRoute
   '/financas': typeof FinancasRoute
   '/hospedagem': typeof HospedagemRoute
   '/mcp': typeof McpRoute
@@ -296,6 +305,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/checkout-sucesso'
     | '/financas'
     | '/hospedagem'
     | '/mcp'
@@ -327,6 +337,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/checkout-sucesso'
     | '/financas'
     | '/hospedagem'
     | '/mcp'
@@ -359,6 +370,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/checkout-sucesso'
     | '/financas'
     | '/hospedagem'
     | '/mcp'
@@ -392,6 +404,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  CheckoutSucessoRoute: typeof CheckoutSucessoRoute
   FinancasRoute: typeof FinancasRoute
   HospedagemRoute: typeof HospedagemRoute
   McpRoute: typeof McpRoute
@@ -435,6 +448,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout-sucesso': {
+      id: '/checkout-sucesso'
+      path: '/checkout-sucesso'
+      fullPath: '/checkout-sucesso'
+      preLoaderRoute: typeof CheckoutSucessoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/financas': {
@@ -656,6 +676,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  CheckoutSucessoRoute: CheckoutSucessoRoute,
   FinancasRoute: FinancasRoute,
   HospedagemRoute: HospedagemRoute,
   McpRoute: McpRoute,

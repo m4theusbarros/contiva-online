@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { checkoutPriceSchema, checkoutProduct } from "./payment-catalog";
 
-const price = z.enum(["individual_monthly", "individual_yearly", "casal_monthly", "casal_yearly"]);
+const price = checkoutPriceSchema;
 const item = z.object({
   price: z.object({ importMeta: z.object({ externalId: price }) }),
-  product: z.object({ importMeta: z.object({ externalId: z.enum(["individual_plan", "casal_plan"]) }) }),
+  product: z.object({ importMeta: z.object({ externalId: z.enum(["individual_plan", "casal_plan", "restaurant_plan", "hospitality_plan"]) }) }),
 });
 const period = z.object({ startsAt: z.string().datetime({ offset: true }), endsAt: z.string().datetime({ offset: true }) });
 const schema = z.object({
@@ -23,7 +24,7 @@ export function subscriptionEvent(input: unknown) {
   if (!catalog) throw new Error("Missing subscription item");
   const priceId = catalog.price.importMeta.externalId;
   const productId = catalog.product.importMeta.externalId;
-  if (productId !== (priceId.startsWith("casal_") ? "casal_plan" : "individual_plan")) throw new Error("Invalid subscription catalog");
+  if (productId !== checkoutProduct(priceId)) throw new Error("Invalid subscription catalog");
   const p = data.currentBillingPeriod;
   if (p && Date.parse(p.endsAt) <= Date.parse(p.startsAt)) throw new Error("Invalid billing period");
   return { ...data, priceId, productId };

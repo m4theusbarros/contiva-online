@@ -1,4 +1,5 @@
 import { resolvePaddlePrice, prepareCheckout } from "@/utils/payments.functions";
+import { checkoutPriceSchema, checkoutService } from "./payment-catalog";
 
 const clientToken = import.meta.env["VITE_PAYMENTS_CLIENT_TOKEN"] as string | undefined;
 
@@ -16,7 +17,7 @@ export function getPaddleEnvironment(): "sandbox" | "live" {
 let ready: Promise<void> | null = null;
 export function initializePaddle() {
   if (ready) return ready;
-  if (!clientToken) return Promise.reject(new Error("VITE_PAYMENTS_CLIENT_TOKEN is not set"));
+  if (!clientToken) return Promise.reject(new Error("Pagamento indisponível neste ambiente."));
   ready = new Promise<void>((resolve, reject) => {
     const script = document.createElement("script");
     script.src = "https://cdn.paddle.com/paddle/v2/paddle.js";
@@ -40,7 +41,8 @@ export function getPaddlePriceId(priceId: string): Promise<string> {
 
 export async function openCheckout(o: { priceId: string; userId: string; email?: string | undefined }) {
   await initializePaddle();
-  const checkout = await prepareCheckout({ data: { priceId: o.priceId as "individual_monthly" | "individual_yearly" | "casal_monthly" | "casal_yearly" } });
+  const priceId = checkoutPriceSchema.parse(o.priceId);
+  const checkout = await prepareCheckout({ data: { priceId } });
   window.Paddle.Checkout.open({
     items: [{ priceId: checkout.priceId, quantity: 1 }],
     customer: o.email ? { email: o.email } : undefined,
@@ -48,7 +50,7 @@ export async function openCheckout(o: { priceId: string; userId: string; email?:
     settings: {
       displayMode: "overlay",
       locale: "pt",
-      successUrl: `${window.location.origin}/app?assinatura=ok`,
+      successUrl: `${window.location.origin}/checkout-sucesso?servico=${checkoutService(priceId)}`,
       allowLogout: false,
       variant: "one-page",
     },
