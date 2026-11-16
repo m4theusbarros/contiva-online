@@ -1,5 +1,6 @@
 # Contiva roadmap
-- [ ] Informar gasto atual de funcionamento da Contiva, separado dos créditos de construção.
+- [x] Orientado sobre hospedagem externa e Workers Paid; transferência Cloudflare não disponível aqui, não contratar antes de preparar destino.
+- [x] Informado consumo Cloud registrado 1,02 crédito; cenário de servidor contínuo 55,74 créditos/30 dias, sem prometer custo total ou em reais.
 - [ ] Concluir compras compartilhadas, validar horários/quartos/importação em celular e computador, claro/escuro; publicar após aprovação das verificações.
 - [ ] Compras no cartão com opção compartilhada para o casal; preservar total da fatura e divisão sem duplicação.
 - [ ] Mostrar confirmação após importação efetiva de extrato em Finanças, sem sucesso falso em cancelamento/duplicação.
