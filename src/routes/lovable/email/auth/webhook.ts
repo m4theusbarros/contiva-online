@@ -10,7 +10,7 @@ import { ReauthenticationEmail } from '@/lib/email-templates/reauthentication'
 
 // Configuration
 const SITE_NAME = "Contiva"
-const SENDER_DOMAIN = "contiva.online"
+const SENDER_DOMAIN = "notify.contiva.online"
 const ROOT_DOMAIN = "contiva.online"
 const FROM_DOMAIN = "contiva.online"
 const SITE_URL = `https://${ROOT_DOMAIN}`

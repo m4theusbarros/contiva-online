@@ -1,4 +1,6 @@
 # Contiva roadmap
+- [x] Corrigir domínio técnico de envio dos seis e-mails de acesso para notify.contiva.online; remetente visível noreply@contiva.online, modelos e português preservados. Prévias autorizadas dos seis modelos conferidas no celular/computador, claro/escuro, sem publicar.
+- [x] Verificar validação de notify.contiva.online: ativo e configuração de acesso concluída; SPF/MX/DMARC e servidores DNS corretos. DKIM não exposto pelas ferramentas disponíveis; nenhum registro faltante reportado. Não alterar DNS nem publicar; envio real não comprovado.
 - [x] Personalizar os seis e-mails de acesso com logomarca original, cores, rodapé e português; todos abertos pela prévia autorizada no celular/computador e temas claro/escuro, sem cortes e com logo carregada. Sem publicar. Remetente configurado como noreply@contiva.online; os botões de amostra chegam ao domínio ainda sem versão publicada, não comprovam confirmação real.
 - [x] Conferir salários isolados nos meses anterior/seguinte após sair e entrar no Individual e Casal, com dois usuários temporários e convite real; corrigida perda da última edição ao sair imediatamente. Quinze testes passaram; dados de clientes preservados, sem publicar.
 - [x] Liberar permanentemente os três serviços para a conta solicitada; três acessos permanentes conferidos na conta e em Finanças, sem alterar permissões de outras contas.
@@ -37,7 +39,7 @@
 - [x] Novas tabelas continuam vazias no projeto; IA segue desligada; nada publicado nem cobrança real ativada.
 
 ## Pendências externas
-- [ ] Confirmar domínio de envio: notify.contiva.online configurado e em verificação de DNS; acompanhar em Mais → E-mails (até 72 horas). Os seis modelos personalizados existentes foram preservados; envio pelo domínio próprio ainda não comprovado, sem publicar.
+- [ ] Comprovar envio real: notify.contiva.online ativo, seis e-mails com domínio técnico corrigido e modelos preservados; aguarda autorização para publicar e teste de envio. DKIM individual não exposto na consulta disponível; verificar detalhes em Mais → E-mails se necessário.
 - [ ] Identificação legal (CPF/endereço não residencial adequado), contratos/transferências, prazos de retenção, backups reais e aprovação operacional de reembolsos: dependem do responsável e validação jurídica/contábil.
 - [ ] Solicitante concluir recuperação da conta existente pelo e-mail enviado; nenhuma senha existente foi alterada nem conta duplicada criada.
 - [x] Login real, conta e painéis empresariais verificados na conta de teste fornecida ao usuário.
