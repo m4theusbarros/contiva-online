@@ -1,4 +1,6 @@
 # Contiva roadmap
+- [ ] Concluir conferência de identidade própria Google/Apple; listar credenciais, autorizações e retornos oficiais ainda necessários, sem publicar.
+- [ ] Testar contratação em sandbox dos quatro planos/oito preços, correção de impedimentos, liberação pós-pagamento e Casal incluindo Individual; não cobrar nem publicar.
 - [x] Detalhar estoque, fornecedores, fichas técnicas e CMV no cartão e detalhes do plano Restaurante/Gastronomia, início e apresentação; nove páginas verificadas em 390/1280px claro/escuro, sem IA visível.
 - [x] Desativar IA financeira: remover controles e ações do iframe/bridge, chamada do pai e textos públicos/jurídicos; endpoint legado recusa execução sem modelo. Teste de bloqueio passou; sem publicar.
 - [x] Gastronomia ampliada com rest_* tenant-scoped: insumos, fornecedores, entradas/perdas/ajustes, custo médio, fichas/rendimento, baixa atômica ao fechar e custo histórico por venda. Conta temporária cadastrou fornecedor/10kg a R$20/ficha 2kg para 10 porções e fechou 2 pratos a R$30: estoque 9,6kg, custo R$8, receita R$60, CMV13,33%, preservados após recarga; quatro abas nos dois temas e larguras sem erros. CMV cobre só novas vendas com ficha, não lucro nem retroatividade; dados antigos preservados, sem publicar.
