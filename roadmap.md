@@ -1,4 +1,5 @@
 # Contiva roadmap
+- [ ] Auditar assinatura única por serviço em URLs diretas, RLS e RPCs; corrigir desvios sem mudar registros atuais nem publicar.
 - [x] Separar assinaturas e permissões de Finanças, Restaurante e Hospedagem; regressões em banco descartável aprovadas e situação por serviço verificada com login real.
 - [x] Apresentação própria para cada serviço, incluindo Finanças sem redirecionar ao login; computador e celular verificados.
 - [x] Login com escolha entre Finanças, Restaurante e Hospedagem e destinos verificados na conta de teste.
