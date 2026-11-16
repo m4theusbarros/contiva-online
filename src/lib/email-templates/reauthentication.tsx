@@ -1,58 +1,13 @@
 import * as React from 'react'
+import { Text } from '@react-email/components'
+import { EmailLayout, emailStyles } from './layout'
 
-import {
-  Body,
-  Container,
-  Head,
-  Heading,
-  Html,
-  Preview,
-  Text,
-} from '@react-email/components'
-
-interface ReauthenticationEmailProps {
-  token: string
-}
-
+interface ReauthenticationEmailProps { token: string }
 export const ReauthenticationEmail = ({ token }: ReauthenticationEmailProps) => (
-  <Html lang="pt-BR" dir="ltr">
-    <Head />
-    <Preview>Your verification code</Preview>
-    <Body style={main}>
-      <Container style={container}>
-        <Heading style={h1}>Confirm reauthentication</Heading>
-        <Text style={text}>Use the code below to confirm your identity:</Text>
-        <Text style={codeStyle}>{token}</Text>
-        <Text style={footer}>
-          This code will expire shortly. If you didn't request this, you can
-          safely ignore this email.
-        </Text>
-      </Container>
-    </Body>
-  </Html>
+  <EmailLayout title="Confirme sua identidade" preview="Seu código de verificação da Contiva.">
+    <Text style={emailStyles.text}>Use o código abaixo para confirmar sua identidade e continuar a ação na sua conta.</Text>
+    <Text style={emailStyles.code}>{token}</Text>
+    <Text style={emailStyles.note}>Não compartilhe este código com ninguém. Se você não solicitou esta verificação, pode ignorar este e-mail.</Text>
+  </EmailLayout>
 )
-
 export default ReauthenticationEmail
-
-const main = { backgroundColor: '#ffffff', fontFamily: 'Arial, sans-serif' }
-const container = { padding: '20px 25px' }
-const h1 = {
-  fontSize: '22px',
-  fontWeight: 'bold' as const,
-  color: '#034a37',
-  margin: '0 0 20px',
-}
-const text = {
-  fontSize: '14px',
-  color: '#55575d',
-  lineHeight: '1.5',
-  margin: '0 0 25px',
-}
-const codeStyle = {
-  fontFamily: 'Courier, monospace',
-  fontSize: '22px',
-  fontWeight: 'bold' as const,
-  color: '#034a37',
-  margin: '0 0 30px',
-}
-const footer = { fontSize: '12px', color: '#999999', margin: '30px 0 0' }
