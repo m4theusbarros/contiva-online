@@ -13,6 +13,7 @@ import { Pricing } from "@/components/site/Pricing";
 import { toast } from "sonner";
 import { Mark } from "@/components/site/Logo";
 import { Button } from "@/components/ui/button";
+import { ServiceTrialButton } from "@/components/ServiceTrialButton";
 import { assertDocumentPath, assertRevision, documentRevision, documentWriteQueue, SyncConflict } from "@/lib/document-sync";
 
 export const Route = createFileRoute("/_authenticated/app")({
@@ -61,6 +62,11 @@ function AppPage() {
     },
     refetchInterval: (q) => (q.state.data === "paid" ? false : 8000),
   });
+  const entitlement = useQuery({ queryKey: ["finance-entitlement", uid], queryFn: async () => {
+    const result = await supabase.from("service_entitlements").select("permanent,trial_ends_at").eq("user_id", uid).eq("service", "finance").maybeSingle();
+    if (result.error) throw result.error;
+    return result.data;
+  } });
   const portal = useServerFn(customerPortal);
   async function openPortal() {
     try {
@@ -239,8 +245,8 @@ function AppPage() {
     };
   }, [uid, navigate, queryClient, runAi, authorized]);
 
-  const days = profile.data ? trialDaysLeft(profile.data.trial_ends_at) : null;
-  const onTrial = profile.data?.plan === "trial";
+  const days = entitlement.data?.trial_ends_at ? trialDaysLeft(entitlement.data.trial_ends_at) : null;
+  const onTrial = access.data === "trial";
 
   return (
     <div className="flex h-dvh flex-col bg-background">
@@ -255,7 +261,8 @@ function AppPage() {
             Planos
           </Link>
         )}
-        {paid && (
+        {entitlement.data?.permanent && <p>Acesso permanente · sem validade</p>}
+        {paid && !entitlement.data?.permanent && (
           <Button type="button" variant="glass" size="sm" onClick={() => void openPortal()}>
             Minha assinatura
           </Button>
@@ -276,10 +283,11 @@ function AppPage() {
       {expired ? (
         <div className="flex-1 overflow-auto grid-paper px-5 py-14">
           <div className="mx-auto max-w-2xl text-center">
-            <h1 className="text-3xl font-bold md:text-4xl">Seu teste grátis terminou</h1>
+            <h1 className="text-3xl font-bold md:text-4xl">{entitlement.data ? "Seu teste grátis terminou" : "Conheça Finanças"}</h1>
             <p className="mt-3 text-muted-foreground">
               Seus dados estão guardados. Escolha um plano para continuar usando a Contiva.
             </p>
+            {!entitlement.isPending && !entitlement.error && !entitlement.data && <div className="mt-5"><ServiceTrialButton service="finance" /></div>}
           </div>
           <div className="mt-10">
             <Pricing />

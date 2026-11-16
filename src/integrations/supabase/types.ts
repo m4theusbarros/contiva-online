@@ -1048,6 +1048,41 @@ export type Database = {
           },
         ]
       }
+      service_entitlements: {
+        Row: {
+          granted_at: string
+          permanent: boolean
+          service: string
+          trial_ends_at: string | null
+          trial_started_at: string | null
+          user_id: string
+        }
+        Insert: {
+          granted_at?: string
+          permanent?: boolean
+          service: string
+          trial_ends_at?: string | null
+          trial_started_at?: string | null
+          user_id: string
+        }
+        Update: {
+          granted_at?: string
+          permanent?: boolean
+          service?: string
+          trial_ends_at?: string | null
+          trial_started_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_entitlements_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscriptions: {
         Row: {
           cancel_at_period_end: boolean | null
@@ -1260,6 +1295,10 @@ export type Database = {
           _role: Database["public"]["Enums"]["org_role"]
           _user: string
         }
+        Returns: undefined
+      }
+      start_service_trial: {
+        Args: { _accepted: boolean; _service: string }
         Returns: undefined
       }
       sub_active: {

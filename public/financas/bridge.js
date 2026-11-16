@@ -9,11 +9,15 @@
     return new Promise(function (res, rej) {
       if (window.parent === window) return rej(new Error("no_parent"));
       var id = ++seq;
+      var retry = op === "user.id" ? setInterval(function () {
+        window.parent.postMessage({ __ctv: 1, t: "req", id: id, op: op, args: args || {} }, ORIGIN);
+      }, 1000) : null;
       var timeout = setTimeout(function () {
+        if (retry) clearInterval(retry);
         delete pend[id];
         rej(new Error("Tempo de resposta esgotado. Seus dados locais foram preservados."));
       }, 90000);
-      pend[id] = { res: res, rej: rej, timeout: timeout };
+      pend[id] = { res: res, rej: rej, timeout: timeout, retry: retry };
       window.parent.postMessage({ __ctv: 1, t: "req", id: id, op: op, args: args || {} }, ORIGIN);
     });
   }
@@ -26,6 +30,7 @@
       var p = pend[m.id];
       if (!p) return;
       clearTimeout(p.timeout);
+      if (p.retry) clearInterval(p.retry);
       delete pend[m.id];
       if (m.ok) p.res(m.value);
       else { var err = new Error(m.error || "erro"); err.code = m.code; p.rej(err); }
