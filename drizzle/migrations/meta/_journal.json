@@ -155,6 +155,13 @@
       "when": 1794867960156,
       "tag": "0021_company_employee_salaries",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1794868511435,
+      "tag": "0022_hospitality_reservation_times",
+      "breakpoints": true
     }
   ]
 }
