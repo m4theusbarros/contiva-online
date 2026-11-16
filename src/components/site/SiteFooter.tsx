@@ -1,49 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { LogoLight } from "./Logo";
-
+import { Instagram, Mail, ArrowUpRight } from "lucide-react";
+import { Logo } from "./Logo";
 export function SiteFooter() {
-  return (
-    <footer className="bg-deep text-deep-foreground">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div>
-          <LogoLight />
-          <p className="mt-4 max-w-xs text-sm text-deep-foreground/70">
-            Restaurante, Hospedagem e Finanças — a Contiva para sua empresa ou sua casa.
-          </p>
-        </div>
-        <div className="text-sm">
-          <p className="font-semibold">Produto</p>
-          <ul className="mt-3 space-y-2 text-deep-foreground/70">
-            <li><Link to="/financas" className="hover:text-deep-foreground">Finanças</Link></li>
-            <li><Link to="/restaurante" className="hover:text-deep-foreground">Restaurante</Link></li>
-            <li><Link to="/hospedagem" className="hover:text-deep-foreground">Hospedagem</Link></li>
-            <li><Link to="/planos" className="hover:text-deep-foreground">Planos</Link></li>
-            <li><Link to="/planos-restaurante" className="hover:text-deep-foreground">Plano Restaurante</Link></li>
-            <li><Link to="/planos-hospedagem" className="hover:text-deep-foreground">Plano Hospedagem</Link></li>
-            <li><a href="/#duvidas" className="hover:text-deep-foreground">Dúvidas</a></li>
-          </ul>
-        </div>
-        <div className="text-sm">
-          <p className="font-semibold">Conta</p>
-          <ul className="mt-3 space-y-2 text-deep-foreground/70">
-            <li><Link to="/auth" className="hover:text-deep-foreground">Entrar</Link></li>
-            <li><Link to="/auth" search={{ modo: "cadastro" }} className="hover:text-deep-foreground">Criar conta</Link></li>
-          </ul>
-        </div>
-        <div className="text-sm">
-          <p className="font-semibold">Legal</p>
-          <ul className="mt-3 space-y-2 text-deep-foreground/70">
-            <li><Link to="/termos" className="hover:text-deep-foreground">Termos de Uso</Link></li>
-            <li><Link to="/reembolso" className="hover:text-deep-foreground">Reembolso</Link></li>
-            <li><Link to="/privacidade" className="hover:text-deep-foreground">Privacidade</Link></li>
-          </ul>
-        </div>
-      </div>
-      <div className="border-t border-deep-foreground/10">
-        <p className="mx-auto max-w-6xl px-5 py-6 text-xs text-deep-foreground/50">
-          © {new Date().getFullYear()} Contiva · Matheus Barros. Todos os direitos reservados.
-        </p>
-      </div>
-    </footer>
-  );
+ return <footer className="site-surface border-t border-border"><div className="mx-auto grid max-w-6xl gap-9 px-5 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.2fr_1.2fr]"><div><Logo/><p className="mt-5 max-w-xs text-sm leading-relaxed text-muted-foreground">Tecnologia para suas finanças, sua hospedagem e sua gastronomia. Três soluções, diferentes necessidades.</p></div><div><h2 className="text-sm font-semibold">Soluções</h2><ul className="mt-5 space-y-3 text-sm text-muted-foreground"><li><Link to="/financas">Financeiro</Link></li><li><Link to="/hospedagem">Hospedagem</Link></li><li><Link to="/restaurante">Gastronomia</Link></li><li><Link to="/planos">Todos os planos</Link></li><li><Link to="/planos-restaurante">Plano Restaurante</Link></li><li><Link to="/planos-hospedagem">Plano Hospedagem</Link></li></ul></div><div><h2 className="text-sm font-semibold">Institucional</h2><ul className="mt-5 space-y-3 text-sm text-muted-foreground"><li><a href="/#sobre">Sobre a Contiva</a></li><li><Link to="/termos">Termos de Uso</Link></li><li><Link to="/privacidade">Política de Privacidade</Link></li><li><Link to="/reembolso">Política de Reembolso</Link></li></ul></div><div><h2 className="text-sm font-semibold">Fale conosco</h2><div className="mt-5 space-y-4 text-sm text-muted-foreground"><a href="mailto:contato@contiva.online?subject=Contato%20pelo%20site%20Contiva" className="flex items-center gap-2 break-all"><Mail size={16} className="shrink-0"/>contato@contiva.online</a><a href="https://www.instagram.com/contiva.online" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2"><Instagram size={16}/> @contiva.online <ArrowUpRight size={14}/></a><p className="text-xs leading-relaxed">Dúvidas, sugestões, feedback e oportunidades.</p></div></div></div><div className="border-t border-border"><div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 px-5 py-6 text-xs text-muted-foreground"><p>© {new Date().getFullYear()} Contiva · Matheus Barros.</p><p>Operada por pessoa física. Todos os direitos reservados.</p></div></div></footer>;
 }
