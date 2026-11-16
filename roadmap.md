@@ -1,5 +1,5 @@
 # Contiva roadmap
-- [x] Retomar consulta de segurança em 2026-11-16 19:07 UTC: resultado aprofundado novo ainda indisponível; ferramenta retorna último resultado de 2026-11-15, desatualizado, sem achados. Checagens básicas e 62 dependências atuais sem alertas; separar prévia corrigida da versão pública anterior. Sem reiniciar análise em andamento, publicar ou inventar correções.
+- [x] Retomar análise aprofundada: concluída em 2026-11-16 19:08 UTC sem achados nos três analisadores de código/MCP; snapshot marcado desatualizado frente às edições posteriores ao início. Checagens básicas e 62 dependências atuais sem alertas. Nenhum problema novo para corrigir; distinguir prévia corrigida de versão pública com dependências anteriores, sem publicar nem garantir ausência absoluta de riscos.
 - [x] Corrigir alertas altos/moderados nas dependências com overrides Bun: source-map-js 1.2.2, js-yaml 4.3.2, zod 4.6.7, seroval 1.6.11; nenhuma cópia vulnerável no lockfile, scan de 62 dependências sem vulnerabilidades conhecidas, 88 testes passaram e build OK. Conta autenticada nos dois temas/celular/computador e Finanças verificadas sem erros; webhook sem assinatura 401. Sem publicar ou alterar dados.
 - [x] Publicar versão corrigida com os seis modelos preservados: página pública HTTP 200, webhook sem assinatura HTTP 401 (não mais 404); recuperação real HTTP 200 e evento sent em 2026-11-16T19:01:46Z para o solicitante. Entrega e SPF/DKIM/DMARC não comprovados sem cabeçalhos recebidos.
 - [x] Responder à preocupação de segurança: checagem básica sem achados; dependências com alertas altos/moderados, sem evidência de invasão. Iniciada análise aprofundada; não afirmar proteção absoluta nem modificar dependências nesta revisão.
@@ -44,7 +44,8 @@
 - [x] Novas tabelas continuam vazias no projeto; IA segue desligada; nada publicado nem cobrança real ativada.
 
 ## Pendências externas
-- [ ] Concluir avaliação de segurança e corrigir eventuais achados: resultado da análise iniciada ainda indisponível (consulta de 19:07 UTC devolve somente análise antiga de 2026-11-15); depende do serviço de análise. Prévia sem alertas nas checagens básicas/dependências atuais; site público mantém versões anteriores até autorização de publicação. Não declarar segurança absoluta.
+- [x] Concluir avaliação aprofundada disponível: resultado de 19:08 UTC sem achados novos, mas snapshot não cobre integralmente a revisão mais recente; dependências atuais verificadas separadamente sem alertas. Não havia achados para marcar corrigidos ou ignorar.
+- [ ] Levar correções de dependências ao site público: depende de autorização para publicar; esta etapa não publicou. Versão pública mantém versões anteriores com alertas altos/moderados; revisão aprofundada não equivale a garantia absoluta de segurança.
 - [ ] Comprovar entrega e autenticação real: publicação autorizada e teste de envio solicitado; análise SPF/DKIM/DMARC depende dos cabeçalhos originais da mensagem recebida.
 - [ ] Identificação legal (CPF/endereço não residencial adequado), contratos/transferências, prazos de retenção, backups reais e aprovação operacional de reembolsos: dependem do responsável e validação jurídica/contábil.
 - [ ] Solicitante concluir recuperação da conta existente pelo e-mail enviado; nenhuma senha existente foi alterada nem conta duplicada criada.
