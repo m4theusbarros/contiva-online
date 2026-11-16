@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState, type ReactNode } from "react";
-import { Pencil, Wallet } from "lucide-react";
+import { Pencil, Wallet, LayoutGrid, CalendarDays, Calendar, BedDouble, Users, Sparkles, Receipt, BarChart3, Link2, Building2, CircleUser } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
