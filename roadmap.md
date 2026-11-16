@@ -1,4 +1,5 @@
 # Contiva roadmap
+- [ ] Conferir salários isolados em meses anteriores/seguintes no Individual e Casal após sair e entrar, usando conta temporária; corrigir falhas sem publicar.
 - [x] Liberar permanentemente os três serviços para a conta solicitada; três acessos permanentes conferidos na conta e em Finanças, sem alterar permissões de outras contas.
 - [x] Traduzir mensagens de senha e autenticação para português brasileiro; senha fraca e validação local verificadas no celular.
 - [x] Separar início e duração dos testes grátis por serviço; sete dias, não reinício, expiração e isolamento testados em base descartável; início explícito de Finanças verificado com conta temporária. Cadastro real de verificação foi recusado pelo domínio reservado, sem criar contas adicionais.
