@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { businessExpenses, pendingExpenses } from "@/lib/business-finance";
 import { CompanyLedger } from "@/components/CompanyLedger";
 import { HospitalityExtras } from "@/components/hospitality/HospitalityExtras";
 import { ServiceAccess } from "@/components/ServiceAccess";
@@ -46,13 +47,13 @@ function useHosp(org: string) {
   return useQuery({
     queryKey: ["hosp", org],
     queryFn: async () => {
-      const t = ["hosp_rooms", "hosp_rates", "hosp_guests", "hosp_reservations", "hosp_charges", "hosp_payments", "hosp_expenses", "hosp_tasks", "hosp_payment_corrections"];
+      const t = ["hosp_rooms", "hosp_rates", "hosp_guests", "hosp_reservations", "hosp_charges", "hosp_payments", "hosp_expenses", "hosp_tasks", "hosp_payment_corrections", "biz_entries"];
       const rs = await Promise.all([db.from("organizations").select("name").eq("id", org).single(), ...t.map((x) => db.from(x).select("*").eq("org_id", org))]);
-      const [o, rooms, rates, guests, res, charges, pays, exps, tasks, corrections] = rs;
+      const [o, rooms, rates, guests, res, charges, pays, exps, tasks, corrections, entries] = rs;
       const failed = rs.find((result, i) => i !== 3 && result.error);
       if (failed) throw failed.error;
       return { name: o.data.name as string, rooms: (rooms.data ?? []) as Row[], rates: (rates.data ?? []) as Row[], guests: (guests.data ?? []) as Row[], guestsHidden: !!guests.error,
-        res: (res.data ?? []) as Row[], charges: (charges.data ?? []) as Row[], pays: effectivePayments((pays.data ?? []) as Row[], corrections.data ?? []), payHistory: (pays.data ?? []) as Row[], corrections: (corrections.data ?? []) as Row[], exps: (exps.data ?? []) as Row[], tasks: (tasks.data ?? []) as Row[] };
+        res: (res.data ?? []) as Row[], charges: (charges.data ?? []) as Row[], pays: effectivePayments((pays.data ?? []) as Row[], corrections.data ?? []), payHistory: (pays.data ?? []) as Row[], corrections: (corrections.data ?? []) as Row[], entries: (entries.data ?? []) as Row[], exps: [...(exps.data ?? []), ...businessExpenses(entries.data ?? [])] as Row[], tasks: (tasks.data ?? []) as Row[] };
     },
   });
 }
@@ -384,6 +385,7 @@ function Limpeza({ d, org, reload }: P) {
 }
 
 function Financeiro({ d, org, reload }: P) {
+  const qc = useQueryClient();
   const [detail, setDetail] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [receivedOnly, setReceivedOnly] = useState(false);
@@ -397,6 +399,7 @@ function Financeiro({ d, org, reload }: P) {
   const exps = d.exps.filter((x) => inRange(x.spent_on, a, b)); const expT = exps.reduce((s, x) => s + Number(x.amount), 0);
   const resIn = d.res.filter((r) => r.status !== "cancelled" && inRange(r.check_in, a, b));
   const stay = resIn.reduce((s, r) => s + resTotal(r as never, 0), 0); const extra = resIn.reduce((s, r) => s + m.chargeBy(r.id), 0);
+  const bills = pendingExpenses(d.entries, a, b);
   const pending = d.res.filter((r) => r.status !== "cancelled").reduce((s, r) => s + Math.max(0, m.balance(r)), 0);
   const add = async () => { if (!(+e.amount > 0)) return; const { error } = await db.from("hosp_expenses").insert({ ...e, amount: +e.amount, org_id: org }); if (error) { toast.error(errMsg(error)); return; } toast.success("Despesa lançada."); setE({ ...e, description: "", amount: "" }); reload(); };
   return <div className="space-y-4">
@@ -414,6 +417,7 @@ function Financeiro({ d, org, reload }: P) {
       <Stat onClick={()=>{setDetail("Taxas de pagamento");setSelected(null);setReceivedOnly(false);}} l="Taxas de pagamento" v={brl(fees)} /><Stat onClick={()=>{setDetail("Despesas operacionais");setSelected(null);setReceivedOnly(false);}} l="Despesas operacionais" v={brl(expT)} />
       <Stat onClick={()=>{setDetail("A receber · todas as reservas");setSelected(null);setReceivedOnly(false);}} l="A receber · todas as reservas" v={brl(pending)} /><Stat onClick={()=>{setDetail("Resultado (caixa)");setSelected(null);setReceivedOnly(false);}} l="Resultado (caixa)" v={brl(recv - refunds - fees - expT)} />
     </div>
+    <section className="space-y-3 border-y border-border py-4"><h3 className="font-semibold">Contas a pagar · {brl(bills.reduce((s,e)=>s+Number(e.amount),0))}</h3>{bills.map(bill=><div key={bill.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-3"><div><p className="font-medium">{bill.description}</p><p className="text-sm text-muted-foreground">Pendente · Vencimento {bill.due_on.split("-").reverse().join("/")}</p></div><strong className="text-destructive">−{brl(Number(bill.amount))}</strong><Button onClick={async()=>{const method=prompt("Forma de pagamento:","Pix");if(method===null)return;const {error}=await db.rpc("biz_entry_status",{_id:bill.id,_status:"settled",_method:method});if(error){toast.error(errMsg(error));return;}toast.success("Pagamento confirmado.");await qc.invalidateQueries({queryKey:["business",org]});reload();}}>Confirmar pagamento</Button></div>)}{!bills.length&&<p className="text-sm text-muted-foreground">Nenhuma conta a pagar no período.</p>}</section>
     <p className="text-xs text-muted-foreground">O caixa conta só o dinheiro recebido; a receita por reserva mostra o que foi vendido. Um não soma no outro, então não há duplicidade.</p>
     <section className="space-y-2 border-y border-border py-4"><h3 className="font-semibold">Reservas com saldo a receber</h3>{d.res.filter(r=>r.status!=="cancelled"&&m.balance(r)>0).map(r=><div key={r.id} className="flex flex-wrap justify-between gap-2 text-sm"><span>{d.guests.find(g=>g.id===r.guest_id)?.full_name??"Hóspede"} · {d.rooms.find(q=>q.id===r.room_id)?.name} · {r.check_in.split("-").reverse().join("/")}</span><strong>{brl(m.balance(r))}</strong></div>)}{pending===0&&<p className="text-sm text-muted-foreground">Nenhuma reserva com saldo pendente.</p>}</section>
     <Card className="flex flex-wrap items-end gap-2 p-4"><h3 className="w-full font-semibold">Nova despesa</h3>

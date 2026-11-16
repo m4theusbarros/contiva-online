@@ -49,6 +49,7 @@ use the editor.
 - Business modules are scoped by `organizations` + `organization_members` (role enum); membership/role changes go only through security-definer functions that also write `audit_log`. Why: tenant isolation and auditable permissions.
 - Hospitality uses tenant-scoped `hosp_*`, DB overlap guards and role-checked RPCs; payment corrections atomically append reversal/replacement with an immutable mapping, excluded from operational totals. Why: preserve audit, concurrency and accurate fees.
 - CompanyLedger embeds tenant-scoped `biz_*` accounts/contacts in each business service; authenticated RPCs create/settle entries. Why: prevent forged status and cross-company links.
+- Financial views derive expenses from settled payables and show pending bills separately; never copy entries. Why: avoid duplicate costs and false cash outflows.
 - Team invitations store only SHA-256 token hashes and are single-use; membership changes lock the organization and preserve its last owner. Why: prevent invitation replay and role escalation.
 - Guest pre-check-in stores a separate single-use submission without overwriting the guest or marking arrival; public RPCs expose only reservation dates and company name. Why: minimize public data and keep arrival under staff control.
 - Room blocks and reservations lock the same room before overlap validation. Why: concurrent maintenance and reservations must not both succeed.
