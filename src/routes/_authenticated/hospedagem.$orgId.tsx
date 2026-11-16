@@ -168,15 +168,15 @@ function Reservas({ d, org, reload }: P) {
     <Card className="space-y-3 p-4"><h3 className="font-semibold">Nova reserva</h3>
       {d.rooms.length === 0 || d.guests.length === 0 ? <p className="text-sm text-muted-foreground">Cadastre primeiro um quarto e um hóspede.</p> : <>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Field l="Quarto"><Sel value={f.room_id} onChange={(e) => { setCustomRate(false); setF({ ...f, room_id: e.target.value, daily_rate: "" }); }}><option value="">Escolha</option>{d.rooms.map((r) => <option key={r.id} value={r.id}>{roomLabel(r)}</option>)}</Sel></Field>
-        <Field l="Hóspede"><Sel value={f.guest_id} onChange={(e) => setF({ ...f, guest_id: e.target.value })}><option value="">Escolha</option>{d.guests.map((g) => <option key={g.id} value={g.id}>{g.full_name}</option>)}</Sel></Field>
+        <Field l="Quarto"><Sel aria-label="Quarto" value={f.room_id} onChange={(e) => { setCustomRate(false); setF({ ...f, room_id: e.target.value, daily_rate: "" }); }}><option value="">Escolha</option>{d.rooms.map((r) => <option key={r.id} value={r.id}>{roomLabel(r)}</option>)}</Sel></Field>
+        <Field l="Hóspede"><Sel aria-label="Hóspede" value={f.guest_id} onChange={(e) => setF({ ...f, guest_id: e.target.value })}><option value="">Escolha</option>{d.guests.map((g) => <option key={g.id} value={g.id}>{g.full_name}</option>)}</Sel></Field>
         <Field l="Entrada"><Input type="date" value={f.check_in} onChange={(e) => setF({ ...f, check_in: e.target.value })} /></Field>
         <Field l="Saída"><Input type="date" value={f.check_out} onChange={(e) => setF({ ...f, check_out: e.target.value })} /></Field>
         <Field l="Horário de entrada"><Input type="time" value={f.check_in_time} onChange={e=>setF({...f,check_in_time:e.target.value})}/></Field>
         <Field l="Horário de saída"><Input type="time" value={f.check_out_time} onChange={e=>setF({...f,check_out_time:e.target.value})}/></Field>
         <Field l="Adultos"><Input type="number" min={1} value={f.adults} onChange={(e) => setF({ ...f, adults: +e.target.value })} /></Field>
         <Field l="Crianças"><Input type="number" min={0} value={f.children} onChange={(e) => setF({ ...f, children: +e.target.value })} /></Field>
-        <Field l="Diária (R$)"><Input readOnly={!customRate} type="number" min={0} step="0.01" value={f.room_id ? (f.daily_rate === "" ? rate : f.daily_rate) : ""} onChange={(e) => setF({ ...f, daily_rate: e.target.value })} /><Button type="button" variant="outline" size="sm" disabled={!f.room_id} onClick={()=>{setCustomRate(!customRate);setF({...f,daily_rate:""});}}>{customRate ? "Usar preço do quarto" : "Ajustar diária"}</Button></Field>
+        <Field l="Diária (R$)"><Input aria-label="Diária (R$)" readOnly={!customRate} type="number" min={0} step="0.01" value={f.room_id ? (f.daily_rate === "" ? rate : f.daily_rate) : ""} onChange={(e) => setF({ ...f, daily_rate: e.target.value })} /><Button type="button" variant="outline" size="sm" disabled={!f.room_id} onClick={()=>{setCustomRate(!customRate);setF({...f,daily_rate:""});}}>{customRate ? "Usar preço do quarto" : "Ajustar diária"}</Button></Field>
         <Field l="Desconto (R$)"><Input type="number" min={0} step="0.01" value={f.discount} onChange={(e) => setF({ ...f, discount: +e.target.value })} /></Field>
         <Field l="Taxas adicionais (R$)"><Input type="number" min={0} step="0.01" value={f.fees} onChange={(e) => setF({ ...f, fees: +e.target.value })} /></Field>
         <Field l="Forma de pagamento"><Input value={f.payment_method} onChange={(e) => setF({ ...f, payment_method: e.target.value })} placeholder="Pix, cartão…" /></Field>
@@ -245,12 +245,12 @@ function Conta({ r, d, org, reload }: P & { r: Row }) {
 
 function Calendario({ d }: P) {
   const [start, setStart] = useState(today()); const days = Array.from({ length: 14 }, (_, i) => addDays(start, i));
-  const at = (room: string, day: string) => d.res.find((r) => r.room_id === room && r.status !== "cancelled" && r.check_in <= day && r.check_out > day);
+  const at = (room: string, day: string) => d.res.filter((r) => r.room_id === room && r.status !== "cancelled" && `${r.check_in}T${r.check_in_time}` < `${addDays(day,1)}T00:00:00` && `${r.check_out}T${r.check_out_time}` > `${day}T00:00:00`).sort((a,b)=>`${a.check_in}T${a.check_in_time}`.localeCompare(`${b.check_in}T${b.check_in_time}`));
   const guest = (id: string) => d.guests.find((g) => g.id === id)?.full_name ?? "Reservado";
   return <Card className="space-y-2 overflow-x-auto p-3">
     <div className="flex items-center gap-2"><Button size="sm" variant="outline" onClick={() => setStart(addDays(start, -7))}>‹ Semana</Button><Input type="date" className="w-40" value={start} onChange={(e) => setStart(e.target.value)} /><Button size="sm" variant="outline" onClick={() => setStart(addDays(start, 7))}>Semana ›</Button></div>
     <table className="text-xs"><thead><tr><th className="p-1 text-left">Quarto</th>{days.map((x) => <th key={x} className="w-16 p-1">{x.slice(8)}/{x.slice(5, 7)}</th>)}</tr></thead>
-      <tbody>{d.rooms.map((rm) => <tr key={rm.id}><td className="whitespace-nowrap p-1 font-medium">{rm.name}</td>{days.map((x) => { const r = at(rm.id, x); return <td key={x} className="p-0.5"><div title={r ? guest(r.guest_id) : ""} className={`h-7 truncate rounded px-1 leading-7 ${r ? (r.status === "checked_in" ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground") : "bg-muted"}`}>{r && (r.check_in === x || x === start) ? guest(r.guest_id).split(" ")[0] : ""}</div></td>; })}</tr>)}</tbody></table>
+      <tbody>{d.rooms.map((rm) => <tr key={rm.id}><td className="whitespace-nowrap p-1 font-medium">{rm.name}</td>{days.map((x) => { const reservations = at(rm.id, x); return <td key={x} className="min-w-28 p-0.5 align-top">{reservations.length ? reservations.map(r=><div key={r.id} title={guest(r.guest_id)} className={`mb-1 rounded px-1 py-1 ${r.status === "checked_in" ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}><p>{guest(r.guest_id).split(" ")[0]}</p><p>{r.check_in === x ? (r.check_in_time??"14:00").slice(0,5) : "00:00"}–{r.check_out === x ? (r.check_out_time??"12:00").slice(0,5) : "24:00"}</p></div>) : <div className="h-7 rounded bg-muted" />}</td>; })}</tr>)}</tbody></table>
     <p className="text-xs text-muted-foreground">Verde escuro: hospedado agora · claro: reservado.</p>
   </Card>;
 }
@@ -372,7 +372,7 @@ function Limpeza({ d, org, reload }: P) {
   const tasks = [...d.tasks].sort((a, b) => (b.opened_at as string).localeCompare(a.opened_at));
   return <div className="space-y-4">
     <Card className="flex flex-wrap items-end gap-2 p-4">
-      <Field l="Quarto"><Sel value={f.room_id} onChange={(e) => setF({ ...f, room_id: e.target.value })}><option value="">Escolha</option>{d.rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Sel></Field>
+      <Field l="Quarto"><Sel aria-label="Quarto" value={f.room_id} onChange={(e) => setF({ ...f, room_id: e.target.value })}><option value="">Escolha</option>{d.rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Sel></Field>
       <Field l="Tipo"><Sel value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}><option value="cleaning">Limpeza</option><option value="maintenance">Manutenção</option></Sel></Field>
       <Field l="Responsável"><Input value={f.assignee} onChange={(e) => setF({ ...f, assignee: e.target.value })} /></Field>
       <Field l="Descrição"><Input value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>

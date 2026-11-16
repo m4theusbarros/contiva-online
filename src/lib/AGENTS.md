@@ -1,0 +1,1 @@
+- Reservation conflicts use half-open date/time intervals while maintenance blocks cover whole days. Why: allow sequential stays without weakening overlap protection.

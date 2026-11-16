@@ -1,0 +1,2 @@
+- Shared credit-card purchases preserve the full private invoice and one linked household expense; personal invoice totals exclude the shared portion. Why: avoid duplicate expenses while both partners see their shares.
+- Remove linked household expenses when deleting their private card purchase or installment plan. Why: prevent orphaned shared expenses.
