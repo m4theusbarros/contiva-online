@@ -1,137 +1,18 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalPage, LegalSection } from "@/components/site/LegalPage";
-
-export const Route = createFileRoute("/privacidade")({
-  staticData: { sitemap: true },
-  head: () => ({
-    meta: [
-      { title: "Política de Privacidade — Contiva" },
-      { name: "description", content: "Como o Contiva coleta, usa e protege seus dados pessoais." },
-      { property: "og:title", content: "Política de Privacidade — Contiva" },
-      { property: "og:description", content: "Como o Contiva coleta, usa e protege seus dados pessoais." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
-  component: PrivacidadePage,
-});
-
-function PrivacidadePage() {
-  return (
-    <LegalPage title="Política de Privacidade" updated="14 de novembro de 2026">
-      <LegalSection title="1. Controlador dos dados">
-        <p>
-          <strong>Matheus Barros</strong>, operador do Contiva, é o controlador dos seus dados
-          pessoais, nos termos da Lei Geral de Proteção de Dados (Lei nº 13.709/2018 — LGPD). Isso
-          significa que somos responsáveis por decidir como e por que seus dados são tratados.
-        </p>
-      </LegalSection>
-
-      <LegalSection title="2. Dados que coletamos">
-        <ul className="list-disc space-y-1 pl-5">
-          <li>
-            <strong>Conta:</strong> nome, e-mail e credenciais de acesso (senha armazenada de forma
-            criptografada);
-          </li>
-          <li>
-            <strong>Dados financeiros que você registra:</strong> salários, cartões, compras,
-            contas da casa, metas e faturas importadas;
-          </li>
-          <li>
-            <strong>Uso do serviço:</strong> interações com o aplicativo, registros técnicos e
-            identificadores de dispositivo, como endereço IP;
-          </li>
-          <li>
-            <strong>Comunicações:</strong> mensagens enviadas ao nosso suporte.
-          </li>
-        </ul>
-        <p>
-          Os dados de pagamento (número de cartão, por exemplo) são coletados e processados
-          diretamente pela Paddle, nossa Comerciante de Registro, e não ficam armazenados no
-          Contiva.
-        </p>
-      </LegalSection>
-
-      <LegalSection title="3. Para que usamos">
-        <ul className="list-disc space-y-1 pl-5">
-          <li>criar e gerenciar sua conta (execução de contrato);</li>
-          <li>fornecer e melhorar o serviço, incluindo a sincronização entre parceiros no plano Casal (execução de contrato);</li>
-          <li>segurança, prevenção a fraude e cumprimento de obrigações legais (interesse legítimo e obrigação legal);</li>
-          <li>atendimento ao usuário e comunicações sobre o serviço (execução de contrato e interesse legítimo);</li>
-          <li>envio de novidades e ofertas, quando você concordar (consentimento).</li>
-        </ul>
-      </LegalSection>
-
-      <LegalSection title="4. Com quem compartilhamos">
-        <ul className="list-disc space-y-1 pl-5">
-          <li>
-            <strong>Paddle (Comerciante de Registro):</strong> para venda do produto, gestão da
-            assinatura, processamento de pagamentos, impostos e faturamento;
-          </li>
-          <li>
-            <strong>Provedores de serviço:</strong> hospedagem, infraestrutura de banco de dados e
-            ferramentas de análise, que tratam dados apenas seguindo nossas instruções;
-          </li>
-          <li>
-            <strong>Autoridades:</strong> quando exigido por lei ou ordem judicial.
-          </li>
-        </ul>
-        <p>Não vendemos seus dados pessoais a ninguém.</p>
-      </LegalSection>
-
-      <LegalSection title="5. Transferências internacionais">
-        <p>
-          Alguns dos nossos provedores ficam fora do Brasil. Nesses casos, adotamos salvaguardas
-          adequadas, como cláusulas contratuais padrão, para garantir um nível de proteção
-          compatível com a LGPD.
-        </p>
-      </LegalSection>
-
-      <LegalSection title="6. Retenção">
-        <p>
-          Guardamos seus dados enquanto sua conta estiver ativa e pelo tempo necessário para
-          cumprir obrigações legais. Quando não forem mais necessários, os dados são excluídos ou
-          anonimizados. Você pode pedir a exclusão da conta a qualquer momento.
-        </p>
-      </LegalSection>
-
-      <LegalSection title="7. Seus direitos">
-        <p>Pela LGPD, você pode, a qualquer momento:</p>
-        <ul className="list-disc space-y-1 pl-5">
-          <li>confirmar a existência de tratamento e acessar seus dados;</li>
-          <li>corrigir dados incompletos, inexatos ou desatualizados;</li>
-          <li>pedir a anonimização, o bloqueio ou a eliminação de dados desnecessários;</li>
-          <li>pedir a portabilidade dos seus dados;</li>
-          <li>revogar consentimentos e se opor a tratamentos;</li>
-          <li>apresentar reclamação à Autoridade Nacional de Proteção de Dados (ANPD).</li>
-        </ul>
-        <p>
-          Para exercer esses direitos, fale com a gente pelo e-mail de suporte informado no
-          aplicativo. Respondemos em até 15 dias, conforme a legislação.
-        </p>
-      </LegalSection>
-
-      <LegalSection title="8. Segurança">
-        <p>
-          Adotamos medidas técnicas e organizacionais adequadas, como criptografia em trânsito,
-          controle de acesso e regras de isolamento de dados por usuário, para proteger suas
-          informações contra acesso não autorizado, perda ou alteração.
-        </p>
-      </LegalSection>
-
-      <LegalSection title="9. Cookies">
-        <p>
-          Usamos apenas cookies e armazenamento local estritamente necessários para manter sua
-          sessão e suas preferências. Não usamos cookies de publicidade de terceiros.
-        </p>
-      </LegalSection>
-
-      <LegalSection title="10. Alterações">
-        <p>
-          Podemos atualizar esta política periodicamente. Avisaremos sobre mudanças relevantes pelo
-          aplicativo ou por e-mail antes de elas entrarem em vigor.
-        </p>
-      </LegalSection>
-    </LegalPage>
-  );
-}
+export const Route=createFileRoute("/privacidade")({staticData:{sitemap:true},head:()=>({meta:[{title:"Política de Privacidade — Contiva"},{name:"description",content:"Dados pessoais, compartilhamento Casal, armazenamento local, fornecedores e direitos na plataforma Contiva, operada por Matheus Barros."},{property:"og:title",content:"Política de Privacidade — Contiva"},{property:"og:description",content:"Como seus dados são tratados e como exercer seus direitos na Contiva."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary"}]}),component:Privacy});
+function Privacy(){return <LegalPage title="Política de Privacidade" updated="16 de novembro de 2026 · versão 2026-11-16">
+<LegalSection title="1. Controlador e contato"><p>CONTIVA é o nome comercial da plataforma operada por <strong>Matheus Barros, pessoa física</strong>, sem pessoa jurídica constituída. Matheus é controlador dos dados pessoais quando decide as finalidades e os meios de tratamento na plataforma. Pedidos de privacidade: <a className="underline" href="mailto:contato@contiva.online">contato@contiva.online</a>.</p><p>CPF e endereço físico não foram informados e constituem pendências de identificação. Para dados de hóspedes e colaboradores inseridos por estabelecimentos, os papéis de controlador e operador dependem de quem decide cada tratamento; os contratos e as instruções do estabelecimento precisam ser formalizados. Esta política não presume que Matheus seja o único controlador de todos esses registros.</p></LegalSection>
+<LegalSection title="2. Categorias de dados"><p><strong>Cadastro e autenticação:</strong> nome, e-mail, identidade da conta, informação de provedor de login, sessão e prazo de teste. A senha é enviada ao provedor de autenticação para validação; não é armazenada nas tabelas de perfil ou financeiras do aplicativo. O algoritmo e os parâmetros de armazenamento da senha na infraestrutura não foram verificados nesta revisão; não afirmamos que ela seja armazenada como texto nem descrevemos como criptografia reversível.</p><p><strong>Finanças:</strong> rendas, despesas, contas, categorias, metas, dados descritivos de cartões, limites, faturas, compras e parcelas, reembolsos, reservas e arquivos OFX/CSV importados. Imagens escolhidas para representar cartões ou perfil podem ser armazenadas no documento de dados; evite dados completos de pagamento ou conteúdo desnecessário.</p><p><strong>Serviços empresariais:</strong> empresa e equipe, papéis, cardápio, mesas, pedidos e vendas; em Hospedagem, quartos, reservas, nome, documento, contato, endereço, nascimento e preferências de hóspedes, consumos, recebimentos, despesas e tarefas. Campos de notas podem conter informação pessoal; só registre o necessário e com base legítima. Dados sensíveis exigem análise específica e não devem ser inseridos indiscriminadamente.</p><p><strong>Pagamento e contato:</strong> informações de assinatura, produto, preço, situação, identificadores de cliente e eventos de cobrança, além das mensagens enviadas ao contato oficial. O cartão utilizado para contratar é coletado pela Paddle, não por um formulário de pagamento da Contiva.</p><p><strong>Dados técnicos:</strong> sessão, eventos de erro e registros de acesso que podem envolver IP, navegador, dispositivo e data/hora nos serviços de infraestrutura. Isso é distinto das estatísticas sem identificação descritas abaixo.</p></LegalSection>
+<LegalSection title="3. Finalidades e bases legais"><ul className="list-disc space-y-2 pl-5"><li>Cadastro, autenticação, assinatura, sincronização e funcionalidades solicitadas: execução do contrato ou procedimentos preliminares a pedido do titular, nos termos do art. 7º, V, da LGPD.</li><li>Atendimento sobre uso e contratação: execução de contrato; registro e defesa em disputas: exercício regular de direitos, conforme o art. 7º, VI.</li><li>Informação fiscal e registros exigidos por lei: cumprimento de obrigação legal ou regulatória, na extensão efetivamente aplicável, art. 7º, II.</li><li>Segurança e prevenção de uso indevido: interesse legítimo quando cabível, com avaliação de necessidade, proporcionalidade e proteção dos direitos, art. 7º, IX; obrigações legais quando existentes.</li><li>Operação de documentos compartilhados e registros empresariais: finalidade do serviço solicitado, com a base adequada ao titular e à relação; o usuário que insere dados de terceiros deve verificar sua legitimidade.</li></ul><p>Não foi identificado envio de campanhas publicitárias pelo aplicativo. Um futuro tratamento que dependa de consentimento deverá ser explicado e permitir escolha e revogação; não o consideramos autorizado apenas por leitura desta política. O inventário documental das bases e a avaliação de interesse legítimo permanecem pendentes.</p></LegalSection>
+<LegalSection title="4. Compartilhamento no plano Casal"><p>Cada integrante usa sua própria conta. A entrada na casa ocorre por convite. O documento compartilhado contém contas da casa, metas, nomes de perfil e rendas dos integrantes usadas na divisão proporcional. Portanto, <strong>o parceiro pode ver a renda utilizada na divisão</strong>, não apenas o total de despesas da casa.</p><p>Os documentos privados contêm cartões, compras pessoais, despesas não marcadas como da casa, reembolsos, orçamento por categoria, reservas e registros privados de aportes. Não são disponibilizados ao parceiro pelo compartilhamento da casa. Nome de perfil pode ser consultado por um integrante da mesma casa. O controle de acesso está implementado por conta e vínculo e foi verificado em testes; isso não representa garantia absoluta contra incidentes.</p><p>Compartilhe apenas dados que pretende tornar acessíveis. Um participante pode exportar ou copiar o que já foi legitimamente compartilhado; a plataforma não consegue apagar cópias externas. Para encerramento do vínculo ou pedidos que afetem dados de ambos, contacte o responsável. A análise deve preservar direitos dos demais titulares.</p></LegalSection>
+<LegalSection title="5. Importação e inteligência artificial"><p>Arquivos financeiros OFX e CSV são lidos e interpretados no navegador, com parser local. Os lançamentos selecionados passam a integrar os documentos sincronizados; não foi identificado envio do arquivo a um serviço externo de interpretação financeira. A infraestrutura recebe os registros gravados, não apenas os números de totais.</p><p>O assistente de IA está desativado no código atual; o processamento é interrompido antes de chamar um modelo. Não há envio de prompts financeiros a um modelo pelo assistente nesta configuração. Existe integração preparada para um serviço de IA, mas uma eventual ativação exigirá atualizar a informação sobre finalidade, dados enviados, fornecedor, bases e riscos. Não prometemos que qualquer fornecedor externo jamais use dados para treinamento sem verificar suas condições.</p></LegalSection>
+<LegalSection title="6. Provedores e destinatários"><p><strong>Lovable Cloud e infraestrutura de hospedagem:</strong> autenticação, armazenamento dos registros, entrega de páginas e execução do aplicativo. Os fornecedores envolvidos podem acessar dados na medida necessária ao serviço e de seus contratos. A relação nominal completa de subprocessadores, países e prazos dos registros técnicos ainda precisa ser validada.</p><p><strong>Paddle:</strong> comerciante de registro para compras, dados do comprador e pagamento, gestão de assinatura, atendimento de cobrança e devoluções segundo seus próprios termos e sua <a className="underline" href="https://www.paddle.com/legal/privacy" target="_blank" rel="noopener noreferrer">política de privacidade</a>. Não recebe por este fluxo o extrato pessoal ou o conteúdo completo dos registros financeiros. Não tratamos a Paddle simplesmente como operador subordinado para todos os seus tratamentos.</p><p><strong>Google e Lovable:</strong> recebem as informações necessárias se você escolher seus respectivos meios de login. <strong>Google Fonts:</strong> o navegador carrega fontes de servidores Google e transmite dados técnicos da requisição. <strong>E-mail e Instagram:</strong> ao escrever ou abrir o perfil, esses canais tratam a comunicação e dados conforme suas próprias condições; não há feed de Instagram incorporado ao site.</p><p>Podemos fornecer dados a autoridades mediante obrigação válida ou para exercício regular de direitos, de modo proporcional. Não há mecanismo de venda de registros pessoais identificado no projeto.</p></LegalSection>
+<LegalSection title="7. Estatísticas de visitantes e erros"><p>No site publicado, a medição da Lovable está habilitada para páginas e cliques. Sem um mecanismo de consentimento conectado, os cliques e interações abrangidos são registrados para todos os visitantes. Visitas às páginas, tempo de permanência, desempenho e erros também são registrados para todos os visitantes, sem cookies e sem identificar pessoas; a prévia do editor não entra nessas estatísticas.</p><p>Essa medição não armazena nada no dispositivo do visitante, não conserva endereços IP e não reconhece quem retorna. Registra páginas visitadas, origem da visita, país, navegador, sistema operacional, tipo de dispositivo, tempo de permanência, rapidez das páginas, erros e cliques em botões e links. O aplicativo também comunica exceções de execução para diagnóstico; não foi identificada emissão de outros eventos personalizados de uso financeiro.</p><p>Os dados detalhados são mantidos por noventa dias e os resumos diários por um ano. A Lovable coleta esses dados para nós. A <a className="underline" href="https://lovable.dev/privacy" target="_blank" rel="noopener noreferrer">política de privacidade da Lovable</a> explica como ela os trata. Isso não significa que o aplicativo inteiro não armazene dados: cadastro, sessões e registros financeiros têm armazenamento próprio.</p></LegalSection>
+<LegalSection title="8. Cookies, cache e armazenamento local"><p>O navegador armazena a sessão de acesso, a preferência de tema e cache financeiro identificado por conta (chave ctv_ com identificador do usuário). O destino após login utiliza armazenamento de sessão. Esse cache pode conter dados financeiros; não há criptografia local adicional comprovada. Em aparelho compartilhado, encerre a sessão e evite deixar registros no navegador de terceiros.</p><p>A limpeza e a expiração efetiva de todas as cópias locais ao sair não estão comprovadas. Não há cache offline por service worker do aplicativo. A autenticação e o checkout externo podem utilizar mecanismos de sessão próprios dos fornecedores; um inventário integral dos cookies do checkout real permanece pendente. Não foram identificados pixels de publicidade no código inspecionado.</p></LegalSection>
+<LegalSection title="9. Transferências internacionais"><p>Provedores de autenticação, infraestrutura, fontes e pagamentos podem processar dados fora do Brasil. As bases para o tratamento e os mecanismos que autorizam transferências internacionais são assuntos distintos. A LGPD e a regulamentação da ANPD exigem avaliar o mecanismo adequado conforme o destino e a relação contratual.</p><p>Não foi comprovada nesta revisão a incorporação das cláusulas-padrão brasileiras nem outro mecanismo específico em todos os contratos, tampouco a região efetiva de cada tratamento. Países, subprocessadores e fundamento de cada transferência constituem pendência de validação; não afirmamos que cláusulas ou salvaguardas específicas já estejam formalizadas.</p></LegalSection>
+<LegalSection title="10. Retenção, exportação e exclusão"><p>Registros operacionais são mantidos enquanto necessários à conta, ao serviço solicitado, ao atendimento de obrigações legais e ao exercício regular de direitos. Encerrar o teste ou cancelar uma assinatura não apaga automaticamente os registros. Uma tabela completa de prazos e rotinas de eliminação não está implantada ou comprovada nesta revisão.</p><p>Você pode usar Minha conta → Baixar meus dados para exportar registros acessíveis. Se o fim do acesso impedir consulta, solicite a cópia pelo contato oficial. Não há botão de exclusão integral da identidade no aplicativo. A função de limpar dados privados nas Finanças elimina parte do conteúdo privado, não toda a conta, assinatura ou documentos da casa. Pedidos de eliminação devem ser encaminhados a contato@contiva.online.</p><p>Dados podem ser conservados nas hipóteses do art. 16 da LGPD ou por necessidade legítima devidamente avaliada, sem conservação indiscriminada. O art. 15 do Marco Civil prevê guarda de registros de acesso por seis meses para determinados provedores constituídos como pessoa jurídica; sua incidência na atual operação por pessoa física requer análise jurídica e não é apresentada como obrigação automaticamente comprovada.</p><p>A existência, os horários e a recuperação dos backups deste projeto não foram verificados. Não prometemos restauração, prazo de recuperação ou eliminação imediata de todas as cópias. O responsável deve validar as rotinas de retenção e recuperação antes de apresentar garantias adicionais.</p></LegalSection>
+<LegalSection title="11. Direitos dos titulares"><p>Você pode pedir confirmação do tratamento e acesso, correção, anonimização, bloqueio ou eliminação de dados desnecessários ou tratados irregularmente, portabilidade conforme a regulamentação, informação sobre compartilhamento, revogação de consentimento e oposição quando legalmente cabível. Pode solicitar revisão de decisões exclusivamente automatizadas que afetem seus interesses, quando existirem, e apresentar reclamação à ANPD ou aos órgãos competentes.</p><p>Envie o pedido a contato@contiva.online. A confirmação ou acesso simplificado deve ser providenciado imediatamente, e a declaração completa de acesso em até quinze dias, nos termos do art. 19 da LGPD; esse prazo não é regra única para todas as solicitações. Verificação de identidade será proporcional. Eventual impedimento ou conservação obrigatória deverá ser explicado, sem cobrança indevida ou exigência de assinatura ativa para exercer direitos legais.</p></LegalSection>
+<LegalSection title="12. Segurança e incidentes"><p>Há autenticação, políticas de acesso por usuário e empresa, regras de assinatura e operações restritas. Os convites são verificados para vincular integrantes; dados de pagamento do checkout são tratados pela Paddle. Não afirmamos certificação, criptografia em repouso específica ou backups testados. No ambiente local, a comunicação de teste não demonstra a proteção integral do serviço publicado.</p><p>Diante de incidente, o responsável deve conter e avaliar a ocorrência, documentar os fatos e comunicar titulares e ANPD quando houver risco ou dano relevante, conforme a LGPD e os prazos da regulamentação aplicável. Um plano formal de resposta, responsáveis e procedimentos internos de comunicação ainda precisam ser estabelecidos e verificados. Relate suspeitas ao contato oficial sem transmitir senhas.</p></LegalSection>
+<LegalSection title="13. Atualizações e referências"><p>Alterações relevantes devem ser informadas antes de produzir efeitos; novas finalidades ou escolhas que exijam consentimento precisam de mecanismo apropriado, não de consentimento presumido. Data e versão constam nesta página.</p><p><a className="underline" href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm">LGPD</a> · <a className="underline" href="https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l12965.htm">Marco Civil</a> · <a className="underline" href="https://www.gov.br/anpd/pt-br/acesso-a-informacao/institucional/atos-normativos/regulamentacoes_anpd/resolucao-cd-anpd-no-19-de-23-de-agosto-de-2024">Regulamento de transferências internacionais da ANPD</a>. Veja também os <Link className="underline" to="/termos">Termos de Uso</Link>. Esta política informa a operação verificada e suas pendências; não certifica conformidade jurídica absoluta.</p></LegalSection>
+</LegalPage>}

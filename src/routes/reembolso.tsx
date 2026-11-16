@@ -1,60 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalPage, LegalSection } from "@/components/site/LegalPage";
-
-export const Route = createFileRoute("/reembolso")({
-  staticData: { sitemap: true },
-  head: () => ({
-    meta: [
-      { title: "Política de Reembolso — Contiva" },
-      { name: "description", content: "Política de reembolso da plataforma Contiva." },
-      { property: "og:title", content: "Política de Reembolso — Contiva" },
-      { property: "og:description", content: "Política de reembolso da plataforma Contiva." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
-  component: ReembolsoPage,
-});
-
-function ReembolsoPage() {
-  return (
-    <LegalPage title="Política de Reembolso" updated="14 de novembro de 2026">
-      <LegalSection title="Garantia de 30 dias">
-        <p>
-          Oferecemos garantia de reembolso de <strong>30 dias</strong>. Se você não ficar
-          satisfeito com o Contiva, pode pedir o reembolso integral em até 30 dias a contar da data
-          da compra, sem precisar justificar.
-        </p>
-      </LegalSection>
-
-      <LegalSection title="Como pedir">
-        <p>
-          Os reembolsos são processados pelo nosso parceiro de pagamentos, a Paddle. Para
-          solicitar, acesse{" "}
-          <a href="https://paddle.net" target="_blank" rel="noreferrer" className="text-primary underline">
-            paddle.net
-          </a>{" "}
-          e informe o e-mail usado na compra, ou fale com a gente pelo e-mail de suporte informado
-          no aplicativo que encaminhamos o pedido para você.
-        </p>
-      </LegalSection>
-
-      <LegalSection title="Renovações">
-        <p>
-          Assinaturas se renovam automaticamente. Se você não queria renovar, também pode pedir
-          reembolso da renovação dentro do prazo de 30 dias. Para evitar a próxima cobrança,
-          cancele a assinatura antes da data de renovação pelo botão "Minha assinatura" no
-          aplicativo.
-        </p>
-      </LegalSection>
-
-      <LegalSection title="Prazo de devolução">
-        <p>
-          Depois de aprovado, o valor é devolvido pelo mesmo meio de pagamento usado na compra. O
-          prazo para aparecer na sua fatura ou conta depende da operadora do cartão ou do banco,
-          geralmente entre 5 e 10 dias úteis.
-        </p>
-      </LegalSection>
-    </LegalPage>
-  );
-}
+export const Route=createFileRoute("/reembolso")({staticData:{sitemap:true},head:()=>({meta:[{title:"Política de Reembolso — Contiva"},{name:"description",content:"Arrependimento legal e garantia adicional de 30 dias da Contiva: solicitação, renovações, cancelamento e processamento pela Paddle."},{property:"og:title",content:"Política de Reembolso — Contiva"},{property:"og:description",content:"Seus direitos, garantia de 30 dias e como solicitar cancelamento ou devolução."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary"}]}),component:ReembolsoPage});
+function ReembolsoPage(){return <LegalPage title="Política de Reembolso" updated="16 de novembro de 2026 · versão 2026-11-16"><LegalSection title="1. Responsável e abrangência"><p>A Contiva é operada por Matheus Barros, pessoa física, sem pessoa jurídica constituída. Contato: <a className="underline" href="mailto:contato@contiva.online">contato@contiva.online</a>. Esta política se aplica às compras dos serviços Contiva e complementa os <Link className="underline" to="/termos">Termos de Uso</Link>, sem reduzir direitos legais. A cobrança empresarial ainda não está ativa.</p></LegalSection>
+<LegalSection title="2. Direito legal de arrependimento — sete dias"><p>Quando aplicável à contratação à distância, o art. 49 do Código de Defesa do Consumidor garante o direito de desistir em até sete dias a contar da assinatura ou do recebimento do produto ou serviço, com devolução dos valores pagos. O exercício não exige justificativa, pagamento de multa ou conclusão de um teste de uso.</p><p>O início do uso não é tratado aqui como renúncia automática a esse direito. A garantia comercial abaixo não o substitui, não altera seu marco legal nem limita direitos relacionados a falha, cobrança indevida ou descumprimento da oferta. A incidência do CDC em contratações empresariais depende das circunstâncias; a garantia comercial também é oferecida a esses compradores.</p></LegalSection>
+<LegalSection title="3. Garantia comercial adicional — trinta dias"><p>A Contiva oferece reembolso integral, sem necessidade de justificar insatisfação, solicitado em até <strong>trinta dias corridos a partir da cobrança</strong>. A garantia abrange a primeira compra e cada renovação mensal ou anual. Não há exigência de que o pedido seja feito apenas pelo aplicativo nem de que você deixe de usar o serviço antes de solicitar.</p><p>A política pública da Paddle reconhece direitos adicionais concedidos pelo fornecedor e os direitos obrigatórios do consumidor. A garantia é compromisso comercial da Contiva, não uma promessa de aprovação automática do processador. Matheus deve encaminhar e acompanhar os pedidos cobertos. Condições particulares da conta de vendedor e o fluxo operacional de aprovação ainda precisam de confirmação antes de cobranças reais.</p></LegalSection>
+<LegalSection title="4. Como solicitar"><p>Envie uma mensagem para contato@contiva.online com o e-mail usado na compra e, se disponível, identificação do pedido e data da cobrança. Você também pode solicitar pelo atendimento da Paddle em <a className="underline" href="https://paddle.net" target="_blank" rel="noopener noreferrer">paddle.net</a>. A ausência do número do pedido não impede o recebimento da solicitação; ajudaremos a localizá-lo.</p><p>Não envie senha, cartão completo ou código de segurança. Uma verificação proporcional da identidade poderá ser necessária para evitar devolução a terceiro, sem criar obstáculo indevido ao direito. O pedido será registrado no atendimento e encaminhado ao processador. No atendimento de comércio eletrônico, quando aplicável, a resposta deve observar o prazo regulamentar de até cinco dias; a confirmação do pedido não se confunde com o prazo bancário do crédito.</p></LegalSection>
+<LegalSection title="5. Renovações e cancelamento"><p>Assinaturas pagas renovam automaticamente. Para evitar a próxima cobrança, cancele antes da renovação em Minha conta → Gerenciar ou cancelar assinatura, pelo portal no e-mail da Paddle ou pelo contato oficial. Se o portal falhar, solicite pelo e-mail ou paddle.net.</p><p>Cancelar a renovação, em regra, mantém o acesso até o final do período já pago e não gera por si só reembolso automático. Pedidos de devolução são avaliados pela garantia de trinta dias e pelos direitos legais. Após reembolso integral, o acesso referente à cobrança devolvida poderá cessar. Excluir ou abandonar a conta não cancela automaticamente a assinatura.</p></LegalSection>
+<LegalSection title="6. Processamento e devolução"><p>A Paddle atua como Merchant of Record para os pedidos que processa e executa a devolução, normalmente pelo meio original, conforme seus termos e as regras do meio de pagamento. O crédito efetivo depende da instituição financeira; a estimativa usual de cinco a dez dias úteis após o processamento não é garantia de prazo bancário nem substitui a restituição devida por lei.</p><p>Se o crédito não aparecer, contacte a Contiva ou a Paddle com o comprovante do pedido para acompanhamento. Não há taxa administrativa de reembolso cobrada pela Contiva. Eventuais diferenças de moeda, lançamento na fatura e procedimentos do meio de pagamento devem ser esclarecidos pelo processador, sem afastar a restituição integral quando legalmente devida.</p></LegalSection>
+<LegalSection title="7. Direitos preservados e fontes"><p>Fora da garantia comercial, permanecem os direitos decorrentes de cobrança indevida, defeito, descumprimento da oferta e demais hipóteses legais. Não exigimos desistência de reclamação administrativa, contestação ou ação judicial como condição de atendimento.</p><p><a className="underline" href="https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm">CDC, arts. 49 e 51</a> · <a className="underline" href="https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/decreto/d7962.htm">Decreto nº 7.962/2013</a> · <a className="underline" href="https://www.paddle.com/legal/refund-policy" target="_blank" rel="noopener noreferrer">Política de Reembolso da Paddle</a> · <a className="underline" href="https://www.paddle.com/legal/buyer-terms" target="_blank" rel="noopener noreferrer">Termos do Comprador da Paddle</a>.</p></LegalSection></LegalPage>}

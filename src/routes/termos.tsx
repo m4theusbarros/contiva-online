@@ -1,154 +1,20 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalPage, LegalSection } from "@/components/site/LegalPage";
-
-export const Route = createFileRoute("/termos")({
-  staticData: { sitemap: true },
-  head: () => ({
-    meta: [
-      { title: "Termos de Uso — Contiva" },
-      { name: "description", content: "Termos de uso da plataforma Contiva, de Matheus Barros." },
-      { property: "og:title", content: "Termos de Uso — Contiva" },
-      { property: "og:description", content: "Termos de uso da plataforma Contiva." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
-  component: TermosPage,
-});
-
-function TermosPage() {
-  return (
-    <LegalPage title="Termos de Uso" updated="14 de novembro de 2026">
-      <LegalSection title="1. Quem somos">
-        <p>
-          O Contiva é uma plataforma de organização financeira pessoal e para casais, operada por{" "}
-          <strong>Matheus Barros</strong> ("nós", "Contiva"). Ao usar o Contiva, você celebra um
-          contrato diretamente com Matheus Barros.
-        </p>
-      </LegalSection>
-
-      <LegalSection title="2. Aceitação">
-        <p>
-          Ao criar uma conta ou continuar usando o serviço, você declara que leu e concorda com
-          estes Termos de Uso e com a nossa Política de Privacidade. Você declara ter capacidade
-          legal para aceitar estes termos (maior de 18 anos ou devidamente autorizado).
-        </p>
-      </LegalSection>
-
-      <LegalSection title="3. O serviço">
-        <p>
-          O Contiva permite registrar salários, cartões de crédito e parcelas, contas da casa,
-          metas e importar faturas, além de compartilhar a organização financeira com um parceiro
-          ou parceira no plano Casal. O serviço é oferecido nos planos Individual e Casal, com
-          cobrança mensal ou anual, precedidos de um teste gratuito de 7 dias.
-        </p>
-        <p>
-          O Contiva é uma ferramenta de organização. As informações exibidas têm caráter geral e
-          educativo e não constituem recomendação financeira, de investimento, jurídica ou
-          tributária. As decisões tomadas com base nas informações do serviço são de sua inteira
-          responsabilidade.
-        </p>
-      </LegalSection>
-
-      <LegalSection title="4. Sua conta">
-        <p>
-          Você é responsável por manter a confidencialidade das suas credenciais de acesso e por
-          todas as atividades realizadas na sua conta. Você se compromete a fornecer informações
-          verdadeiras e mantê-las atualizadas.
-        </p>
-      </LegalSection>
-
-      <LegalSection title="5. Uso permitido">
-        <p>Você não pode usar o Contiva para:</p>
-        <ul className="list-disc space-y-1 pl-5">
-          <li>qualquer finalidade ilegal ou não autorizada;</li>
-          <li>fraude, spam ou envio de conteúdo malicioso;</li>
-          <li>violar direitos de propriedade intelectual de terceiros;</li>
-          <li>
-            interferir na segurança do serviço, incluindo tentativas de invasão, varredura de
-            vulnerabilidades, raspagem automatizada de dados ou sobrecarga dos sistemas;
-          </li>
-          <li>revender, redistribuir ou fazer engenharia reversa do serviço.</li>
-        </ul>
-      </LegalSection>
-
-      <LegalSection title="6. Propriedade intelectual">
-        <p>
-          O Contiva, incluindo seu software, marca, logotipos, design e documentação, é de
-          propriedade de Matheus Barros e protegido por leis de propriedade intelectual. Concedemos
-          a você um direito limitado, não exclusivo e intransferível de usar o serviço dentro do
-          plano contratado. Os dados que você insere continuam sendo seus; você nos autoriza a
-          hospedá-los e processá-los apenas para fornecer o serviço.
-        </p>
-      </LegalSection>
-
-      <LegalSection title="7. Pagamentos e assinatura">
-        <p>
-          Nosso processo de pedidos é conduzido pelo nosso revendedor online Paddle.com. A
-          Paddle.com é a Comerciante de Registro (Merchant of Record) de todos os nossos pedidos.
-          A Paddle fornece todo o atendimento ao cliente relacionado a pagamentos e cuida de
-          devoluções.
-        </p>
-        <p>
-          As condições de pagamento, cobrança, impostos, cancelamento e reembolso seguem os Termos
-          do Comprador da Paddle, disponíveis em{" "}
-          <a
-            href="https://www.paddle.com/legal/checkout-buyer-terms"
-            target="_blank"
-            rel="noreferrer"
-            className="text-primary underline"
-          >
-            paddle.com/legal/checkout-buyer-terms
-          </a>
-          . As assinaturas se renovam automaticamente ao fim de cada período, salvo cancelamento
-          antes da renovação. Você pode cancelar a qualquer momento pelo botão "Minha assinatura"
-          dentro do aplicativo.
-        </p>
-      </LegalSection>
-
-      <LegalSection title="8. Disponibilidade">
-        <p>
-          Trabalhamos para manter o Contiva sempre disponível, mas não garantimos funcionamento
-          ininterrupto ou livre de erros. Podemos suspender o serviço temporariamente para
-          manutenção.
-        </p>
-      </LegalSection>
-
-      <LegalSection title="9. Suspensão e encerramento">
-        <p>
-          Podemos suspender ou encerrar seu acesso em caso de: violação relevante destes Termos,
-          falta de pagamento, risco de segurança ou fraude, ou violações repetidas ou graves das
-          nossas políticas. Você pode encerrar sua conta a qualquer momento. Ao fim do acesso, seus
-          dados poderão ser excluídos após um período razoável.
-        </p>
-      </LegalSection>
-
-      <LegalSection title="10. Limitação de responsabilidade">
-        <p>
-          Na máxima extensão permitida por lei, o serviço é fornecido "como está", sem garantias
-          implícitas de comercialização ou adequação a um fim específico. Não respondemos por danos
-          indiretos, consequenciais ou especiais, como lucros cessantes ou perda de dados. Nossa
-          responsabilidade total fica limitada aos valores pagos por você nos 12 meses anteriores
-          ao evento. Nada nestes Termos exclui responsabilidade que não possa ser excluída por lei,
-          incluindo direitos garantidos pelo Código de Defesa do Consumidor.
-        </p>
-      </LegalSection>
-
-      <LegalSection title="11. Lei aplicável e foro">
-        <p>
-          Estes Termos são regidos pelas leis do Brasil. Fica eleito o foro da comarca do
-          domicílio do consumidor para dirimir eventuais controvérsias, nos termos da legislação
-          aplicável.
-        </p>
-      </LegalSection>
-
-      <LegalSection title="12. Alterações">
-        <p>
-          Podemos atualizar estes Termos periodicamente. Avisaremos sobre mudanças relevantes pelo
-          aplicativo ou por e-mail. O uso continuado após as alterações significa aceitação dos
-          novos termos.
-        </p>
-      </LegalSection>
-    </LegalPage>
-  );
-}
+export const Route=createFileRoute("/termos")({staticData:{sitemap:true},head:()=>({meta:[{title:"Termos de Uso — Contiva"},{name:"description",content:"Condições dos serviços Contiva, operados por Matheus Barros, pessoa física: conta, planos, pagamentos e direitos."},{property:"og:title",content:"Termos de Uso — Contiva"},{property:"og:description",content:"Serviços, assinaturas, responsabilidades e direitos na Contiva."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary"}]}),component:TermosPage});
+function TermosPage(){return <LegalPage title="Termos de Uso" updated="16 de novembro de 2026 · versão 2026-11-16">
+<LegalSection title="1. Identificação e contato"><p><strong>CONTIVA</strong> é o nome comercial da plataforma digital de organização financeira pessoal e para casais, com soluções independentes de Hospedagem e Restaurante, desenvolvida e operada por <strong>Matheus Barros, pessoa física</strong>. Não existe atualmente pessoa jurídica constituída para operar a plataforma. Matheus é responsável pela prestação do serviço e, nos tratamentos que decide, controlador dos dados pessoais.</p><p>Contato: <a className="underline" href="mailto:contato@contiva.online">contato@contiva.online</a>. <strong>Pendência de identificação:</strong> CPF e endereço físico do responsável não foram informados e precisam ser completados e validados antes da oferta comercial definitiva, observadas as exigências aplicáveis ao comércio eletrônico. Não atribuímos CNPJ à marca.</p></LegalSection>
+<LegalSection title="2. Conhecimento dos termos e capacidade civil"><p>Leia estes Termos, a <Link className="underline" to="/privacidade">Política de Privacidade</Link> e a <Link className="underline" to="/reembolso">Política de Reembolso</Link> antes do cadastro e da contratação. O uso pressupõe capacidade para os atos realizados; menores devem atuar com a representação ou assistência legal cabível. Quem usa a plataforma por um estabelecimento deve ter autorização para fazê-lo.</p><p>Não há aceite pré-marcado. A disponibilização destes documentos não significa que exista registro individual de aceite por versão. A Política de Privacidade informa o tratamento de dados; ela não transforma todo tratamento em consentimento.</p></LegalSection>
+<LegalSection title="3. Serviços e limites da oferta"><p>Finanças permite registrar receitas, despesas, contas, cartões, parcelas, metas e importar arquivos OFX/CSV. Hospedagem permite gerenciar quartos, reservas, hóspedes, disponibilidade, check-in/check-out, tarefas, consumos, recebimentos e despesas. Restaurante permite gerenciar cardápio, mesas, pedidos, preparo e relatórios de vendas.</p><p>Cada serviço tem acesso e assinatura independentes. Individual e Casal pertencem somente a Finanças; nenhum plano pago libera automaticamente os demais serviços. Hospedagem e Restaurante não têm limite contratual de integrantes; Hospedagem não tem limite contratual de quartos, sem prejuízo das condições de capacidade de cada acomodação.</p><p>A oferta é somente de sistema, sem consultoria, reuniões ou serviços contábeis. Estoque, fichas técnicas, CMV, DRE e integrações externas de restaurante não estão disponíveis. A IA está desativada. A plataforma não é banco, não movimenta dinheiro, não emite recomendação de investimento nem promete resultados financeiros. Registrar um recebimento não equivale a processar um pagamento.</p></LegalSection>
+<LegalSection title="4. Planos Individual e Casal e compartilhamento"><p>Individual atende a organização pessoal. Casal permite que duas contas organizem uma casa compartilhada por convite, mantendo registros pessoais separados. O titular deve conferir o destinatário e a pessoa convidada deve compreender o conteúdo compartilhado antes de aceitar.</p><p>As contas da casa, metas, nomes de perfil e rendas utilizadas na divisão podem ser vistos pelo parceiro. Cartões, compras e despesas pessoais, orçamentos e reservas privadas não integram o documento compartilhado. Veja o detalhamento na Política de Privacidade. O plano não autoriza acessar dados de outra pessoa sem a sua participação legítima.</p></LegalSection>
+<LegalSection title="5. Teste gratuito de sete dias"><p>Todos os serviços oferecem sete dias gratuitos. No funcionamento atual, o prazo é vinculado ao cadastro e sua data é exibida na conta; selecionar outro serviço não reinicia automaticamente o prazo. Uma assinatura de um serviço pode coexistir com teste ainda vigente de outro.</p><p>O cadastro gratuito, sozinho, não autoriza cobrança nem cria assinatura paga. Para contratar é necessário concluir o checkout. Se o checkout oferecer uma condição de teste vinculada à assinatura, confira a data da primeira cobrança e cancele antes dela para evitar a cobrança. Encerrado o acesso, os dados não são automaticamente apagados.</p></LegalSection>
+<LegalSection title="6. Preços, periodicidade e renovação"><p>Finanças Individual: R$ 19,90/mês ou R$ 199/ano. Casal: R$ 29,90/mês ou R$ 299/ano. Os valores anuais são cobrados de uma só vez; o valor mensal equivalente não representa parcelamento. Restaurante: R$ 59,90/mês ou R$ 599/ano. Hospedagem: R$ 79,90/mês ou R$ 799/ano. A cobrança empresarial ainda não está ativada.</p><p>Antes de pagar, confira serviço, moeda, valor total, periodicidade, tributos ou outros valores discriminados no checkout e data da cobrança. A assinatura paga renova automaticamente por períodos iguais ao contratado, salvo cancelamento. Uma divergência entre a oferta e o checkout deve ser comunicada antes da conclusão e não afasta os direitos do consumidor. Mudanças de preço devem ser informadas previamente e não alteram retroativamente períodos já pagos.</p></LegalSection>
+<LegalSection title="7. Paddle e relação contratual"><p>Nos pedidos processados pela Paddle, nosso processo de pedidos é conduzido pelo revendedor online Paddle.com, que atua como <strong>Merchant of Record (comerciante de registro)</strong>. A compra é feita da Paddle; a disponibilização e o suporte do produto são responsabilidade de Matheus Barros. A Paddle atende questões de cobrança e processa devoluções nos termos aplicáveis.</p><p>Consulte os <a className="underline" href="https://www.paddle.com/legal/buyer-terms" target="_blank" rel="noopener noreferrer">Termos do Comprador</a> e a <a className="underline" href="https://www.paddle.com/legal/refund-policy" target="_blank" rel="noopener noreferrer">Política de Reembolso da Paddle</a>. A atuação da Paddle em tributos da transação não substitui obrigações fiscais próprias do operador. O responsável deve validar sua situação com contador. A prévia está em modo de teste e não constitui comprovação de cobrança real habilitada.</p></LegalSection>
+<LegalSection title="8. Cancelamento, arrependimento e reembolso"><p>Você pode cancelar a renovação a qualquer momento por Minha conta → Gerenciar ou cancelar assinatura, pelo portal indicado no e-mail da Paddle ou pelo atendimento <a className="underline" href="https://paddle.net" target="_blank" rel="noopener noreferrer">paddle.net</a>. Se não conseguir, solicite por contato@contiva.online; a indisponibilidade do botão não elimina o direito de cancelar.</p><p>Em regra, o cancelamento da renovação mantém o acesso até o fim do período pago, sem novas renovações. Exclusão de conta não substitui cancelamento de assinatura. O direito legal de arrependimento de sete dias, quando aplicável, e a garantia comercial adicional de trinta dias, inclusive renovações, estão detalhados na Política de Reembolso. Não há renúncia a direitos obrigatórios pelo início do uso.</p></LegalSection>
+<LegalSection title="9. Responsabilidades e uso permitido"><p>Mantenha credenciais confidenciais, confira lançamentos e informações importadas, respeite a privacidade de parceiros, hóspedes e colaboradores e forneça dados adequados e legítimos. Evite inserir dados excessivos ou número completo de cartão e código de segurança em campos livres ou imagens.</p><p>São proibidos fraude, conteúdo malicioso, acesso indevido a outras contas, violação de direitos de terceiros, sobrecarga intencional e exploração não autorizada de falhas. A licença de uso não transfere direitos sobre o software, marca ou documentação, nem permite revenda não autorizada. A responsabilidade do usuário não afasta a responsabilidade legal do fornecedor por falhas do serviço.</p></LegalSection>
+<LegalSection title="10. Disponibilidade, manutenção e suporte"><p>O serviço pode ter interrupções, manutenção e falhas. Não oferecemos disponibilidade ininterrupta, mas essa informação não exclui deveres de qualidade, informação, reparação e atendimento previstos em lei. Demandas de produto, sugestões e relatos de erro podem ser enviados ao contato oficial; quando aplicável ao atendimento de consumo eletrônico, observaremos o prazo regulamentar de resposta de até cinco dias.</p></LegalSection>
+<LegalSection title="11. Suspensão e encerramento"><p>Inadimplência, fraude, risco concreto de segurança ou violação relevante podem motivar restrição proporcional de acesso. Sempre que possível, haverá informação dos motivos e oportunidade de regularização, ressalvadas medidas imediatas necessárias à proteção de usuários ou exigidas por lei. Não aplicaremos suspensão arbitrária para afastar direitos do consumidor.</p><p>Você pode solicitar encerramento pelo contato oficial. Os efeitos em documentos compartilhados e registros de terceiros deverão ser analisados; não prometemos eliminar dados que outra pessoa ou estabelecimento tenha obrigação legítima de conservar.</p></LegalSection>
+<LegalSection title="12. Exportação, exclusão e retenção"><p>Minha conta → Baixar meus dados exporta os registros que sua conta está autorizada a consultar. Sem acesso ativo, algumas consultas financeiras ou empresariais podem ficar bloqueadas; nesses casos solicite a cópia pelo contato oficial. O botão de limpeza de dados privados no painel não exclui sua identidade, assinatura ou todos os documentos compartilhados.</p><p>Não há exclusão integral automática de conta disponível. Pedidos de eliminação, acesso e correção devem ser enviados a contato@contiva.online. A retenção observa finalidade, necessidade e obrigações aplicáveis, conforme a Política de Privacidade; a tabela operacional de prazos e a verificação de recuperação por backup ainda dependem de validação do responsável.</p></LegalSection>
+<LegalSection title="13. Responsabilidade e direitos do consumidor"><p>Não há exclusão geral de indenização por perda de dados, defeito do serviço ou outros danos legalmente reparáveis, nem limitação automática ao valor pago nos últimos doze meses. A responsabilidade será apurada conforme o CDC, o Código Civil e as demais normas aplicáveis. Nenhuma cláusula afasta direitos indisponíveis, garantias legais ou o direito de buscar órgãos de defesa do consumidor e o Judiciário.</p></LegalSection>
+<LegalSection title="14. Lei, foro e atualizações"><p>Aplica-se a legislação brasileira. O consumidor pode exercer seus direitos no foro competente segundo a legislação, inclusive o de seu domicílio quando cabível, sem imposição de foro que dificulte sua defesa.</p><p>Alterações relevantes devem ser comunicadas de forma clara antes de produzirem efeitos, respeitando a oferta contratada e os direitos adquiridos. A versão e a data constam nesta página. O simples uso continuado não deve ser usado para presumir consentimentos específicos ou validar cláusulas abusivas. A implantação de histórico individual de aceite e de comunicação de versões permanece pendente.</p></LegalSection>
+<LegalSection title="15. Referências"><p><a className="underline" href="https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm">CDC</a> · <a className="underline" href="https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/decreto/d7962.htm">Decreto de comércio eletrônico</a> · <a className="underline" href="https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm">Código Civil</a> · <a className="underline" href="https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l12965.htm">Marco Civil da Internet</a>. Estes documentos não representam certificação de conformidade jurídica absoluta.</p></LegalSection>
+</LegalPage>}
