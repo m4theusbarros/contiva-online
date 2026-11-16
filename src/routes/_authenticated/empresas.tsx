@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { z } from "zod";
 import { COMPANY_SERVICES, isCompanyService } from "@/lib/company-services";
+import { Pencil, Trash2 } from "lucide-react";
+import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 
 const KINDS = COMPANY_SERVICES;
 type Kind = keyof typeof KINDS;
@@ -36,10 +38,21 @@ function Empresas() {
   const qc = useQueryClient();
   const [name, setName] = useState("");
   const [kind, setKind] = useState<Kind>(tipo ?? "hospitality");
+  const [editing, setEditing] = useState<{ id: string; name: string } | null>(null);
+  const [removing, setRemoving] = useState<{ id: string; name: string } | null>(null);
+  const [newName, setNewName] = useState("");
+  const manage = useMutation({
+    mutationFn: async (v: { id: string; action: "rename" | "archive"; name?: string }) => {
+      const { error } = await supabase.rpc("manage_company", { _org: v.id, _action: v.action, _name: v.name ?? "" });
+      if (error) throw error;
+    },
+    onSuccess: async () => { setEditing(null); setRemoving(null); await qc.invalidateQueries(); toast.success("Empresa atualizada."); },
+    onError: () => toast.error("Não foi possível alterar a empresa. Confira sua permissão e tente novamente."),
+  });
   const orgs = useQuery({
     queryKey: ["orgs"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("organizations").select("id,name,kind,organization_members(role,user_id)").order("created_at");
+      const { data, error } = await supabase.from("organizations").select("id,name,kind,organization_members(role,user_id)").is("archived_at", null).order("created_at");
       if (error) throw error;
       const { data: u } = await supabase.auth.getUser();
       return (data ?? []).filter(o => isCompanyService(o.kind)).map((o) => ({ ...o, myRole: o.organization_members.find((m) => m.user_id === u.user?.id)?.role }));
@@ -77,11 +90,13 @@ function Empresas() {
           {(orgs.data ?? []).filter(o => !tipo || o.kind === tipo).map((o) => (
             <Card key={o.id} className="p-4 flex flex-wrap justify-between gap-3">
               <div><p className="font-medium">{o.name}</p><p className="text-sm text-muted-foreground">{KINDS[o.kind as Kind]} · {o.organization_members.length} pessoa(s)</p></div>
-              <div className="flex items-center gap-3"><Button variant="outline" asChild><Link to="/equipe/$orgId" params={{ orgId: o.id }}>Equipe</Link></Button><span className="text-sm">{ROLES[o.myRole ?? ""] ?? ""}</span>{o.kind === "hospitality" && <Button asChild><Link to="/hospedagem/$orgId" params={{ orgId: o.id }}>Abrir hospedagem</Link></Button>}{o.kind === "restaurant" && <Button asChild><Link to="/restaurante/$orgId" params={{ orgId: o.id }}>Abrir restaurante</Link></Button>}</div>
+              <div className="flex flex-wrap items-center gap-2"><Button variant="outline" asChild><Link to="/equipe/$orgId" params={{ orgId: o.id }}>Equipe</Link></Button><span className="text-sm">{ROLES[o.myRole ?? ""] ?? ""}</span>{o.kind === "hospitality" && <Button asChild><Link to="/hospedagem/$orgId" params={{ orgId: o.id }}>Abrir hospedagem</Link></Button>}{o.kind === "restaurant" && <Button asChild><Link to="/restaurante/$orgId" params={{ orgId: o.id }}>Abrir restaurante</Link></Button>}{["owner", "manager"].includes(o.myRole ?? "") && <Button size="icon" variant="outline" title="Editar empresa" aria-label={`Editar ${o.name}`} onClick={() => { setEditing(o); setNewName(o.name); }}><Pencil size={18} /></Button>}{o.myRole === "owner" && <Button size="icon" variant="outline" title="Apagar empresa" aria-label={`Apagar ${o.name}`} onClick={() => setRemoving(o)}><Trash2 size={18} className="text-destructive" /></Button>}</div>
             </Card>
           ))}
         </ul>
       )}
+      <Dialog open={Boolean(editing)} onOpenChange={open => { if (!open && !manage.isPending) setEditing(null); }}><DialogContent className="max-w-[calc(100%-2rem)] sm:max-w-lg"><DialogTitle>Editar empresa</DialogTitle><DialogDescription>Altere o nome sem modificar os registros do serviço.</DialogDescription><form className="grid gap-4" onSubmit={e => { e.preventDefault(); if (editing && newName.trim()) manage.mutate({ id: editing.id, action: "rename", name: newName.trim() }); }}><Input aria-label="Novo nome da empresa" value={newName} onChange={e => setNewName(e.target.value)} maxLength={120} required /><DialogFooter><Button type="button" variant="outline" onClick={() => setEditing(null)} disabled={manage.isPending}>Cancelar</Button><Button disabled={manage.isPending || !newName.trim()}>Salvar nome</Button></DialogFooter></form></DialogContent></Dialog>
+      <Dialog open={Boolean(removing)} onOpenChange={open => { if (!open && !manage.isPending) setRemoving(null); }}><DialogContent className="max-w-[calc(100%-2rem)] sm:max-w-lg"><DialogTitle>Apagar empresa?</DialogTitle><DialogDescription>“{removing?.name}” será retirada da lista e não poderá mais ser operada. O histórico será preservado por arquivamento. Isso não cancela sua assinatura.</DialogDescription><DialogFooter><Button variant="outline" disabled={manage.isPending} onClick={() => setRemoving(null)}>Cancelar</Button><Button variant="destructive" disabled={manage.isPending} onClick={() => { if (removing) manage.mutate({ id: removing.id, action: "archive" }); }}>Apagar empresa</Button></DialogFooter></DialogContent></Dialog>
     </main>
   );
 }
