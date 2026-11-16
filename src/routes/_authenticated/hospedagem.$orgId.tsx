@@ -13,7 +13,7 @@ import { CompanyLedger } from "@/components/CompanyLedger";
 import { HospitalityExtras } from "@/components/hospitality/HospitalityExtras";
 import { ServiceAccess } from "@/components/ServiceAccess";
 import { csv, downloadText, printRows } from "@/lib/exports";
-import { brl, nights, occupancy, resBalance, resTotal, roomNumbers, effectivePayments } from "@/lib/hosp";
+import { brl, nights, occupancy, resBalance, resTotal, roomNumbers, effectivePayments, roomSharedChanges } from "@/lib/hosp";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
@@ -253,6 +253,7 @@ function Calendario({ d }: P) {
 function Quartos({ d, org, reload }: P) {
   const blank = { name: "", number: "", category: "Quarto", beds: 1, max_guests: 2, amenities: "", base_rate: 0, notes: "" };
   const [editId, setEditId] = useState<string | null>(null);
+  const [confirmAll, setConfirmAll] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [saving, setSaving] = useState(false);
   const [f, setF] = useState(blank); const [rate, setRate] = useState({ room_id: "", starts_on: today(), ends_on: addDays(today(), 30), rate: "" });
@@ -266,18 +267,29 @@ function Quartos({ d, org, reload }: P) {
       toast.success(`${numbers.length} quarto(s) cadastrado(s).`); reload();
     } finally { setSaving(false); }
   };
-  const save = async () => {
+  const save = async (applyAll = false, decided = false) => {
     if (!f.name.trim()) { toast.error("Dê um nome ao quarto."); return; }
+    if (editId && !decided) { setConfirmAll(true); return; }
     const values = { ...f, name: f.name.trim(), org_id: org, amenities: f.amenities.split(",").map((s) => s.trim()).filter(Boolean) };
     setSaving(true);
     try {
       const { error } = editId ? await db.from("hosp_rooms").update(values).eq("id", editId).eq("org_id", org) : await db.from("hosp_rooms").insert(values);
-      if (error) { toast.error(errMsg(error)); return; } setF(blank); setEditId(null); toast.success("Quarto salvo."); reload();
+      if (error) { toast.error(errMsg(error)); return; }
+      if (applyAll && editId) {
+        const original = d.rooms.find(r=>r.id===editId);
+        const changes = roomSharedChanges(original ?? {}, values);
+        if (Object.keys(changes).length) {
+          const result = await db.from("hosp_rooms").update(changes).eq("org_id",org).neq("id",editId);
+          if (result.error) { toast.error("O quarto foi salvo, mas não foi possível aplicar aos demais."); reload(); return; }
+        }
+      }
+      setConfirmAll(false); setF(blank); setEditId(null); toast.success(applyAll ? "Alterações aplicadas aos quartos." : "Quarto salvo."); reload();
     } finally { setSaving(false); }
   };
   const setStatus = async (id: string, status: string) => { const { error } = await db.from("hosp_rooms").update({ status }).eq("id", id); if (error) toast.error(errMsg(error)); else reload(); };
   const addRate = async () => { const { error } = await db.from("hosp_rates").insert({ ...rate, rate: +rate.rate, org_id: org }); if (error) toast.error(errMsg(error)); else { toast.success("Tarifa salva."); reload(); } };
   return <div className="space-y-4">
+    <Dialog open={confirmAll} onOpenChange={open=>{if(!saving)setConfirmAll(open);}}><DialogContent><DialogHeader><DialogTitle>Aplicar aos demais quartos?</DialogTitle><DialogDescription>Os atributos que você alterou serão aplicados a todos os quartos. Nome, número e situação de cada quarto serão preservados.</DialogDescription></DialogHeader><div className="flex justify-end gap-3"><Button variant="outline" disabled={saving} onClick={()=>void save(false,true)}>Não, somente este</Button><Button disabled={saving} onClick={()=>void save(true,true)}>Sim, todos os quartos</Button></div></DialogContent></Dialog>
     <section className="flex flex-wrap items-end gap-3 border-b py-4"><h3 className="w-full font-semibold">Quartos da hospedagem · {d.rooms.length} cadastrado(s)</h3><Field l="Quantidade de novos quartos"><Input aria-label="Quantidade de novos quartos" type="number" min={1} step={1} value={quantity} onChange={(e) => setQuantity(Number(e.target.value))} /></Field><Button disabled={saving} onClick={() => void batch()}>Adicionar quartos</Button></section>
     <section className="space-y-3 border-b py-4"><h3 className="font-semibold">{editId ? "Editar acomodação" : "Nova acomodação"}</h3>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -289,7 +301,7 @@ function Quartos({ d, org, reload }: P) {
         <Field l="Máx. hóspedes"><Input type="number" min={1} value={f.max_guests} onChange={(e) => setF({ ...f, max_guests: +e.target.value })} /></Field>
         <Field l="Comodidades (vírgula)"><Input value={f.amenities} onChange={(e) => setF({ ...f, amenities: e.target.value })} placeholder="Wi-Fi, ar, frigobar" /></Field>
         <Field l="Observações"><Input value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></Field>
-      </div><div className="flex gap-2"><Button disabled={saving} onClick={save}>{editId ? "Salvar alterações" : "Cadastrar"}</Button>{editId && <Button variant="outline" onClick={() => { setEditId(null); setF(blank); }}>Cancelar edição</Button>}</div>
+      </div><div className="flex gap-2"><Button disabled={saving} onClick={()=>void save()}>{editId ? "Salvar alterações" : "Cadastrar"}</Button>{editId && <Button variant="outline" onClick={() => { setEditId(null); setF(blank); }}>Cancelar edição</Button>}</div>
     </section>
     <Card className="space-y-2 p-4"><h3 className="font-semibold">Tarifa por período</h3>
       <div className="flex flex-wrap items-end gap-2">

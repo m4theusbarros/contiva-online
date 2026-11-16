@@ -33,3 +33,7 @@ export function roomNumbers(quantity: number, existing: string[]) {
   for (let n = 1; numbers.length < quantity; n++) if (!taken.has(String(n))) numbers.push(String(n));
   return numbers;
 }
+/** Only changed shared attributes propagate; identity and operational status never do. */
+export function roomSharedChanges(before: Record<string, unknown>, after: Record<string, unknown>) {
+  return Object.fromEntries(["category", "beds", "max_guests", "amenities", "base_rate", "notes"].filter(k => JSON.stringify(before[k]) !== JSON.stringify(after[k])).map(k => [k, after[k]]));
+}

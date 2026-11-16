@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { nights, resTotal, resBalance, occupancy, overlaps, roomNumbers, effectivePayments } from "./hosp";
+import { nights, resTotal, resBalance, occupancy, overlaps, roomNumbers, effectivePayments, roomSharedChanges } from "./hosp";
 const r = { check_in: "2026-11-10", check_out: "2026-11-13", daily_rate: 200, discount: 50, fees: 30, status: "booked" };
 describe("hospedagem", () => {
+  it("aplica somente atributos alterados sem copiar identidade ou situação", () => expect(roomSharedChanges({name:"Quarto 1",number:"1",status:"available",beds:1,base_rate:100,category:"Quarto"},{name:"Suíte",number:"2",status:"occupied",beds:2,base_rate:100,category:"Quarto"})).toEqual({beds:2}));
   it("cadastra a quantidade escolhida sem reutilizar números existentes", () => expect(roomNumbers(3, ["1", "3"])).toEqual(["2", "4", "5"]));
   it("exige quantidade inteira positiva", () => { expect(() => roomNumbers(0, [])).toThrow(); expect(() => roomNumbers(1.5, [])).toThrow(); });
   it("conta diárias", () => expect(nights("2026-11-10", "2026-11-13")).toBe(3));
