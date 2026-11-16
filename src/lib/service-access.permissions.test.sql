@@ -83,6 +83,7 @@ DO $$ BEGIN
  IF public.org_has_role('fa000000-0000-4000-8000-000000000001',ARRAY['owner']::public.org_role[]) THEN RAISE EXCEPTION 'Expired hospitality RPC permitted'; END IF;
 END $$;
 RESET ROLE;
+UPDATE public.subscriptions SET environment='service_regression' WHERE paddle_subscription_id='sub_access_regression';
 UPDATE public.profiles SET trial_ends_at=now()+interval '7 days' WHERE id=current_setting('test.user')::uuid;
 DO $$ BEGIN
  IF public.my_access('service_regression')<>'paid' OR public.my_business_service_access('hospitality','service_regression')<>'trial' OR public.my_business_service_access('restaurant','service_regression')<>'trial' THEN RAISE EXCEPTION 'Independent free trials failed'; END IF;
