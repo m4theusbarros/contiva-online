@@ -92,6 +92,13 @@
       "when": 1794837713161,
       "tag": "0012_isolate_service_entitlements",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1794839050641,
+      "tag": "0013_close_service_access_bypasses",
+      "breakpoints": true
     }
   ]
 }
