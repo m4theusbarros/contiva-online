@@ -1,4 +1,5 @@
 # Contiva roadmap
+- [ ] Incluir botões de editar nome e apagar empresa em Restaurante/Hospedagem, com confirmação e permissões verificadas; preservar histórico por arquivamento.
 - [ ] Retirar Gestão Empresarial como área separada; aproveitar contas/contatos/caixa nos serviços compatíveis, preservando registros existentes.
 - [ ] Remover acesso pela Lovable e oferecer Google/Apple com aceite e destino por serviço preservados; conferir fluxo e informar limites de identidade visual externa, sem publicar.
 - [x] Explicar gestão empresarial existente: clientes/fornecedores, contas a pagar/receber, confirmação manual e caixa/relatórios; área separada de empresas tipo business, não uma quarta oferta aprovada nem integração automática com Restaurante/Hospedagem.
