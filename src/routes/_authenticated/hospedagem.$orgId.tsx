@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { HospitalityExtras } from "@/components/hospitality/HospitalityExtras";
+import { ServiceAccess } from "@/components/ServiceAccess";
 import { csv, downloadText, printRows } from "@/lib/exports";
 import { brl, nights, occupancy, resBalance, resTotal, roomNumbers } from "@/lib/hosp";
 
@@ -28,8 +29,13 @@ export const Route = createFileRoute("/_authenticated/hospedagem/$orgId")({
     { property: "og:title", content: "Hospedagem — Contiva" }, { property: "og:description", content: "Quartos, reservas, hóspedes e financeiro da sua hospedagem." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" },
   ] }),
-  component: Hosp,
+  component: HospitalityPage,
 });
+
+function HospitalityPage() {
+  const { orgId } = Route.useParams();
+  return <ServiceAccess org={orgId} service="hospitality"><Hosp /></ServiceAccess>;
+}
 
 type Row = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
