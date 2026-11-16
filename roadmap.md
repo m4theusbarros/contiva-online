@@ -1,6 +1,6 @@
 # Contiva roadmap
-- [ ] Auditar assinatura única por serviço em URLs diretas, RLS e RPCs; corrigir desvios sem mudar registros atuais nem publicar.
-- [ ] Aplicar a proposta enviada para Restaurante e melhorar os painéis de Finanças, Restaurante e Hospedagem para apresentação comercial, sem publicar.
+- [x] Auditar assinatura única: matriz dos quatro produtos sob RLS autenticada em banco descartável, URLs incompatíveis com sessão real e expiração simulada no navegador; totais de reservas e escritas financeiras reforçados, sem editar registros atuais nem publicar.
+- [x] Melhorar os três painéis: vendas, ticket médio, canais e curva ABC no Restaurante; resumo e prioridades em Finanças; chegadas e disponibilidade em Hospedagem. Proposta comercial ajustada à oferta somente de sistema; estoque, CMV, DRE e integrações não são anunciados como disponíveis.
 - [x] Separar assinaturas e permissões de Finanças, Restaurante e Hospedagem; regressões em banco descartável aprovadas e situação por serviço verificada com login real.
 - [x] Apresentação própria para cada serviço, incluindo Finanças sem redirecionar ao login; computador e celular verificados.
 - [x] Login com escolha entre Finanças, Restaurante e Hospedagem e destinos verificados na conta de teste.
