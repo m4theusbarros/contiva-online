@@ -7,14 +7,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { z } from "zod";
+import { COMPANY_SERVICES, isCompanyService } from "@/lib/company-services";
 
-const KINDS = { hospitality: "Hospedagem", restaurant: "Restaurante", business: "Gestão empresarial" } as const;
+const KINDS = COMPANY_SERVICES;
 type Kind = keyof typeof KINDS;
 const ROLES: Record<string, string> = { owner: "Dono", manager: "Gerente", finance: "Financeiro", operator: "Operação", viewer: "Leitura" };
 
 export const Route = createFileRoute("/_authenticated/empresas")({
   staticData: { sitemap: false },
-  validateSearch: (s) => z.object({ tipo: z.enum(["hospitality", "restaurant", "business"]).optional() }).parse(s),
+  validateSearch: (s) => ({ tipo: z.enum(["hospitality", "restaurant"]).optional().catch(undefined).parse(s.tipo) }),
   head: () => ({
     meta: [
       { title: "Minhas empresas — Contiva" },
@@ -41,7 +42,7 @@ function Empresas() {
       const { data, error } = await supabase.from("organizations").select("id,name,kind,organization_members(role,user_id)").order("created_at");
       if (error) throw error;
       const { data: u } = await supabase.auth.getUser();
-      return (data ?? []).map((o) => ({ ...o, myRole: o.organization_members.find((m) => m.user_id === u.user?.id)?.role }));
+      return (data ?? []).filter(o => isCompanyService(o.kind)).map((o) => ({ ...o, myRole: o.organization_members.find((m) => m.user_id === u.user?.id)?.role }));
     },
   });
   const create = useMutation({
@@ -50,7 +51,7 @@ function Empresas() {
       if (error) throw error;
       return data;
     },
-    onSuccess: (id) => { setName(""); toast.success("Empresa criada."); qc.invalidateQueries({ queryKey: ["orgs"] }); if (kind === "hospitality" && id) void navigate({ to: "/hospedagem/$orgId", params: { orgId: id } }); if (kind === "business" && id) void navigate({ to: "/gestao/$orgId", params: { orgId: id } }); if (kind === "restaurant" && id) void navigate({ to: "/restaurante/$orgId", params: { orgId: id } }); },
+    onSuccess: (id) => { setName(""); toast.success("Empresa criada."); qc.invalidateQueries({ queryKey: ["orgs"] }); if (kind === "hospitality" && id) void navigate({ to: "/hospedagem/$orgId", params: { orgId: id } }); if (kind === "restaurant" && id) void navigate({ to: "/restaurante/$orgId", params: { orgId: id } }); },
     onError: () => toast.error("Não foi possível criar a empresa."),
   });
 

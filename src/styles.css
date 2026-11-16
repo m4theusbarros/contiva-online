@@ -232,3 +232,32 @@
   .animate-rise, .animate-float { animation: none; }
   html { scroll-behavior: auto; }
 }
+
+:root {
+  --auth-google-bg: #FFFFFF;
+  --auth-google-text: #1F1F1F;
+  --auth-google-border: #747775;
+  --auth-apple-bg: #000000;
+  --auth-apple-text: #FFFFFF;
+}
+.dark {
+  --auth-google-bg: #131314;
+  --auth-google-text: #E3E3E3;
+  --auth-google-border: #8E918F;
+  --auth-apple-bg: #FFFFFF;
+  --auth-apple-text: #000000;
+}
+.auth-google, .auth-google:hover {
+  background: var(--auth-google-bg);
+  color: var(--auth-google-text);
+  border-color: var(--auth-google-border);
+  font-size: 14px;
+  gap: 10px;
+}
+.auth-apple, .auth-apple:hover {
+  background: var(--auth-apple-bg);
+  color: var(--auth-apple-text);
+  border-color: var(--auth-apple-bg);
+  font-family: system-ui, sans-serif;
+  font-size: 18px;
+}

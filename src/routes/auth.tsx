@@ -105,7 +105,7 @@ function AuthPage() {
         });
         if (error) throw error;
         if (data.user && (data.user.identities ?? []).length === 0) {
-          toast.error("Esse e-mail já tem uma conta. Clique em Entrar — ou use \"Esqueci a senha\" se criou a conta pelo Google ou Lovable.");
+          toast.error("Esse e-mail já tem uma conta. Entre com Google ou Apple, ou use \"Esqueci a senha\" para acessar com e-mail.");
           setMode("entrar");
           return;
         }
@@ -127,7 +127,7 @@ function AuthPage() {
     }
   }
 
-  async function social(provider: "google" | "lovable") {
+  async function social(provider: "google" | "apple") {
     if (mode === "cadastro") {
       const value = acceptanceSchema.safeParse({ service, accepted, version: TERMS_VERSION });
       if (!value.success) { toast.error("Leia e aceite os Termos para criar sua conta."); return; }
@@ -174,14 +174,14 @@ function AuthPage() {
                     type="button"
                     variant="outline"
                     size="lg"
-                    className="h-11 w-full rounded-lg border-[#747775] bg-[#FFFFFF] text-[#1F1F1F] hover:bg-[#FFFFFF]"
+                    className="auth-google h-11 w-full rounded-lg"
                     onClick={() => social("google")}
                     disabled={busy || (mode === "cadastro" && !accepted)}
                   >
                     <GoogleIcon /> Continuar com Google
                   </Button>
-                  <Button type="button" variant="outline" disabled={busy || (mode === "cadastro" && !accepted)} className="w-full" onClick={() => social("lovable")}>
-                    Continuar com Lovable
+                  <Button type="button" variant="outline" disabled={busy || (mode === "cadastro" && !accepted)} className="auth-apple h-11 w-full rounded-lg" onClick={() => social("apple")}>
+                    Continuar com Apple
                   </Button>
                   <div className="my-2 flex items-center gap-3 text-xs text-muted-foreground">
                     <span className="h-px flex-1 bg-border" /> ou com e-mail <span className="h-px flex-1 bg-border" />
