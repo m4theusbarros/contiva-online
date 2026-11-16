@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/site/Logo";
 import { LegalLinks } from "@/components/site/LegalLinks";
+import { Checkbox } from "@/components/ui/checkbox";
+import { acceptanceSchema, signupAcceptance, TERMS_VERSION } from "@/lib/terms-acceptance";
 import { HeroMock } from "@/components/site/HeroMock";
 import { useSession } from "@/hooks/session-context";
 import { safeRedirect } from "@/lib/safe-redirect";
@@ -40,6 +42,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 const RKEY = "ctv_after_login";
+const AKEY = "ctv_pending_explicit_acceptance";
 
 function GoogleIcon() {
   return (
@@ -56,6 +59,7 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [accepted, setAccepted] = useState(false);
   const [sent, setSent] = useState<string | null>(null);
   const [service, setService] = useState<Service | undefined>(servico ?? serviceFromRedirect(redirect));
   const inferred = serviceFromRedirect(redirect);
@@ -63,9 +67,26 @@ function AuthPage() {
 
   useEffect(() => {
     if (!ready || !session || !service) return;
-    const stored = sessionStorage.getItem(RKEY);
-    sessionStorage.removeItem(RKEY);
-    navigate({ to: safeRedirect(stored ?? target), replace: true });
+    let cancelled = false;
+    async function finish() {
+      try {
+        const pending = sessionStorage.getItem(AKEY);
+        if (pending) {
+          const value = acceptanceSchema.parse(JSON.parse(pending));
+          const { error } = await supabase.rpc("record_terms_acceptance", { _service: value.service, _version: value.version, _accepted: value.accepted });
+          if (error) throw error;
+          sessionStorage.removeItem(AKEY);
+        }
+        if (cancelled) return;
+        const stored = sessionStorage.getItem(RKEY);
+        sessionStorage.removeItem(RKEY);
+        navigate({ to: safeRedirect(stored ?? target), replace: true });
+      } catch {
+        toast.error("Não foi possível registrar o aceite. Tente novamente.");
+      }
+    }
+    void finish();
+    return () => { cancelled = true; };
   }, [ready, session, navigate, target, service]);
 
   async function onSubmit(e: FormEvent) {
@@ -73,10 +94,11 @@ function AuthPage() {
     setBusy(true);
     try {
       if (mode === "cadastro") {
+        const terms = signupAcceptance(service, accepted);
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin + target, data: { name } },
+          options: { emailRedirectTo: window.location.origin, data: { name, ...terms } },
         });
         if (error) throw error;
         if (data.user && (data.user.identities ?? []).length === 0) {
@@ -106,9 +128,14 @@ function AuthPage() {
   }
 
   async function social(provider: "google" | "lovable") {
+    if (mode === "cadastro") {
+      const value = acceptanceSchema.safeParse({ service, accepted, version: TERMS_VERSION });
+      if (!value.success) { toast.error("Leia e aceite os Termos para criar sua conta."); return; }
+      sessionStorage.setItem(AKEY, JSON.stringify(value.data));
+    } else sessionStorage.removeItem(AKEY);
     sessionStorage.setItem(RKEY, target);
-    const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin + "/auth" });
-    if (result.error) toast.error("Não foi possível entrar agora. Tente de novo.");
+    const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: `${window.location.origin}/auth?servico=${service}` });
+    if (result.error) { sessionStorage.removeItem(AKEY); toast.error("Não foi possível entrar agora. Tente de novo."); }
   }
 
   const title = mode === "cadastro" ? "Crie sua conta" : mode === "entrar" ? "Bem-vindo de volta" : "Recuperar senha";
@@ -129,7 +156,7 @@ function AuthPage() {
                 : "Informe seu e-mail para receber o link."}
           </p>
 
-          <div className="mt-6 grid gap-2" role="group" aria-label="Serviço de acesso">{([["finance", PiggyBank], ["restaurant", UtensilsCrossed], ["hospitality", BedDouble]] as const).map(([id, Icon]) => <Button key={id} variant={service === id ? "default" : "outline"} aria-pressed={service === id} disabled={busy} onClick={() => { setService(id); setSent(null); sessionStorage.removeItem(RKEY); }}><Icon className="h-5 w-5" />{SERVICE_NAMES[id]}</Button>)}</div>
+          <div className="mt-6 grid gap-2" role="group" aria-label="Serviço de acesso">{([["finance", PiggyBank], ["restaurant", UtensilsCrossed], ["hospitality", BedDouble]] as const).map(([id, Icon]) => <Button key={id} variant={service === id ? "default" : "outline"} aria-pressed={service === id} disabled={busy} onClick={() => { setService(id); setAccepted(false); setSent(null); sessionStorage.removeItem(RKEY); sessionStorage.removeItem(AKEY); }}><Icon className="h-5 w-5" />{SERVICE_NAMES[id]}</Button>)}</div>
 
           {!service ? null : sent ? (
             <div className="mt-8 rounded-2xl border border-border bg-secondary p-5 text-sm text-secondary-foreground">
@@ -140,6 +167,7 @@ function AuthPage() {
             </div>
           ) : (
             <>
+              {mode === "cadastro" && <div className="mt-6 flex items-start gap-3"><Checkbox id="terms-acceptance" checked={accepted} onCheckedChange={(value) => setAccepted(value === true)} /><Label htmlFor="terms-acceptance" className="block text-sm leading-6">Li e aceito os <Link to="/termos" target="_blank" className="text-primary underline">Termos de Uso</Link> para {service ? SERVICE_NAMES[service] : "o serviço escolhido"}, versão {TERMS_VERSION}.</Label></div>}
               {mode !== "esqueci" && (
                 <div className="mt-8 grid gap-3">
                   <Button
@@ -148,12 +176,13 @@ function AuthPage() {
                     size="lg"
                     className="h-11 w-full rounded-lg border-[#747775] bg-[#FFFFFF] text-[#1F1F1F] hover:bg-[#FFFFFF]"
                     onClick={() => social("google")}
+                    disabled={busy || (mode === "cadastro" && !accepted)}
                   >
                     <GoogleIcon /> Continuar com Google
                   </Button>
-                  <button type="button" className="lovable-auth-button w-full" onClick={() => social("lovable")}>
+                  <Button type="button" variant="outline" disabled={busy || (mode === "cadastro" && !accepted)} className="w-full" onClick={() => social("lovable")}>
                     Continuar com Lovable
-                  </button>
+                  </Button>
                   <div className="my-2 flex items-center gap-3 text-xs text-muted-foreground">
                     <span className="h-px flex-1 bg-border" /> ou com e-mail <span className="h-px flex-1 bg-border" />
                   </div>
@@ -191,7 +220,7 @@ function AuthPage() {
                     />
                   </div>
                 )}
-                <Button type="submit" size="lg" disabled={busy} className="mt-2 w-full">
+                <Button type="submit" size="lg" disabled={busy || (mode === "cadastro" && !accepted)} className="mt-2 w-full">
                   {busy ? "Aguarde…" : mode === "cadastro" ? "Criar conta grátis" : mode === "entrar" ? "Entrar" : "Enviar link"}
                 </Button>
               </form>
@@ -200,7 +229,7 @@ function AuthPage() {
                 <button
                   type="button"
                   className="font-semibold text-primary"
-                  onClick={() => setMode(mode === "entrar" ? "cadastro" : "entrar")}
+                  onClick={() => { setAccepted(false); sessionStorage.removeItem(AKEY); setMode(mode === "entrar" ? "cadastro" : "entrar"); }}
                 >
                   {mode === "entrar" ? "Criar conta" : "Entrar"}
                 </button>
