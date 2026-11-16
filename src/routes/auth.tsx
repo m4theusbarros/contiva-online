@@ -2,16 +2,14 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
-import "@lovable.dev/cloud-auth-js/styles.css";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/site/Logo";
 import { LegalLinks } from "@/components/site/LegalLinks";
 import { Checkbox } from "@/components/ui/checkbox";
-import { acceptanceSchema, signupAcceptance, TERMS_VERSION } from "@/lib/terms-acceptance";
+import { signupAcceptance, TERMS_VERSION } from "@/lib/terms-acceptance";
 import { HeroMock } from "@/components/site/HeroMock";
 import { useSession } from "@/hooks/session-context";
 import { safeRedirect } from "@/lib/safe-redirect";
@@ -45,12 +43,6 @@ export const Route = createFileRoute("/auth")({
 const RKEY = "ctv_after_login";
 const AKEY = "ctv_pending_explicit_acceptance";
 
-function GoogleIcon() {
-  return (
-    <svg aria-hidden="true" width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
-  );
-}
-
 function AuthPage() {
   const { modo, redirect, servico } = Route.useSearch();
   const navigate = useNavigate();
@@ -71,15 +63,7 @@ function AuthPage() {
     let cancelled = false;
     async function finish() {
       try {
-        const pending = sessionStorage.getItem(AKEY);
-        if (pending) {
-          const value = acceptanceSchema.parse(JSON.parse(pending));
-          const { error } = await supabase.rpc("record_terms_acceptance", { _service: value.service, _version: value.version, _accepted: value.accepted });
-          if (error) throw error;
-          const trial = await supabase.rpc("start_service_trial", { _service: value.service, _accepted: true });
-          if (trial.error) throw trial.error;
-          sessionStorage.removeItem(AKEY);
-        }
+        sessionStorage.removeItem(AKEY);
         if (cancelled) return;
         const stored = sessionStorage.getItem(RKEY);
         sessionStorage.removeItem(RKEY);
@@ -105,7 +89,7 @@ function AuthPage() {
         });
         if (error) throw error;
         if (data.user && (data.user.identities ?? []).length === 0) {
-          toast.error("Esse e-mail já tem uma conta. Entre com Google ou Apple, ou use \"Esqueci a senha\" para acessar com e-mail.");
+          toast.error("Esse e-mail já tem uma conta. Entre com sua senha ou use \"Esqueci a senha\" para recuperar o acesso.");
           setMode("entrar");
           return;
         }
@@ -125,17 +109,6 @@ function AuthPage() {
     } finally {
       setBusy(false);
     }
-  }
-
-  async function social(provider: "google" | "apple") {
-    if (mode === "cadastro") {
-      const value = acceptanceSchema.safeParse({ service, accepted, version: TERMS_VERSION });
-      if (!value.success) { toast.error("Leia e aceite os Termos para criar sua conta."); return; }
-      sessionStorage.setItem(AKEY, JSON.stringify(value.data));
-    } else sessionStorage.removeItem(AKEY);
-    sessionStorage.setItem(RKEY, target);
-    const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: `${window.location.origin}/auth?servico=${service}` });
-    if (result.error) { sessionStorage.removeItem(AKEY); toast.error("Não foi possível entrar agora. Tente de novo."); }
   }
 
   const title = mode === "cadastro" ? "Crie sua conta" : mode === "entrar" ? "Bem-vindo de volta" : "Recuperar senha";
@@ -168,27 +141,7 @@ function AuthPage() {
           ) : (
             <>
               {mode === "cadastro" && <div className="mt-6 flex items-start gap-3"><Checkbox id="terms-acceptance" checked={accepted} onCheckedChange={(value) => setAccepted(value === true)} /><Label htmlFor="terms-acceptance" className="block text-sm leading-6">Li e aceito os <Link to="/termos" target="_blank" className="text-primary underline">Termos de Uso</Link> para {service ? SERVICE_NAMES[service] : "o serviço escolhido"}, versão {TERMS_VERSION}.</Label></div>}
-              {mode !== "esqueci" && (
-                <div className="mt-8 grid gap-3">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="lg"
-                    className="auth-google h-11 w-full rounded-lg"
-                    onClick={() => social("google")}
-                    disabled={busy || (mode === "cadastro" && !accepted)}
-                  >
-                    <GoogleIcon /> Continuar com Google
-                  </Button>
-                  <Button type="button" variant="outline" disabled={busy || (mode === "cadastro" && !accepted)} className="auth-apple h-11 w-full rounded-lg" onClick={() => social("apple")}>
-                    Continuar com Apple
-                  </Button>
-                  <div className="my-2 flex items-center gap-3 text-xs text-muted-foreground">
-                    <span className="h-px flex-1 bg-border" /> ou com e-mail <span className="h-px flex-1 bg-border" />
-                  </div>
-                </div>
-              )}
-              <form onSubmit={onSubmit} onInvalid={localizeInvalidInput} onInput={e => { if (e.target instanceof HTMLInputElement) e.target.setCustomValidity(""); }} className="grid gap-4">
+              <form onSubmit={onSubmit} onInvalid={localizeInvalidInput} onInput={e => { if (e.target instanceof HTMLInputElement) e.target.setCustomValidity(""); }} className="mt-6 grid gap-4">
                 {mode === "cadastro" && (
                   <div className="grid gap-1.5">
                     <Label htmlFor="name">Seu nome</Label>
