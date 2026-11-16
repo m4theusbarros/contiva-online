@@ -385,6 +385,7 @@ function Limpeza({ d, org, reload }: P) {
 }
 
 function Financeiro({ d, org, reload }: P) {
+  const qc = useQueryClient();
   const [detail, setDetail] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [receivedOnly, setReceivedOnly] = useState(false);
