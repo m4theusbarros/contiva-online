@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { businessExpenses, pendingExpenses } from "@/lib/business-finance";
+import { CategoryField, ExpenseType, PaymentMethod } from "@/components/BusinessEntryFields";
 import { CompanyLedger } from "@/components/CompanyLedger";
 import { HospitalityExtras } from "@/components/hospitality/HospitalityExtras";
 import { ServiceAccess } from "@/components/ServiceAccess";
@@ -402,7 +403,7 @@ function Financeiro({ d, org, reload }: P) {
   const [selected, setSelected] = useState<string | null>(null);
   const [receivedOnly, setReceivedOnly] = useState(false);
   const [a, setA] = useState(addDays(today(), -29)); const [b, setB] = useState(today());
-  const [e, setE] = useState({ category: "Operacional", description: "", amount: "", spent_on: today() });
+  const [e, setE] = useState({ category: "Operacional", description: "", amount: "", spent_on: today(), expense_type: "unclassified", method: "" });
   const m = money(d);
   const pays = d.pays.filter((p) => inRange(p.paid_at, a, b));
   const recv = pays.filter((p) => p.kind === "payment").reduce((s, p) => s + Number(p.amount), 0);
@@ -433,7 +434,7 @@ function Financeiro({ d, org, reload }: P) {
     <p className="text-xs text-muted-foreground">O caixa conta só o dinheiro recebido; a receita por reserva mostra o que foi vendido. Um não soma no outro, então não há duplicidade.</p>
     <section className="space-y-2 border-y border-border py-4"><h3 className="font-semibold">Reservas com saldo a receber</h3>{d.res.filter(r=>r.status!=="cancelled"&&m.balance(r)>0).map(r=><div key={r.id} className="flex flex-wrap justify-between gap-2 text-sm"><span>{d.guests.find(g=>g.id===r.guest_id)?.full_name??"Hóspede"} · {d.rooms.find(q=>q.id===r.room_id)?.name} · {r.check_in.split("-").reverse().join("/")}</span><strong>{brl(m.balance(r))}</strong></div>)}{pending===0&&<p className="text-sm text-muted-foreground">Nenhuma reserva com saldo pendente.</p>}</section>
     <Card className="flex flex-wrap items-end gap-2 p-4"><h3 className="w-full font-semibold">Nova despesa</h3>
-      <Field l="Categoria"><Sel value={e.category} onChange={(x) => setE({ ...e, category: x.target.value })}>{["Operacional", "Limpeza", "Manutenção", "Pessoal", "Energia e água", "Marketing", "Outros"].map((x) => <option key={x}>{x}</option>)}</Sel></Field>
+      <CategoryField org={org} kind="payable" value={e.category} onChange={category => setE({ ...e, category })} /><ExpenseType value={e.expense_type} onChange={expense_type => setE({ ...e, expense_type })} /><PaymentMethod value={e.method} onChange={method => setE({ ...e, method })} />
       <Field l="Descrição"><Input value={e.description} onChange={(x) => setE({ ...e, description: x.target.value })} /></Field>
       <Field l="Valor"><Input type="number" step="0.01" value={e.amount} onChange={(x) => setE({ ...e, amount: x.target.value })} /></Field>
       <Field l="Data"><Input type="date" value={e.spent_on} onChange={(x) => setE({ ...e, spent_on: x.target.value })} /></Field>
