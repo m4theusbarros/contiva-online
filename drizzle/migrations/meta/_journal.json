@@ -169,6 +169,13 @@
       "when": 1794870889024,
       "tag": "0023_0023_biz_entry_update",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1794882776130,
+      "tag": "0024_business_entry_categories_and_expense_types",
+      "breakpoints": true
     }
   ]
 }
