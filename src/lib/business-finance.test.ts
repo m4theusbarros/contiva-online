@@ -1,6 +1,10 @@
 import { expect, it } from "vitest";
 import { businessExpenses, pendingExpenses } from "./business-finance";
+import { PAYMENT_METHODS, EXPENSE_TYPES } from "./business-finance";
 const light = { id:"1", kind:"payable", status:"pending", amount:120, description:"Conta de luz", due_on:"2026-11-16", settled_at:null, method:"" };
 it("conta de luz cadastrada aparece como pendente sem inventar saída paga",()=>{ expect(pendingExpenses([light],"2026-11-01","2026-11-30")).toEqual([light]); expect(businessExpenses([light])).toEqual([]); });
 it("conta de luz confirmada entra uma vez nas despesas pela data do pagamento",()=>{ const paid={...light,status:"settled",settled_at:"2026-12-02T12:00:00Z",method:"Pix"}; expect(businessExpenses([paid])).toEqual([{id:"1",category:"Contas pagas",description:"Conta de luz",amount:120,spent_on:"2026-12-02",method:"Pix"}]); expect(pendingExpenses([paid],"2026-11-01","2026-12-31")).toEqual([]); });
 it("conta cancelada ou a receber não vira despesa",()=>expect(businessExpenses([{...light,status:"cancelled"},{...light,kind:"receivable",status:"settled",settled_at:"2026-11-16T12:00:00Z"}])).toEqual([]));
+it("despesa paga preserva categoria Energia elétrica sem duplicar saída",()=>{const result=businessExpenses([{...light,status:"settled",settled_at:"2026-11-17T12:00:00Z",category:"Energia elétrica",expense_type:"fixed"}]);expect(result).toHaveLength(1);expect(result[0]?.category).toBe("Energia elétrica");expect(result[0]?.amount).toBe(120);});
+it("oferece dinheiro, Pix, crédito, débito e transferência",()=>expect(PAYMENT_METHODS).toEqual(["Dinheiro","Pix","Cartão de crédito","Cartão de débito","Transferência"]));
+it("distingue despesas fixas e variáveis sem reclassificar histórico",()=>expect(EXPENSE_TYPES).toEqual({unclassified:"Não classificada",fixed:"Fixa",variable:"Variável"}));

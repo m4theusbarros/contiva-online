@@ -1,0 +1,26 @@
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Pencil, Trash2, Tags } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { PAYMENT_METHODS, EXPENSE_CATEGORIES, REVENUE_CATEGORIES, EXPENSE_TYPES } from "@/lib/business-finance";
+
+const selectClass = "h-10 w-full min-w-0 rounded-md border border-input bg-background px-3 text-sm text-foreground";
+export function PaymentMethod({ value, onChange, label = "Forma de pagamento" }: { value: string; onChange: (value: string) => void; label?: string }) {
+  return <label className="grid min-w-0 gap-1 text-sm">{label}<select className={selectClass} value={value} onChange={e => onChange(e.target.value)}><option value="">Não informada</option>{value && !PAYMENT_METHODS.includes(value) && <option>{value}</option>}{PAYMENT_METHODS.map(m => <option key={m}>{m}</option>)}</select></label>;
+}
+export function ExpenseType({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  return <label className="grid min-w-0 gap-1 text-sm">Classificação da despesa<select className={selectClass} value={value} onChange={e => onChange(e.target.value)}>{Object.entries(EXPENSE_TYPES).map(([v,l]) => <option key={v} value={v}>{l}</option>)}</select></label>;
+}
+export function CategoryField({ org, kind, value, onChange }: { org: string; kind: string; value: string; onChange: (value: string) => void }) {
+  const qc = useQueryClient(); const [open,setOpen] = useState(false); const [name,setName] = useState(""); const [id,setId] = useState<string | null>(null); const [busy,setBusy] = useState(false);
+  const key = ["business-categories",org];
+  const q = useQuery({queryKey:key,queryFn:async()=>{const [r,role]=await Promise.all([supabase.from("biz_categories").select("*").eq("org_id",org).order("name"),supabase.rpc("org_role_of",{_org:org})]);if(r.error)throw r.error;if(role.error)throw role.error;return {rows:r.data,manage:["owner","manager","finance"].includes(role.data??"")};}});
+  const custom = (q.data?.rows??[]).filter(c=>c.kind===kind && c.active);
+  const names = [...new Set([...(kind==="payable"?EXPENSE_CATEGORIES:REVENUE_CATEGORIES),...custom.map(c=>c.name),...(value?[value]:[])])];
+  async function save(disableId?:string) {if(busy)return;if(!disableId&&!name.trim())return;setBusy(true);try{const r=disableId?await supabase.from("biz_categories").update({active:false}).eq("id",disableId).eq("org_id",org):id?await supabase.from("biz_categories").update({name:name.trim()}).eq("id",id).eq("org_id",org):await supabase.from("biz_categories").upsert({org_id:org,kind,name:name.trim(),active:true},{onConflict:"org_id,kind,name"});if(r.error)throw r.error;setName("");setId(null);await qc.invalidateQueries({queryKey:key});toast.success("Categoria salva.");}catch{toast.error("Não foi possível salvar a categoria. Confira seu acesso ou se o nome já existe.");}finally{setBusy(false);}}
+  return <div className="grid min-w-0 gap-1"><label className="grid min-w-0 gap-1 text-sm">Categoria<select className={selectClass} value={value} onChange={e=>onChange(e.target.value)}><option value="">Sem categoria</option>{names.map(n=><option key={n}>{n}</option>)}</select></label>{q.error && <p className="text-xs text-destructive">Não foi possível carregar as categorias.</p>}{q.data?.manage && <Button type="button" variant="ghost" size="sm" className="justify-start" onClick={()=>setOpen(true)}><Tags className="h-4 w-4"/>Categorias personalizadas</Button>}<Dialog open={open} onOpenChange={setOpen}><DialogContent className="max-h-[85vh] overflow-y-auto"><DialogHeader><DialogTitle>Categorias de {kind==="payable"?"despesas":"receitas"}</DialogTitle></DialogHeader><form className="flex items-end gap-2" onSubmit={e=>{e.preventDefault();void save();}}><label className="grid flex-1 gap-1 text-sm">Nome da categoria<Input required maxLength={80} value={name} onChange={e=>setName(e.target.value)}/></label><Button disabled={busy}>{id?"Salvar categoria":"Adicionar categoria"}</Button></form>{id&&<Button type="button" variant="outline" onClick={()=>{setId(null);setName("");}}>Cancelar edição</Button>}{custom.map(c=><div key={c.id} className="flex items-center justify-between gap-2 border-b border-border py-2"><span className="min-w-0 break-words">{c.name}</span><div className="flex gap-1"><Button type="button" variant="ghost" size="icon" title="Editar categoria" aria-label={`Editar categoria ${c.name}`} disabled={busy} onClick={()=>{setId(c.id);setName(c.name);}}><Pencil className="h-4 w-4"/></Button><Button type="button" variant="ghost" size="icon" title="Excluir categoria" aria-label={`Excluir categoria ${c.name}`} disabled={busy} onClick={()=>{if(confirm("Excluir esta categoria das opções? Os lançamentos anteriores serão preservados."))void save(c.id);}}><Trash2 className="h-4 w-4"/></Button></div></div>)}</DialogContent></Dialog></div>;
+}

@@ -55,6 +55,38 @@ export type Database = {
           },
         ]
       }
+      biz_categories: {
+        Row: {
+          active: boolean
+          id: string
+          kind: string
+          name: string
+          org_id: string
+        }
+        Insert: {
+          active?: boolean
+          id?: string
+          kind: string
+          name: string
+          org_id: string
+        }
+        Update: {
+          active?: boolean
+          id?: string
+          kind?: string
+          name?: string
+          org_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "biz_categories_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       biz_contacts: {
         Row: {
           created_at: string
@@ -143,40 +175,49 @@ export type Database = {
       biz_entries: {
         Row: {
           amount: number
+          category: string
           contact_id: string | null
           created_at: string
           description: string
           due_on: string
+          expense_type: string
           id: string
           kind: string
           method: string
           org_id: string
+          planned_method: string
           settled_at: string | null
           status: string
         }
         Insert: {
           amount: number
+          category?: string
           contact_id?: string | null
           created_at?: string
           description: string
           due_on: string
+          expense_type?: string
           id?: string
           kind: string
           method?: string
           org_id: string
+          planned_method?: string
           settled_at?: string | null
           status?: string
         }
         Update: {
           amount?: number
+          category?: string
           contact_id?: string | null
           created_at?: string
           description?: string
           due_on?: string
+          expense_type?: string
           id?: string
           kind?: string
           method?: string
           org_id?: string
+          planned_method?: string
           settled_at?: string | null
           status?: string
         }
@@ -247,7 +288,9 @@ export type Database = {
           amount: number
           category: string
           description: string
+          expense_type: string
           id: string
+          method: string
           org_id: string
           spent_on: string
         }
@@ -255,7 +298,9 @@ export type Database = {
           amount: number
           category?: string
           description?: string
+          expense_type?: string
           id?: string
+          method?: string
           org_id: string
           spent_on?: string
         }
@@ -263,7 +308,9 @@ export type Database = {
           amount?: number
           category?: string
           description?: string
+          expense_type?: string
           id?: string
+          method?: string
           org_id?: string
           spent_on?: string
         }
@@ -1587,6 +1634,21 @@ export type Database = {
       biz_entry_status: {
         Args: { _id: string; _method: string; _status: string }
         Returns: undefined
+      }
+      biz_save_entry: {
+        Args: {
+          _amount: number
+          _category: string
+          _contact: string
+          _description: string
+          _due: string
+          _expense_type: string
+          _id: string
+          _kind: string
+          _org: string
+          _planned_method: string
+        }
+        Returns: string
       }
       biz_update_entry: {
         Args: {

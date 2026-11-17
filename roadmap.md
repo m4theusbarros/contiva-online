@@ -1,4 +1,5 @@
 # Contiva roadmap
+- [ ] Etapa 1: conferir receitas/despesas existentes, completar categorias, despesas fixas/variáveis e formas de pagamento nos dois serviços; validar e parar para revisão, sem iniciar Etapa 2 nem publicar.
 - [x] Orientado sobre hospedagem externa e Workers Paid; transferência Cloudflare não disponível aqui, não contratar antes de preparar destino.
 - [x] Informado consumo Cloud registrado 1,02 crédito; cenário de servidor contínuo 55,74 créditos/30 dias, sem prometer custo total ou em reais.
 - [x] Compras compartilhadas, horários/quartos/importação verificados em 390/1280 claro/escuro, recarga e bloqueio de duplicação. Duas contas confirmaram fatura R$33,34 e partes R$16,67, sem expor compras privadas. Publicação pendente.
