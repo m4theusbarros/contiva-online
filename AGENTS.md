@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Cashflow reads original rows. Why: avoid duplicated movements.
 - Restaurant tables use `rest_*` with tenant RLS and composite foreign keys; order writes only use authenticated role-checking RPCs that snapshot menu prices and lock orders. Why: prevent cross-company links, forged prices and concurrent status changes without modifying existing records.
 - Public business choices navigate to `/empresas` with the validated optional `tipo` search field; finance navigates to `/app`. Why: preserve the chosen business type through the existing sign-in redirect without changing data.
 - Room batches insert unused numbers; edits omit photos. Why: preserve contractor inventory.

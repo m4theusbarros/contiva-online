@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { businessExpenses, pendingExpenses } from "@/lib/business-finance";
 import { CategoryField, ExpenseType, PaymentMethod } from "@/components/BusinessEntryFields";
+import { BusinessCashflow } from "@/components/BusinessCashflow";
 import { CompanyLedger } from "@/components/CompanyLedger";
 import { HospitalityExtras } from "@/components/hospitality/HospitalityExtras";
 import { ServiceAccess } from "@/components/ServiceAccess";
@@ -65,7 +66,7 @@ function Hosp() {
   const q = useHosp(orgId);
   const qc = useQueryClient();
   const [tab, setTab] = useState("painel");
-  const reload = () => qc.invalidateQueries({ queryKey: ["hosp", orgId] });
+  const reload = () => { void qc.invalidateQueries({ queryKey: ["hosp", orgId] }); void qc.invalidateQueries({ queryKey: ["business-cashflow", orgId] }); };
   if (q.isLoading) return <main className="p-6 text-muted-foreground">Carregando…</main>;
   if (q.error || !q.data) return <main className="space-y-4 p-6"><p className="text-destructive">Não foi possível abrir esta hospedagem. Confira se ela pertence à sua conta.</p><Button onClick={() => void q.refetch()}>Tentar novamente</Button><Button variant="outline" asChild><Link to="/empresas">Minhas empresas</Link></Button></main>;
   const d = q.data;
@@ -77,7 +78,7 @@ function Hosp() {
           <div className="biz-brand"><Mark className="h-8 w-8" /><span><span className="biz-logo">contiva.</span><span className="biz-sub block">Hospedagem</span></span></div>
           <p className="biz-section">Menu</p>
           <TabsList className="biz-nav">
-            {([["painel", "Painel", LayoutGrid], ["reservas", "Reservas", CalendarDays], ["calendario", "Calendário", Calendar], ["quartos", "Quartos", BedDouble], ["hospedes", "Hóspedes", Users], ["limpeza", "Limpeza e manutenção", Sparkles], ["financeiro", "Financeiro", Wallet], ["contas", "Contas e contatos", Receipt], ["relatorios", "Relatórios", BarChart3], ["extras", "Pré-check-in e bloqueios", Link2]] as const).map(([v, l, Icon]) => <TabsTrigger key={v} value={v}><Icon className="h-4 w-4" />{l}</TabsTrigger>)}
+            {([["painel", "Painel", LayoutGrid], ["reservas", "Reservas", CalendarDays], ["calendario", "Calendário", Calendar], ["quartos", "Quartos", BedDouble], ["hospedes", "Hóspedes", Users], ["limpeza", "Limpeza e manutenção", Sparkles], ["financeiro", "Financeiro", Wallet], ["caixa", "Fluxo de caixa", Wallet], ["contas", "Contas e contatos", Receipt], ["relatorios", "Relatórios", BarChart3], ["extras", "Pré-check-in e bloqueios", Link2]] as const).map(([v, l, Icon]) => <TabsTrigger key={v} value={v}><Icon className="h-4 w-4" />{l}</TabsTrigger>)}
           </TabsList>
           <p className="biz-section">Ajustes</p>
           <div className="biz-side-links">
@@ -94,6 +95,7 @@ function Hosp() {
         <TabsContent value="hospedes"><Hospedes {...p} /></TabsContent>
         <TabsContent value="limpeza"><Limpeza {...p} /></TabsContent>
         <TabsContent value="financeiro"><Financeiro {...p} /></TabsContent>
+        <TabsContent value="caixa"><BusinessCashflow org={orgId} service="hospitality" onAccounts={()=>setTab("contas")} /></TabsContent>
         <TabsContent value="contas"><CompanyLedger org={orgId} /></TabsContent>
         <TabsContent value="relatorios"><Relatorios {...p} /></TabsContent>
         <TabsContent value="extras"><HospitalityExtras org={orgId} /></TabsContent>
