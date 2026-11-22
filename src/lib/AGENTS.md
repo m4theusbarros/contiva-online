@@ -1,1 +1,2 @@
 - Reservation conflicts use half-open date/time intervals while maintenance blocks cover whole days. Why: allow sequential stays without weakening overlap protection.
+- Financial dashboards reuse tenant-scoped cashflow movements and compare matching elapsed days for the current month. Why: avoid duplicate totals and misleading partial-month comparisons.

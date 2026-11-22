@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { businessExpenses, pendingExpenses } from "@/lib/business-finance";
 import { CategoryField, ExpenseType, PaymentMethod } from "@/components/BusinessEntryFields";
+import { BusinessDashboard } from "@/components/BusinessDashboard";
 import { BusinessCashflow } from "@/components/BusinessCashflow";
 import { CompanyLedger } from "@/components/CompanyLedger";
 import { HospitalityExtras } from "@/components/hospitality/HospitalityExtras";
@@ -78,7 +79,7 @@ function Hosp() {
           <div className="biz-brand"><Mark className="h-8 w-8" /><span><span className="biz-logo">contiva.</span><span className="biz-sub block">Hospedagem</span></span></div>
           <p className="biz-section">Menu</p>
           <TabsList className="biz-nav">
-            {([["painel", "Painel", LayoutGrid], ["reservas", "Reservas", CalendarDays], ["calendario", "Calendário", Calendar], ["quartos", "Quartos", BedDouble], ["hospedes", "Hóspedes", Users], ["limpeza", "Limpeza e manutenção", Sparkles], ["financeiro", "Financeiro", Wallet], ["caixa", "Fluxo de caixa", Wallet], ["contas", "Contas e contatos", Receipt], ["relatorios", "Relatórios", BarChart3], ["extras", "Pré-check-in e bloqueios", Link2]] as const).map(([v, l, Icon]) => <TabsTrigger key={v} value={v}><Icon className="h-4 w-4" />{l}</TabsTrigger>)}
+            {([["painel", "Painel", LayoutGrid], ["reservas", "Reservas", CalendarDays], ["calendario", "Calendário", Calendar], ["quartos", "Quartos", BedDouble], ["hospedes", "Hóspedes", Users], ["limpeza", "Limpeza e manutenção", Sparkles], ["financeiro", "Financeiro", Wallet], ["painel-financeiro", "Painel financeiro", BarChart3], ["caixa", "Fluxo de caixa", Wallet], ["contas", "Contas e contatos", Receipt], ["relatorios", "Relatórios", BarChart3], ["extras", "Pré-check-in e bloqueios", Link2]] as const).map(([v, l, Icon]) => <TabsTrigger key={v} value={v}><Icon className="h-4 w-4" />{l}</TabsTrigger>)}
           </TabsList>
           <p className="biz-section">Ajustes</p>
           <div className="biz-side-links">
@@ -95,6 +96,7 @@ function Hosp() {
         <TabsContent value="hospedes"><Hospedes {...p} /></TabsContent>
         <TabsContent value="limpeza"><Limpeza {...p} /></TabsContent>
         <TabsContent value="financeiro"><Financeiro {...p} /></TabsContent>
+        <TabsContent value="painel-financeiro"><BusinessDashboard org={orgId} service="hospitality" onCashflow={()=>setTab("caixa")} /></TabsContent>
         <TabsContent value="caixa"><BusinessCashflow org={orgId} service="hospitality" onAccounts={()=>setTab("contas")} /></TabsContent>
         <TabsContent value="contas"><CompanyLedger org={orgId} /></TabsContent>
         <TabsContent value="relatorios"><Relatorios {...p} /></TabsContent>
