@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-11-22T15:58:56.744Z",
+  "updated_at": "2026-11-22T15:59:01.575Z",
   "messages": [
     {
       "role": "user",
@@ -73,6 +73,10 @@
     {
       "role": "assistant",
       "text": "Plano de desenvolvimento: 6 etapas. A auditoria indicada no próprio projeto mostra que restaurante e hospedagem já têm módulos, estoque, fichas técnicas, CMV, reservas, manutenção e fluxo financeiro básico. A expansão deve partir dessas estruturas e fechar primeiro as lacunas de integração e rastreabilidade, depois acrescentar indicadores e relatórios com dados existentes.\n1. Auditar módulos e lacunas\n2. Fechar integrações e integridade financeira\n3. Expandir caixa e dashboard operacional\n4. Adicionar indicadores de restaurante e hospedagem\n5. Centralizar relatórios e exportações\n6. Revisar experiência responsiva e temas"
+    },
+    {
+      "role": "assistant",
+      "text": "Etapa 1/6 — inspeção concluída: Auditar módulos e lacunas. Arquivos consultados: src/lib/business-dashboard.ts, src/lib/business-cashflow.ts, src/lib/restaurant.ts, src/lib/hosp.ts, src/lib/inventory.ts, package.json, src/routes/index.tsx, src/components/BusinessDashboard.tsx, src/components/restaurant/Restaurant.tsx, src/components/site/BusinessPlans.tsx, src/components/BusinessCashflow.tsx, src/components/restaurant/Inventory.tsx, src/routes/planos-hospedagem.tsx, src/routes/planos-restaurante.tsx, src/routes/_authenticated/gestao.$orgId.tsx, src/routes/_authenticated/restaurante.$orgId.tsx, src/routes/restaurante.tsx, src/routes/__root.tsx. Nenhuma alteração era prevista nesta etapa; seguindo para a implementação."
     }
   ]
 }
