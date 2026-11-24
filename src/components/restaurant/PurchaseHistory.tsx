@@ -1,0 +1,21 @@
+import { useState } from "react";
+import { Download, Plus, Truck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { purchaseSummary, purchaseTotal, type Purchase } from "@/lib/restaurant-performance";
+import { restaurantMoney as money } from "@/lib/restaurant";
+import { csv, downloadText } from "@/lib/exports";
+
+export function PurchaseHistory({ moves, ingredients, suppliers, onNew }: { moves: Purchase[]; ingredients: { id: string; name: string; unit: string }[]; suppliers: { id: string; name: string }[]; onNew?: () => void }) {
+  const today = new Date().toISOString().slice(0, 10);
+  const [start, setStart] = useState(today.slice(0, 7) + "-01"), [end, setEnd] = useState(today), [supplier, setSupplier] = useState("");
+  const valid = !!start && !!end && start <= end;
+  const summary = purchaseSummary(moves, start, end, supplier);
+  const ingredientName = (id: string) => ingredients.find(i => i.id === id)?.name ?? "Insumo";
+  const supplierName = (id: string | null) => suppliers.find(s => s.id === id)?.name ?? "Sem fornecedor";
+  return <section className="min-w-0 space-y-5 py-4">
+    <header className="flex flex-wrap items-center justify-between gap-3"><h3 className="flex items-center gap-2 text-lg font-bold"><Truck className="h-5 w-5" />Compras de estoque</h3>{onNew && <Button onClick={onNew}><Plus className="h-4 w-4" />Registrar compra</Button>}</header>
+    <div className="flex flex-wrap items-end gap-3"><label className="grid gap-1 text-sm">Compras de<Input type="date" value={start} onChange={e => setStart(e.target.value)} /></label><label className="grid gap-1 text-sm">Compras até<Input type="date" value={end} onChange={e => setEnd(e.target.value)} /></label><label className="grid min-w-0 gap-1 text-sm">Fornecedor<select className="h-10 max-w-full rounded-md border border-input bg-background px-3 text-sm" value={supplier} onChange={e => setSupplier(e.target.value)}><option value="">Todos os fornecedores</option>{suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label><Button variant="outline" size="icon" title="Exportar compras" aria-label="Exportar compras" disabled={!valid} onClick={() => downloadText(csv([["Data", "Insumo", "Fornecedor", "Quantidade", "Unidade", "Custo unitário (R$)", "Total (R$)", "Observação"], ...summary.rows.map(r => [r.at, ingredientName(r.ingredient_id), supplierName(r.supplier_id), r.quantity, ingredients.find(i => i.id === r.ingredient_id)?.unit ?? "", r.unit_cost, purchaseTotal(r), r.notes])]), "contiva-compras-estoque.csv")}><Download className="h-4 w-4" /></Button></div>
+    {!valid ? <p className="text-sm text-destructive">Escolha um período válido.</p> : <><dl className="grid gap-4 border-y border-border py-5 sm:grid-cols-3">{[["Total de compras", money(summary.total)], ["Entradas registradas", summary.rows.length], ["Fornecedores", summary.suppliers]].map(([label, value]) => <div key={String(label)}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="mt-1 break-words text-2xl font-semibold">{value}</dd></div>)}</dl><p className="text-xs text-muted-foreground">Entradas de estoque pelo custo de aquisição; não representam pagamentos confirmados nem são somadas novamente ao caixa.</p><div className="divide-y divide-border">{summary.rows.map(r => <article key={r.id} className="flex flex-wrap items-start justify-between gap-3 py-4"><div className="min-w-0"><h4 className="break-words font-medium">{ingredientName(r.ingredient_id)}</h4><p className="text-sm text-muted-foreground">{new Date(r.at).toLocaleDateString("pt-BR")} · {supplierName(r.supplier_id)}</p><p className="text-sm">{r.quantity.toLocaleString("pt-BR", { maximumFractionDigits: 4 })} {ingredients.find(i => i.id === r.ingredient_id)?.unit} × {money(r.unit_cost)}</p>{r.notes && <p className="break-words text-xs text-muted-foreground">{r.notes}</p>}</div><strong className="shrink-0">{money(purchaseTotal(r))}</strong></article>)}{!summary.rows.length && <p className="py-6 text-sm text-muted-foreground">Nenhuma compra neste período.</p>}</div></>}
+  </section>;
+}
