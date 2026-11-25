@@ -6,7 +6,7 @@ import { purchaseSummary, purchaseTotal, type Purchase } from "@/lib/restaurant-
 import { restaurantMoney as money } from "@/lib/restaurant";
 import { csv, downloadText } from "@/lib/exports";
 
-export function PurchaseHistory({ moves, ingredients, suppliers, onNew }: { moves: Purchase[]; ingredients: { id: string; name: string; unit: string }[]; suppliers: { id: string; name: string }[]; onNew?: () => void }) {
+export function PurchaseHistory({ moves, ingredients, suppliers, onNew }: { moves: Purchase[]; ingredients: { id: string; name: string; unit: string }[]; suppliers: { id: string; name: string }[]; onNew?: (() => void) | undefined }) {
   const today = new Date().toISOString().slice(0, 10);
   const [start, setStart] = useState(today.slice(0, 7) + "-01"), [end, setEnd] = useState(today), [supplier, setSupplier] = useState("");
   const valid = !!start && !!end && start <= end;
