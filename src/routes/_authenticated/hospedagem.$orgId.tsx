@@ -394,7 +394,7 @@ function Limpeza({ d, org, reload }: P) {
       <Field l="Descrição"><Input value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
       <Button onClick={add}>Abrir tarefa</Button>
     </Card>
-    <div className="flex flex-wrap gap-2">{[["all", "Todas"], ["maintenance", "Só manutenção"], ["cleaning", "Só limpeza"]].map(([v, l]) => <Button key={v} size="sm" variant={kind === v ? "default" : "outline"} onClick={() => setKind(v)}>{l}</Button>)}</div>
+    <div className="flex flex-wrap gap-2">{([["all", "Todas"], ["maintenance", "Só manutenção"], ["cleaning", "Só limpeza"]] as const).map(([v, l]) => <Button key={v} size="sm" variant={kind === v ? "default" : "outline"} onClick={() => setKind(v)}>{l}</Button>)}</div>
     {(["open", "in_progress", "done"] as const).map((s) => <div key={s} className="space-y-2"><h3 className="font-semibold">{{ open: "A fazer", in_progress: "Em andamento", done: "Concluídas (histórico)" }[s]}</h3>
       {tasks.filter((t) => t.status === s).map((t) => <Card key={t.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
         <div><p>{t.kind === "cleaning" ? "Limpeza" : "Manutenção"} · {room(t.room_id)} {t.description && `— ${t.description}`}</p><p className="text-xs text-muted-foreground">{t.assignee || "Sem responsável"} · aberta {new Date(t.opened_at).toLocaleString("pt-BR")}{t.closed_at ? ` · concluída ${new Date(t.closed_at).toLocaleString("pt-BR")}` : ""}</p></div>
