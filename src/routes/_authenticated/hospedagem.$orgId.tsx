@@ -17,6 +17,7 @@ import { CompanyLedger } from "@/components/CompanyLedger";
 import { HospitalityExtras } from "@/components/hospitality/HospitalityExtras";
 import { ServiceAccess } from "@/components/ServiceAccess";
 import { Mark } from "@/components/site/Logo";
+import { expenseSplit, lodgingKpis, maintenanceStats } from "@/lib/hosp-performance";
 import { csv, downloadText, printRows } from "@/lib/exports";
 import { brl, nights, occupancy, resBalance, resTotal, roomNumbers, effectivePayments, roomSharedChanges, roomLabel, stayValid } from "@/lib/hosp";
 
@@ -383,7 +384,8 @@ function Limpeza({ d, org, reload }: P) {
     await db.from("hosp_rooms").update({ status: f.kind === "cleaning" ? "cleaning" : "maintenance" }).eq("id", f.room_id); toast.success("Tarefa aberta."); reload(); };
   const start = async (id: string) => { await db.from("hosp_tasks").update({ status: "in_progress" }).eq("id", id); reload(); };
   const done = async (id: string) => { const { error } = await db.rpc("hosp_finish_task", { _task: id }); if (error) toast.error(errMsg(error)); else { toast.success("Concluída; quarto liberado."); reload(); } };
-  const tasks = [...d.tasks].sort((a, b) => (b.opened_at as string).localeCompare(a.opened_at));
+  const [kind, setKind] = useState("all");
+  const tasks = [...d.tasks].filter((t) => kind === "all" || t.kind === kind).sort((a, b) => (b.opened_at as string).localeCompare(a.opened_at));
   return <div className="space-y-4">
     <Card className="flex flex-wrap items-end gap-2 p-4">
       <Field l="Quarto"><Sel aria-label="Quarto" value={f.room_id} onChange={(e) => setF({ ...f, room_id: e.target.value })}><option value="">Escolha</option>{d.rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Sel></Field>
@@ -392,6 +394,7 @@ function Limpeza({ d, org, reload }: P) {
       <Field l="Descrição"><Input value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
       <Button onClick={add}>Abrir tarefa</Button>
     </Card>
+    <div className="flex flex-wrap gap-2">{[["all", "Todas"], ["maintenance", "Só manutenção"], ["cleaning", "Só limpeza"]].map(([v, l]) => <Button key={v} size="sm" variant={kind === v ? "default" : "outline"} onClick={() => setKind(v)}>{l}</Button>)}</div>
     {(["open", "in_progress", "done"] as const).map((s) => <div key={s} className="space-y-2"><h3 className="font-semibold">{{ open: "A fazer", in_progress: "Em andamento", done: "Concluídas (histórico)" }[s]}</h3>
       {tasks.filter((t) => t.status === s).map((t) => <Card key={t.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
         <div><p>{t.kind === "cleaning" ? "Limpeza" : "Manutenção"} · {room(t.room_id)} {t.description && `— ${t.description}`}</p><p className="text-xs text-muted-foreground">{t.assignee || "Sem responsável"} · aberta {new Date(t.opened_at).toLocaleString("pt-BR")}{t.closed_at ? ` · concluída ${new Date(t.closed_at).toLocaleString("pt-BR")}` : ""}</p></div>
@@ -461,7 +464,10 @@ function Relatorios({ d }: P) {
   const expBy: Record<string, number> = {}; d.exps.filter((x) => inRange(x.spent_on, a, b)).forEach((x) => (expBy[x.category] = (expBy[x.category] ?? 0) + Number(x.amount)));
   const cash = d.pays.filter((p) => inRange(p.paid_at, a, b)).reduce((s, p) => s + (p.kind === "refund" ? -1 : 1) * Number(p.amount) - Number(p.fee), 0);
   const expT = Object.values(expBy).reduce((s, v) => s + v, 0);
-  const exportRows = [["Indicador", "Valor"], ["Período", `${a} a ${b}`], ["Reservas", rs.length], ["Cancelamentos", rs.length-ok.length], ["Recebimentos líquidos", cash.toFixed(2)], ["Despesas", expT.toFixed(2)], ["Resultado", (cash-expT).toFixed(2)], ...byRoom.map(({rm,rev,n,occ}) => [rm.name, `Receita ${rev.toFixed(2)}; diárias ${n}; ocupação ${(occ*100).toFixed(2)}%`])];
+  const k = lodgingKpis(d.res as never, d.rooms.length, a, addDays(b, 1));
+  const split = expenseSplit(d.exps.filter((x) => inRange(x.spent_on, a, b)) as never);
+  const mt = maintenanceStats(d.tasks as never, a, addDays(b, 1));
+  const exportRows = [["Indicador", "Valor"], ["Período", `${a} a ${b}`], ["Diárias vendidas", k.nightsSold], ["Diária média", k.adr.toFixed(2)], ["Receita por quarto disponível", k.revpar.toFixed(2)], ["Despesas fixas", split.fixed.toFixed(2)], ["Despesas variáveis", split.variable.toFixed(2)], ["Manutenções abertas", mt.open + mt.inProgress], ["Manutenções concluídas", mt.done], ["Reservas", rs.length], ["Cancelamentos", rs.length-ok.length], ["Recebimentos líquidos", cash.toFixed(2)], ["Despesas", expT.toFixed(2)], ["Resultado", (cash-expT).toFixed(2)], ...byRoom.map(({rm,rev,n,occ}) => [rm.name, `Receita ${rev.toFixed(2)}; diárias ${n}; ocupação ${(occ*100).toFixed(2)}%`])];
   return <div className="space-y-4">
     <Period a={a} b={b} set={(x, y) => { setA(x); setB(y); }} />
     <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => downloadText(csv(exportRows), "contiva-hospedagem.csv")}>Exportar relatório</Button><Button variant="outline" onClick={() => { try { printRows(`Contiva · ${d.name}`, ["Indicador", "Valor"], exportRows.slice(1)); } catch { toast.error("Permita a janela de impressão."); } }}>Imprimir / PDF</Button></div>
@@ -469,6 +475,15 @@ function Relatorios({ d }: P) {
       <Stat l="A receber · reservas do período" v={brl(ok.reduce((s,r)=>s+Math.max(0,m.balance(r)),0))} /><Stat l="Reservas" v={rs.length} /><Stat l="Cancelamentos" v={`${rs.length - ok.length} (${rs.length ? Math.round(((rs.length - ok.length) / rs.length) * 100) : 0}%)`} />
       <Stat l="Ocupação" v={`${Math.round(occupancy(d.res as never, d.rooms.length, a, addDays(b, 1)) * 100)}%`} /><Stat l="Resultado financeiro" v={brl(cash - expT)} />
     </div>
+    <section className="space-y-2"><h3 className="font-semibold">Indicadores da pousada</h3><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <Stat l="Ocupação no período" v={`${Math.round(k.occupancy * 100)}%`} /><Stat l="Diária média" v={brl(k.adr)} /><Stat l="Receita por quarto disponível" v={brl(k.revpar)} /><Stat l="Diárias vendidas" v={`${k.nightsSold} de ${k.available}`} />
+    </div><p className="text-xs text-muted-foreground">Diária média = valor das diárias ÷ diárias vendidas. Receita por quarto disponível = valor das diárias ÷ (quartos × dias do período). Extras e consumo não entram nesses dois.</p></section>
+    <section className="space-y-2"><h3 className="font-semibold">Despesas da pousada</h3><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <Stat l="Total no período" v={brl(split.total)} /><Stat l="Fixas" v={brl(split.fixed)} /><Stat l="Variáveis" v={brl(split.variable)} /><Stat l="Não classificadas" v={brl(split.unclassified)} />
+    </div></section>
+    <section className="space-y-2"><h3 className="font-semibold">Manutenção</h3><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <Stat l="A fazer" v={mt.open} /><Stat l="Em andamento" v={mt.inProgress} /><Stat l="Concluídas no período" v={mt.done} /><Stat l="Tempo médio para resolver" v={mt.avgHours === null ? "—" : `${mt.avgHours.toLocaleString("pt-BR")} h`} />
+    </div>{Object.keys(mt.byRoom).length > 0 && <Card className="p-4"><h4 className="mb-2 text-sm font-semibold">Chamados por quarto no período</h4>{Object.entries(mt.byRoom).sort((x, y) => y[1] - x[1]).map(([id, n]) => <p key={id} className="flex justify-between text-xs"><span>{d.rooms.find((q) => q.id === id)?.name ?? "Quarto"}</span><span>{n} chamado(s)</span></p>)}</Card>}</section>
     <Card className="p-4"><h3 className="mb-2 font-semibold">Receita por quarto e desempenho</h3>
       {byRoom.map(({ rm, rev, n, occ }) => <p key={rm.id} className="flex justify-between text-xs"><span>{rm.name}</span><span>{n} diária(s) · ocupação {Math.round(occ * 100)}% · {brl(rev)}</span></p>)}</Card>
     <Card className="p-4"><h3 className="mb-2 font-semibold">Receita por mês</h3><Bars items={Object.entries(byMonth).sort()} /></Card>
