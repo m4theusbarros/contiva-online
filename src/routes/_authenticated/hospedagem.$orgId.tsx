@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState, type ReactNode } from "react";
+import { Suspense, useMemo, useState, type ReactNode } from "react";
+import { ManagementReport } from "@/components/ManagementReport";
 import { Pencil, Wallet, LayoutGrid, CalendarDays, Calendar, BedDouble, Users, Sparkles, Receipt, BarChart3, Link2, Building2, CircleUser } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -100,7 +101,7 @@ function Hosp() {
         <TabsContent value="painel-financeiro"><BusinessDashboard org={orgId} service="hospitality" onCashflow={()=>setTab("caixa")} /></TabsContent>
         <TabsContent value="caixa"><BusinessCashflow org={orgId} service="hospitality" onAccounts={()=>setTab("contas")} /></TabsContent>
         <TabsContent value="contas"><CompanyLedger org={orgId} /></TabsContent>
-        <TabsContent value="relatorios"><Relatorios {...p} /></TabsContent>
+        <TabsContent value="relatorios"><Suspense fallback={<p className="text-sm text-muted-foreground">Carregando relatório…</p>}><ManagementReport org={orgId} service="hospitality" name={d.name} /></Suspense><Relatorios {...p} /></TabsContent>
         <TabsContent value="extras"><HospitalityExtras org={orgId} /></TabsContent>
         </div>
       </Tabs>
