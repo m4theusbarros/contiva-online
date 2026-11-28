@@ -1,6 +1,5 @@
-import { Suspense } from "react";
 import { ManagementReport } from "@/components/ManagementReport";
-import { useState, type ReactNode } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
