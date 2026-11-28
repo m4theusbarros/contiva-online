@@ -33,6 +33,23 @@ export function cashMovements(entries: FinancialEntry[], hospitality?: {
   }
   return movements;
 }
+/** Closed restaurant orders are realized income on their closing date, read from original order rows. */
+export function restaurantSales(orders: { id: string; status: string; created_at: string; closed_at?: string | null; customer?: string }[], items: { order_id: string; quantity: number; unit_price: number }[]): CashMovement[] {
+  const totals = new Map<string, number>();
+  for (const i of items) totals.set(i.order_id, (totals.get(i.order_id) ?? 0) + cents(i.unit_price) * Number(i.quantity));
+  return orders.filter(o => o.status === "closed" && (totals.get(o.id) ?? 0) > 0).map(o => ({
+    id: `sale:${o.id}`, date: cashDate(o.closed_at ?? o.created_at), description: `Venda #${o.id.slice(0, 8)}${o.customer ? ` · ${o.customer}` : ""}`,
+    direction: "in", amount: (totals.get(o.id) ?? 0) / 100, state: "actual", source: "Vendas do restaurante",
+  }));
+}
+export type DueAlert = { id: string; description: string; date: string; amount: number; direction: "in" | "out"; days: number };
+/** Pending account rows overdue or due within `window` days, most urgent first. */
+export function dueAlerts(movements: CashMovement[], today: string, window = 3): DueAlert[] {
+  const t = Date.parse(`${today}T12:00:00Z`);
+  return movements.filter(m => m.state === "pending" && m.source === "Contas")
+    .map(m => ({ id: m.id, description: m.description, date: m.date, amount: m.amount, direction: m.direction, days: Math.round((Date.parse(`${m.date}T12:00:00Z`) - t) / 864e5) }))
+    .filter(a => a.days <= window).sort((a, b) => a.days - b.days || b.amount - a.amount);
+}
 export function cashSum(movements: CashMovement[], direction: "in" | "out") {
   return movements.filter(m => m.direction === direction).reduce((s,m) => s + cents(m.amount), 0) / 100;
 }

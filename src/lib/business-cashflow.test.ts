@@ -31,3 +31,16 @@ it("saldo anterior traz movimentos históricos e projeção cruza o mês",()=>{
  expect(cashSummary(m,"2026-11-20","2026-11-01","2026-11-20")).toMatchObject({start:100,today:100,end:100});
  for(const days of [7,14,30]){const result=cashProjection(m,"2026-11-20",days);expect(result).toHaveLength(days);expect(result.at(-1)?.balance).toBe(days===7?100:150);}
 });
+import { restaurantSales, dueAlerts } from "./business-cashflow";
+describe("Etapa 7", () => {
+  it("turns only closed orders into realized income on the closing date, in cents", () => {
+    const s = restaurantSales([{ id: "o1", status: "closed", created_at: "2026-11-01T10:00:00Z", closed_at: "2026-11-02T01:00:00Z" }, { id: "o2", status: "cancelled", created_at: "2026-11-01", closed_at: null }], [{ order_id: "o1", quantity: 3, unit_price: 0.1 }, { order_id: "o2", quantity: 1, unit_price: 50 }]);
+    expect(s).toHaveLength(1);
+    expect(s[0]).toMatchObject({ date: "2026-11-02", amount: 0.3, direction: "in", state: "actual" });
+  });
+  it("alerts pending accounts overdue or due within 3 days, most urgent first", () => {
+    const mv = (id: string, date: string, state: "pending" | "actual" = "pending", source = "Contas") => ({ id, date, description: id, direction: "out" as const, amount: 10, state, source });
+    const a = dueAlerts([mv("late", "2026-11-25"), mv("today", "2026-11-28"), mv("in3", "2026-12-01"), mv("in4", "2026-12-02"), mv("paid", "2026-11-27", "actual"), mv("res", "2026-11-28", "pending", "Reserva")], "2026-11-28");
+    expect(a.map(x => [x.id, x.days])).toEqual([["late", -3], ["today", 0], ["in3", 3]]);
+  });
+});

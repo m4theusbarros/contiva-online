@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { cashMovements, cashSummary, cashProjection, cashDayOffset, cashSum, type CashMovement } from "@/lib/business-cashflow";
+import { cashMovements, cashSummary, cashProjection, cashDayOffset, cashSum, restaurantSales, dueAlerts, type CashMovement } from "@/lib/business-cashflow";
 import { brl } from "@/lib/hosp";
 import { csv, downloadText } from "@/lib/exports";
 
@@ -18,7 +18,13 @@ export const cashflowOptions = (org: string, service: "restaurant" | "hospitalit
       const all: T[] = []; for (let start=0; ;start+=500) { const r=await fetch(start,start+499);if(r.error)throw r.error;all.push(...r.data??[]);if((r.data?.length??0)<500)return all; }
     };
     const entries = await read((a,b)=>supabase.from("biz_entries").select("*").eq("org_id",org).order("id").range(a,b));
-    if(service==="restaurant")return cashMovements(entries);
+    if(service==="restaurant"){
+      const [orders,items]=await Promise.all([
+        read((a,b)=>supabase.from("rest_orders").select("id,status,created_at,closed_at,customer").eq("org_id",org).eq("status","closed").order("id").range(a,b)),
+        read((a,b)=>supabase.from("rest_order_items").select("order_id,quantity,unit_price").eq("org_id",org).order("id").range(a,b)),
+      ]);
+      return [...cashMovements(entries),...restaurantSales(orders,items)];
+    }
     const [payments,corrections,expenses,reservations,charges] = await Promise.all([
       read((a,b)=>supabase.from("hosp_payments").select("*").eq("org_id",org).order("id").range(a,b)),
       read((a,b)=>supabase.from("hosp_payment_corrections").select("*").eq("org_id",org).order("original_id").range(a,b)),
@@ -56,4 +62,14 @@ function Cashflow({org,service,onAccounts}:{org:string;service:"restaurant"|"hos
 }
 export function BusinessCashflow(props: {org:string;service:"restaurant"|"hospitality";onAccounts:()=>void}) {
   return <Suspense fallback={<p className="py-6 text-muted-foreground">Carregando fluxo de caixa…</p>}><Cashflow {...props}/></Suspense>;
+}
+function AlertsInner({org,service,onAccounts}:{org:string;service:"restaurant"|"hospitality";onAccounts:()=>void}) {
+  const {data}=useSuspenseQuery(cashflowOptions(org,service));
+  const alerts=dueAlerts(data,new Date().toLocaleDateString("en-CA"));
+  if(!alerts.length)return null;
+  const label=(d:number)=>d<0?`Vencida há ${-d} dia${d===-1?"":"s"}`:d===0?"Vence hoje":`Vence em ${d} dia${d===1?"":"s"}`;
+  return <section role="alert" className="mb-4 rounded-2xl border border-destructive/40 bg-destructive/5 p-4"><div className="mb-2 flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Contas vencendo · {alerts.length}</h2><Button size="sm" variant="outline" onClick={onAccounts}>Abrir contas</Button></div><ul className="divide-y divide-border">{alerts.slice(0,6).map(a=><li key={a.id} className="flex flex-wrap justify-between gap-2 py-2 text-sm"><span><span className={a.days<0?"font-medium text-destructive":"font-medium"}>{label(a.days)}</span> · {a.direction==="out"?"Pagar":"Receber"}: {a.description}</span><strong>{brl(a.amount)}</strong></li>)}</ul>{alerts.length>6&&<p className="mt-1 text-xs text-muted-foreground">+{alerts.length-6} outras contas.</p>}</section>;
+}
+export function DueAlerts(props:{org:string;service:"restaurant"|"hospitality";onAccounts:()=>void}) {
+  return <Suspense fallback={null}><AlertsInner {...props} /></Suspense>;
 }
