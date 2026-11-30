@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Suspense, useMemo, useState, type ReactNode } from "react";
 import { ManagementReport } from "@/components/ManagementReport";
-import { Pencil, Wallet, LayoutGrid, CalendarDays, Calendar, BedDouble, Users, Sparkles, Receipt, BarChart3, Link2, Building2, CircleUser } from "lucide-react";
+import { Pencil, Wallet, LayoutGrid, CalendarDays, Calendar, BedDouble, Users, Sparkles, Receipt, BarChart3, Link2, Building2, CircleUser, Menu as MenuIcon, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -69,6 +69,7 @@ function Hosp() {
   const q = useHosp(orgId);
   const qc = useQueryClient();
   const [tab, setTab] = useState("painel");
+  const [mobileOpen, setMobileOpen] = useState(false);
   const reload = () => { void qc.invalidateQueries({ queryKey: ["hosp", orgId] }); void qc.invalidateQueries({ queryKey: ["business-cashflow", orgId] }); };
   if (q.isLoading) return <main className="p-6 text-muted-foreground">Carregando…</main>;
   if (q.error || !q.data) return <main className="space-y-4 p-6"><p className="text-destructive">Não foi possível abrir esta hospedagem. Confira se ela pertence à sua conta.</p><Button onClick={() => void q.refetch()}>Tentar novamente</Button><Button variant="outline" asChild><Link to="/empresas">Minhas empresas</Link></Button></main>;
@@ -76,12 +77,21 @@ function Hosp() {
   const p = { d, org: orgId, reload };
   return (
     <main className="business-surface">
-      <Tabs value={tab} onValueChange={setTab} className="biz-layout">
-        <aside className="biz-side">
-          <div className="biz-brand"><Mark className="h-8 w-8" /><span><span className="biz-logo">contiva.</span><span className="biz-sub block">Hospedagem</span></span></div>
-          <p className="biz-section">Menu</p>
+      <Tabs value={tab} onValueChange={value => { setTab(value); setMobileOpen(false); }} className="biz-layout">
+        <aside className={`biz-side${mobileOpen ? " is-open" : ""}`}>
+          <div className="biz-brand"><Mark className="h-8 w-8" /><span><span className="biz-logo">contiva.</span><span className="biz-sub">Hospedagem</span></span></div>
+          <Button type="button" variant="ghost" className="biz-mobile-toggle" aria-expanded={mobileOpen} aria-label={mobileOpen ? "Fechar menu" : "Abrir menu"} onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X /> : <MenuIcon />}Menu</Button>
+          <p className="biz-section">Operação</p>
           <TabsList className="biz-nav">
-            {([["painel", "Painel", LayoutGrid], ["reservas", "Reservas", CalendarDays], ["calendario", "Calendário", Calendar], ["quartos", "Quartos", BedDouble], ["hospedes", "Hóspedes", Users], ["limpeza", "Limpeza e manutenção", Sparkles], ["financeiro", "Financeiro", Wallet], ["painel-financeiro", "Painel financeiro", BarChart3], ["caixa", "Fluxo de caixa", Wallet], ["contas", "Contas e contatos", Receipt], ["relatorios", "Relatórios", BarChart3], ["extras", "Pré-check-in e bloqueios", Link2]] as const).map(([v, l, Icon]) => <TabsTrigger key={v} value={v}><Icon className="h-4 w-4" />{l}</TabsTrigger>)}
+            {([["painel", "Painel", LayoutGrid], ["reservas", "Reservas", CalendarDays], ["calendario", "Calendário", Calendar], ["quartos", "Quartos", BedDouble], ["hospedes", "Hóspedes", Users], ["limpeza", "Limpeza e manutenção", Sparkles]] as const).map(([v, l, Icon]) => <TabsTrigger key={v} value={v}><Icon className="h-4 w-4" />{l}</TabsTrigger>)}
+          </TabsList>
+          <p className="biz-section">Financeiro</p>
+          <TabsList className="biz-nav">
+            {([["financeiro", "Recebimentos", Wallet], ["painel-financeiro", "Painel financeiro", BarChart3], ["caixa", "Fluxo de caixa", Wallet], ["contas", "Contas e contatos", Receipt], ["relatorios", "Relatórios", BarChart3]] as const).map(([v, l, Icon]) => <TabsTrigger key={v} value={v}><Icon className="h-4 w-4" />{l}</TabsTrigger>)}
+          </TabsList>
+          <p className="biz-section">Ferramentas</p>
+          <TabsList className="biz-nav">
+            <TabsTrigger value="extras"><Link2 className="h-4 w-4" />Pré-check-in e bloqueios</TabsTrigger>
           </TabsList>
           <p className="biz-section">Ajustes</p>
           <div className="biz-side-links">
@@ -90,7 +100,7 @@ function Hosp() {
           </div>
         </aside>
         <div className="biz-content">
-          <h1 className="mb-4 text-2xl font-bold">{d.name}</h1>
+          <header className="biz-page-heading"><p>Gestão da hospedagem</p><h1>{d.name}</h1></header>
         <TabsContent value="painel"><DueAlerts org={orgId} service="hospitality" onAccounts={()=>setTab("contas")} /><section className="space-y-5 border-b border-border py-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">Hoje na hospedagem</h2><p className="text-sm text-muted-foreground">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p></div><Button onClick={() => setTab("reservas")}>Nova reserva</Button></div><div className="grid gap-3 sm:grid-cols-3">{[["Chegadas", d.res.filter(r => r.check_in === today() && r.status === "booked"), "reservas"], ["Saídas", d.res.filter(r => r.check_out === today() && r.status === "checked_in"), "reservas"], ["Limpeza pendente", d.tasks.filter(t => t.kind === "cleaning" && t.status !== "done"), "limpeza"]].map(([label, rows, target]) => <Button key={String(label)} variant="outline" className="h-auto justify-between p-4" onClick={() => setTab(String(target))}><span>{String(label)}</span><strong className="text-2xl">{Array.isArray(rows) ? rows.length : 0}</strong></Button>)}</div><div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => setTab("calendario")}>Calendário de ocupação</Button><Button variant="outline" onClick={() => setTab("quartos")}>Quartos</Button><Button variant="outline" onClick={() => setTab("hospedes")}>Hóspedes</Button><Button variant="outline" onClick={() => setTab("financeiro")}>Recebimentos</Button></div></section><section className="grid gap-8 border-b border-border py-6 md:grid-cols-2"><div><h2 className="mb-4 text-lg font-bold">Próximas chegadas</h2>{d.res.filter(r=>r.status==="booked" && r.check_in>=today()).sort((a,b)=>a.check_in.localeCompare(b.check_in)).slice(0,5).map(r=><div key={r.id} className="flex flex-wrap justify-between gap-2 border-b border-border py-3 text-sm"><div><p className="font-medium">{d.guests.find(g=>g.id===r.guest_id)?.full_name ?? "Hóspede"}</p><p className="text-muted-foreground">{d.rooms.find(q=>q.id===r.room_id)?.name} · {r.check_in.split("-").reverse().join("/")}</p></div><Button size="sm" variant="outline" onClick={()=>setTab("reservas")}>Ver reserva</Button></div>)}{!d.res.some(r=>r.status==="booked" && r.check_in>=today())&&<p className="text-sm text-muted-foreground">Nenhuma chegada programada.</p>}</div><div><h2 className="mb-4 text-lg font-bold">Disponibilidade agora</h2><dl className="grid grid-cols-2 gap-4">{[["Prontos para receber",d.rooms.filter(r=>r.status==="available").length],["Ocupados",d.rooms.filter(r=>r.status==="occupied").length],["Em limpeza",d.rooms.filter(r=>r.status==="cleaning").length],["Manutenção ou bloqueio",d.rooms.filter(r=>["maintenance","blocked"].includes(r.status)).length]].map(([label,value])=><div key={String(label)} className="border-l-2 border-primary pl-3"><dt className="text-sm text-muted-foreground">{label}</dt><dd className="text-2xl font-bold">{value}</dd></div>)}</dl><Button className="mt-5" variant="outline" onClick={()=>setTab("calendario")}>Abrir calendário</Button></div></section><Painel {...p} /></TabsContent>
         <TabsContent value="reservas"><Reservas {...p} /></TabsContent>
         <TabsContent value="calendario"><Calendario {...p} /></TabsContent>

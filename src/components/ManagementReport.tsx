@@ -29,9 +29,9 @@ export function ManagementReport({ org, service, name }: { org: string; service:
     ...r.byMonth.map(x => [monthName(x.month), x.in.toFixed(2), x.out.toFixed(2), x.result.toFixed(2)]), ["", "", "", ""], ["Origem", "Entradas", "Saídas", "Resultado"],
     ...r.bySource.map(x => [x.source, x.in.toFixed(2), x.out.toFixed(2), x.result.toFixed(2)]),
   ];
-  return <section className="space-y-4 border-b border-border pb-6">
+  return <section className="min-w-0 space-y-5 py-3">
     <div><h2 className="text-xl font-bold">Relatório gerencial</h2><p className="text-sm text-muted-foreground">Resultado com o dinheiro que de fato entrou e saiu. Valores previstos ficam no fluxo de caixa.</p></div>
-    <div className="flex flex-wrap items-end gap-2">
+    <div className="biz-filters">
       <Button size="sm" variant="outline" onClick={() => setMonth(cur)}>Este mês</Button><Button size="sm" variant="outline" onClick={() => setMonth(shift(cur, -1))}>Mês anterior</Button>
       <Button size="sm" variant="outline" onClick={() => { setA(`${shift(cur, -2)}-01`); setB(today()); }}>Últimos 3 meses</Button><Button size="sm" variant="outline" onClick={() => { setA(`${cur.slice(0, 4)}-01-01`); setB(today()); }}>Este ano</Button>
       <label className="grid gap-1 text-sm">De<Input aria-label="Relatório de" type="date" value={a} onChange={e => setA(e.target.value)} /></label>
@@ -39,14 +39,14 @@ export function ManagementReport({ org, service, name }: { org: string; service:
     </div>
     {!valid ? <p className="text-sm text-destructive">A data inicial precisa ser anterior à final.</p> : <>
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-        {[["Entradas", brl(r.income)], ["Saídas", brl(r.expenses)], ["Resultado do período", brl(r.result)], ["Margem", r.margin === null ? "—" : `${r.margin.toLocaleString("pt-BR")}%`]].map(([l, v]) => <Card key={l} className="rounded-2xl p-4"><p className="text-sm text-muted-foreground">{l}</p><p className={`text-2xl font-bold ${l === "Resultado do período" && r.result < 0 ? "text-destructive" : ""}`}>{v}</p></Card>)}
+        {[["Entradas", brl(r.income)], ["Saídas", brl(r.expenses)], ["Resultado do período", brl(r.result)], ["Margem", r.margin === null ? "—" : `${r.margin.toLocaleString("pt-BR")}%`]].map(([l, v]) => <Card key={l} className="biz-metric rounded-2xl p-4"><p className="text-sm text-muted-foreground">{l}</p><p className={`text-2xl font-bold ${l === "Resultado do período" && r.result < 0 ? "text-destructive" : ""}`}>{v}</p></Card>)}
       </div>
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={() => downloadText(csv(rows), `contiva-relatorio-gerencial-${a}-a-${b}.csv`)}>Exportar planilha</Button>
         <Button variant="outline" onClick={() => { try { printRows(`Relatório gerencial · ${name} · ${br(a)} a ${br(b)}`, ["Item", "Valor / Entradas", "Saídas", "Resultado"], rows); } catch { toast.error("Permita a janela de impressão."); } }}>Salvar em PDF</Button>
       </div>
       {r.count === 0 ? <p className="text-sm text-muted-foreground">Nenhuma movimentação realizada no período.</p> : <div className="grid gap-4 lg:grid-cols-2">
-        {([["Resultado por mês", r.byMonth.map(x => ({ k: monthName(x.month), ...x }))], ["Resultado por origem", r.bySource.map(x => ({ k: x.source, ...x }))]] as const).map(([t, list]) => <Card key={t} className="overflow-x-auto rounded-2xl p-4"><h3 className="mb-2 font-semibold">{t}</h3><table className="w-full text-sm"><thead><tr className="text-left text-muted-foreground"><th className="py-1"></th><th>Entradas</th><th>Saídas</th><th>Resultado</th></tr></thead><tbody>{list.map(x => <tr key={x.k} className="border-t border-border"><td className="py-2 capitalize">{x.k}</td><td>{brl(x.in)}</td><td>{brl(x.out)}</td><td className={x.result < 0 ? "text-destructive" : "font-medium"}>{brl(x.result)}</td></tr>)}</tbody></table></Card>)}
+        {([["Resultado por mês", r.byMonth.map(x => ({ k: monthName(x.month), ...x }))], ["Resultado por origem", r.bySource.map(x => ({ k: x.source, ...x }))]] as const).map(([t, list]) => <Card key={t} className="biz-panel overflow-x-auto"><h3 className="mb-2 font-semibold">{t}</h3><table className="w-full text-sm"><thead><tr className="text-left text-muted-foreground"><th className="py-1"></th><th>Entradas</th><th>Saídas</th><th>Resultado</th></tr></thead><tbody>{list.map(x => <tr key={x.k} className="border-t border-border"><td className="py-2 capitalize">{x.k}</td><td>{brl(x.in)}</td><td>{brl(x.out)}</td><td className={x.result < 0 ? "text-destructive" : "font-medium"}>{brl(x.result)}</td></tr>)}</tbody></table></Card>)}
       </div>}
     </>}
   </section>;
