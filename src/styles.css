@@ -236,6 +236,12 @@
 /* Business workspaces follow the finance application's sidebar layout and surfaces. */
 .business-surface {
   --radius: 0.625rem;
+  --background: oklch(0.98 0.002 160);
+  --foreground: oklch(0.25 0.006 160);
+  --card: oklch(1 0 0);
+  --muted: oklch(0.955 0.003 160);
+  --muted-foreground: oklch(0.48 0.008 160);
+  --border: oklch(0.89 0.004 160);
   min-height: 100vh;
   padding-bottom: 4rem;
   background: var(--muted);
@@ -256,7 +262,7 @@
 }
 .biz-brand { display: flex; min-width: 0; align-items: center; gap: 0.625rem; }
 .biz-brand > svg { flex-shrink: 0; }
-.biz-brand .biz-logo { display: block; font-size: 1.25rem; line-height: 1.15; font-weight: 800; color: var(--primary); letter-spacing: -0.02em; }
+.biz-brand .biz-logo { display: block; font-size: 1.25rem; line-height: 1.15; font-weight: 800; color: var(--primary); letter-spacing: 0; }
 .biz-brand .biz-sub { display: block; margin-top: 0.125rem; font-size: 0.75rem; line-height: 1.2; color: var(--muted-foreground); }
 .biz-mobile-toggle { align-self: center; }
 .biz-section {
@@ -264,7 +270,7 @@
   padding: 1rem 0.75rem 0.375rem;
   font-size: 0.6875rem;
   font-weight: 700;
-  letter-spacing: 0.09em;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--muted-foreground);
 }
@@ -301,8 +307,8 @@
   box-shadow: 0 1px 3px color-mix(in oklab, var(--foreground) 5%, transparent);
 }
 .biz-page-heading { margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); }
-.biz-page-heading p { margin-bottom: 0.25rem; color: var(--primary); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; }
-.biz-page-heading h1 { margin: 0; overflow-wrap: anywhere; font-size: 1.5rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.025em; }
+.biz-page-heading p { margin-bottom: 0.25rem; color: var(--primary); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
+.biz-page-heading h1 { margin: 0; overflow-wrap: anywhere; font-size: 1.5rem; line-height: 1.25; font-weight: 700; letter-spacing: 0; }
 .biz-metric {
   border: 1px solid var(--border) !important;
   background: var(--card) !important;
@@ -310,26 +316,51 @@
   transition: border-color 160ms ease,box-shadow 160ms ease,transform 160ms ease !important;
 }
 button.biz-metric:hover { border-color: color-mix(in oklab, var(--primary) 32%, var(--border)) !important; box-shadow: 0 8px 24px -16px color-mix(in oklab, var(--primary) 45%, transparent) !important; transform: translateY(-1px); }
-.biz-panel { min-width: 0; padding: 1rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 3%, transparent); }
+.biz-panel { min-width: 0; padding: 1rem 0; border-top: 1px solid var(--border); border-radius: 0; background: transparent; box-shadow: none; }
 .biz-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.625rem; padding: 0.875rem; border: 1px solid var(--border); border-radius: 1rem; background: color-mix(in oklab, var(--muted) 58%, var(--card)); }
 .biz-filters label { min-width: 0; }
-.biz-filters input,.biz-filters select { max-width: 100%; }
-.biz-table { max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); }
+.biz-filters input,.biz-filters select { min-width: 0; max-width: 100%; }
+.biz-table { min-width: 0; max-width: 100%; overflow-x: auto; contain: inline-size; border: 1px solid var(--border); border-radius: 0.5rem; background: var(--card); }
 .biz-table table { min-width: 38rem; border-collapse: collapse; }
 .biz-table thead { background: color-mix(in oklab, var(--muted) 64%, var(--card)); }
 .biz-table thead th { color: var(--muted-foreground); font-size: 0.75rem; font-weight: 600; }
 .biz-table tbody tr:last-child { border-bottom: 0; }
-.dark .business-surface { --border: oklch(1 0 0 / 12%); }
+.dark .business-surface {
+  --background: oklch(0.18 0.004 160);
+  --foreground: oklch(0.95 0.003 160);
+  --card: oklch(0.22 0.005 160);
+  --muted: oklch(0.24 0.004 160);
+  --muted-foreground: oklch(0.73 0.005 160);
+  --border: oklch(0.34 0.005 160);
+  --chart-2: var(--primary);
+  color-scheme: dark;
+}
+.business-surface input[type="date"],.business-surface input[type="month"] { min-width: 0; width: 100%; }
+.business-surface label { min-width: 0; }
+.business-surface [role="tablist"]:not(.biz-nav) { max-width: 100%; height: auto; flex-wrap: wrap; }
+.business-surface [role="tablist"]:not(.biz-nav) [role="tab"] { white-space: normal; }
+.business-surface article > .flex.gap-2 { flex-wrap: wrap; }
+.biz-month-filter { display: grid; grid-template-columns: 2.25rem minmax(0,1fr) 2.25rem; align-items: center; }
+.biz-month-filter label { display: grid; grid-template-columns: auto minmax(0,1fr); }
+.biz-month-filter > button:last-child { grid-column: 1 / -1; }
+@media (prefers-reduced-motion: reduce) {
+  .biz-metric,.biz-nav [role="tab"] { transition: none !important; }
+  button.biz-metric:hover { transform: none; }
+}
 @media (max-width: 639px) {
   .biz-filters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: end; }
   .biz-filters label { width: 100%; }
   .biz-filters label > input,.biz-filters label > select { width: 100%; }
   .biz-filters > button { width: 100%; }
   .biz-filters > button[data-slot="button"] { min-width: 0; }
+  .biz-month-filter { grid-template-columns: 2.25rem minmax(0,1fr) 2.25rem; }
+  .biz-month-filter > button { width: auto; }
+  .biz-month-filter > button:last-child { width: 100%; }
+  .business-surface input[type="date"] { padding-inline: 0.375rem; font-size: 0.8125rem; }
 }
 @media (min-width: 640px) {
   .biz-content { padding: 1.5rem; }
-  .biz-panel { padding: 1.25rem; }
+  .biz-panel { padding: 1.25rem 0; }
   .biz-page-heading h1 { font-size: 1.75rem; }
 }
 @media (min-width: 1024px) {
