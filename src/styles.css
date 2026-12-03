@@ -250,7 +250,7 @@
 .business-surface h1,.business-surface h2,.business-surface h3,.business-surface h4 { font-family: var(--font-sans); }
 .business-surface button { border-radius: 0.625rem; font-weight: 500; }
 .business-surface input,.business-surface select { border-radius: 0.625rem; background: var(--card); }
-.business-surface [data-slot="card"] { border-radius: 1rem; box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 4%, transparent); }
+.business-surface [data-slot="card"] { border-radius: 0.5rem; box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 4%, transparent); }
 .business-surface [role="tab"] { border-radius: 0.625rem; }
 .biz-layout { display: block; }
 .biz-side {
@@ -310,6 +310,7 @@
 .biz-page-heading p { margin-bottom: 0.25rem; color: var(--primary); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
 .biz-page-heading h1 { margin: 0; overflow-wrap: anywhere; font-size: 1.5rem; line-height: 1.25; font-weight: 700; letter-spacing: 0; }
 .biz-metric {
+  border-radius: 0.5rem !important;
   border: 1px solid var(--border) !important;
   background: var(--card) !important;
   box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 4%, transparent) !important;
@@ -320,7 +321,7 @@ button.biz-metric:hover { border-color: color-mix(in oklab, var(--primary) 32%, 
 .biz-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.625rem; padding: 0.875rem; border: 1px solid var(--border); border-radius: 1rem; background: color-mix(in oklab, var(--muted) 58%, var(--card)); }
 .biz-filters label { min-width: 0; }
 .biz-filters input,.biz-filters select { min-width: 0; max-width: 100%; }
-.biz-table { min-width: 0; max-width: 100%; overflow-x: auto; contain: inline-size; border: 1px solid var(--border); border-radius: 0.5rem; background: var(--card); }
+.biz-table { position: relative; min-width: 0; max-width: 100%; overflow-x: auto; contain: inline-size layout paint; border: 1px solid var(--border); border-radius: 0.5rem; background: var(--card); }
 .biz-table table { min-width: 38rem; border-collapse: collapse; }
 .biz-table thead { background: color-mix(in oklab, var(--muted) 64%, var(--card)); }
 .biz-table thead th { color: var(--muted-foreground); font-size: 0.75rem; font-weight: 600; }
@@ -362,6 +363,8 @@ button.biz-metric:hover { border-color: color-mix(in oklab, var(--primary) 32%, 
   .biz-content { padding: 1.5rem; }
   .biz-panel { padding: 1.25rem 0; }
   .biz-page-heading h1 { font-size: 1.75rem; }
+  .biz-month-filter { grid-template-columns: 2.25rem minmax(0,13rem) 2.25rem auto; justify-content: start; }
+  .biz-month-filter > button:last-child { grid-column: auto; }
 }
 @media (min-width: 1024px) {
   .business-surface { padding-bottom: 0; }
