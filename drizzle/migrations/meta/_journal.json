@@ -176,6 +176,13 @@
       "when": 1794882776130,
       "tag": "0024_business_entry_categories_and_expense_types",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796259497007,
+      "tag": "0025_restaurant_stock_on_confirmation",
+      "breakpoints": true
     }
   ]
 }

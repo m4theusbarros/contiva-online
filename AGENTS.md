@@ -61,4 +61,4 @@ use the editor.
 - Public service pages precede typed login; shared LegalLinks exposes documents before signup/payment. Why: selection grants no access and buyers can read conditions.
 - Entitlements use service_entitlements, not profile trial dates. Why: independent clocks.
 - manage_company audits owner archive and owner/manager rename; archive preserves rows and revokes operation. Why: safe removal.
-- Inventory RPCs lock organizations; order closing atomically snapshots recipe costs and consumes stock without backfills. Why: preserve historical CMV and prevent races.
+- Inventory RPCs lock organizations; rest_sync_item_stock deducts on confirmation from a stock_basis snapshot by net deltas; closing costs those moves. Why: idempotent, history-safe.

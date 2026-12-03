@@ -1,3 +1,3 @@
 - Employee salary records stay separate from shared contacts and require company finance roles in RLS; why: operators may access contacts but not salaries.
-- Direct menu sales reuse a one-line recipe and existing atomic order-closing stock deductions; why: avoid a second stock-consumption path.
+- Direct menu sales reuse a one-line recipe and the database order-confirmation stock sync; why: avoid a second stock-consumption path.
 - Business workspaces share finance-inspired controls and desktop side navigation through scoped styles; why: preserve public pages and service functions.

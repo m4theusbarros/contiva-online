@@ -132,7 +132,7 @@ function AppPage() {
       assertDocumentPath(path, uid);
       const current = path === HOUSE ? await loadHouse() : await loadPriv();
       assertRevision(expected, current?.data ?? null);
-      const json = data as Json;
+      const json = data as NonNullable<Json>;
       if (path === HOUSE) {
         if (!st.householdId) await loadHouse();
         if (st.householdId) {

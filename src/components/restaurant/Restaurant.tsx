@@ -21,12 +21,16 @@ import { SalesPerformance } from "./SalesPerformance";
 import { ORDER_STATUS, orderTotal, restaurantMoney as money, restaurantPermissions } from "@/lib/restaurant";
 import { csv, downloadText, printRows, splitBill } from "@/lib/exports";
 import type { Database } from "@/integrations/supabase/types";
+import { orderStockShortages } from "@/lib/inventory";
 
 type Menu = Database["public"]["Tables"]["rest_menu_items"]["Row"];
 type Table = Database["public"]["Tables"]["rest_tables"]["Row"];
 type Order = Database["public"]["Tables"]["rest_orders"]["Row"];
 type Item = Database["public"]["Tables"]["rest_order_items"]["Row"];
-type Data = { name: string; role: string | null; menu: Menu[]; tables: Table[]; orders: Order[]; items: Item[] };
+type Recipe = Pick<Database["public"]["Tables"]["rest_recipes"]["Row"], "id" | "menu_item_id" | "yield_quantity">;
+type RecipeLine = Pick<Database["public"]["Tables"]["rest_recipe_lines"]["Row"], "recipe_id" | "ingredient_id" | "quantity" | "unit">;
+type Ingredient = Pick<Database["public"]["Tables"]["rest_ingredients"]["Row"], "id" | "name" | "unit" | "stock">;
+type Data = { name: string; role: string | null; menu: Menu[]; tables: Table[]; orders: Order[]; items: Item[]; recipes: Recipe[]; lines: RecipeLine[]; ingredients: Ingredient[] };
 type Props = { org: string; data: Data; refresh: () => Promise<unknown> };
 const Field = ({ label, children }: { label: string; children: ReactNode }) => <label className="grid min-w-0 gap-1 text-sm font-medium">{label}{children}</label>;
 const selectClass = "h-10 w-full min-w-0 rounded-md border border-input bg-background px-3 text-sm";
@@ -34,7 +38,7 @@ function message(error: { message?: string; code?: string }) {
   const text = error.message ?? "";
   if (error.code === "23505") return "Essa mesa já está cadastrada ou possui um pedido ativo.";
   if (text.includes("forbidden") || error.code === "42501") return "Seu papel não permite essa ação.";
-  if (text.includes("insufficient_stock")) return "Estoque insuficiente para fechar o pedido. Confira a ficha técnica e registre a reposição.";
+  if (text.includes("insufficient_stock")) { const name = text.split("insufficient_stock:")[1]?.trim(); return `Estoque insuficiente${name ? ` de ${name}` : ""}. Registre a reposição em Estoque e custos antes de confirmar.`; }
   if (text.includes("invalid_status")) return "O pedido mudou. Atualize a página antes de continuar.";
   if (text.includes("unavailable_item")) return "Um item não está mais disponível no cardápio.";
   return "Não foi possível salvar. Confira os campos e tente novamente.";
@@ -55,19 +59,22 @@ export function Restaurant({ org }: { org: string }) {
   const [tab, setTab] = useState("painel");
   const [mobileOpen, setMobileOpen] = useState(false);
   const q = useQuery({ queryKey: ["restaurant", org], queryFn: async (): Promise<Data> => {
-    const [company, role, menu, tables, orders, items] = await Promise.all([
+    const [company, role, menu, tables, orders, items, recipes, lines, ingredients] = await Promise.all([
       supabase.from("organizations").select("name,kind").eq("id", org).single(),
       supabase.rpc("org_role_of", { _org: org }),
       supabase.from("rest_menu_items").select("*").eq("org_id", org).order("name"),
       supabase.from("rest_tables").select("*").eq("org_id", org).order("name"),
       supabase.from("rest_orders").select("*").eq("org_id", org).order("created_at", { ascending: false }),
       supabase.from("rest_order_items").select("*").eq("org_id", org),
+      supabase.from("rest_recipes").select("id,menu_item_id,yield_quantity").eq("org_id", org),
+      supabase.from("rest_recipe_lines").select("recipe_id,ingredient_id,quantity,unit").eq("org_id", org),
+      supabase.from("rest_ingredients").select("id,name,unit,stock").eq("org_id", org),
     ]);
-    for (const result of [company, role, menu, tables, orders, items]) if (result.error) throw result.error;
+    for (const result of [company, role, menu, tables, orders, items, recipes, lines, ingredients]) if (result.error) throw result.error;
     if (!company.data || company.data.kind !== "restaurant" || !role.data) throw new Error("forbidden");
-    return { name: company.data.name, role: role.data, menu: menu.data ?? [], tables: tables.data ?? [], orders: orders.data ?? [], items: items.data ?? [] };
+    return { name: company.data.name, role: role.data, menu: menu.data ?? [], tables: tables.data ?? [], orders: orders.data ?? [], items: items.data ?? [], recipes: recipes.data ?? [], lines: lines.data ?? [], ingredients: ingredients.data ?? [] };
   } });
-  const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: ["restaurant", org] }),qc.invalidateQueries({queryKey:["stock-attention",org]}),qc.invalidateQueries({queryKey:["business-cashflow",org]})]);
+  const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: ["restaurant", org] }),qc.invalidateQueries({queryKey:["stock-attention",org]}),qc.invalidateQueries({queryKey:["business-cashflow",org]}),qc.invalidateQueries({queryKey:["inventory",org]})]);
   if (q.isLoading) return <main className="p-6 text-muted-foreground">Carregando Restaurante…</main>;
   if (!q.data || q.error) return <main className="space-y-4 p-6"><p className="text-destructive">Não foi possível abrir este restaurante. Confira seu acesso à empresa.</p><Button onClick={() => void q.refetch()}>Tentar novamente</Button><Button asChild variant="outline"><Link to="/empresas" search={{ tipo: "restaurant" }}>Meus restaurantes</Link></Button></main>;
   const props = { org, data: q.data, refresh };
@@ -130,11 +137,22 @@ function OrderDetail({ order, data, refresh }: Props & { order: Order }) {
   const [people, setPeople] = useState(1);
   const next: Record<string, string> = { open: "preparing", preparing: "ready", ready: "served", served: "closed" };
   const nextStatus = next[order.status]; const editable = permissions.operate && ["open", "preparing"].includes(order.status);
+  const confirmed = !["open", "cancelled"].includes(order.status);
+  const advance = () => {
+    if (!nextStatus) return;
+    if (nextStatus === "preparing") {
+      const shortages = orderStockShortages(items, data.recipes, data.lines, data.ingredients);
+      if (shortages.length) { window.alert(`Estoque insuficiente para confirmar este pedido:\n${shortages.map(s => `• ${s.name}: precisa ${s.needed.toLocaleString("pt-BR", { maximumFractionDigits: 4 })} ${s.unit}, disponível ${s.stock.toLocaleString("pt-BR", { maximumFractionDigits: 4 })} ${s.unit}`).join("\n")}\n\nRegistre a reposição em Estoque e custos.`); return; }
+      if (!window.confirm("Confirmar o pedido e enviar para preparo? Os ingredientes das fichas técnicas sairão do estoque.")) return;
+    }
+    if (nextStatus === "closed" && !window.confirm("Fechar este pedido e liberar a mesa?")) return;
+    void save(() => supabase.rpc("rest_order_status", { _order: order.id, _status: nextStatus }));
+  };
   return <article className="min-w-0 rounded-lg border border-border p-4"><div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="break-words font-bold">{data.tables.find((t) => t.id === order.table_id)?.name ?? "Balcão"}{order.customer && ` · ${order.customer}`}</h3><p className="mt-1 text-xs text-muted-foreground">#{order.id.slice(0, 8)} · {new Date(order.created_at).toLocaleString("pt-BR")}</p></div><span className="text-sm font-semibold text-primary">{ORDER_STATUS[order.status]}</span></div>
     <ul className="my-4 divide-y divide-border">{items.map((i) => <li key={i.id} className="py-2"><div className="flex items-start justify-between gap-3 text-sm"><span className="break-words">{i.quantity} × {i.name}</span><span className="shrink-0">{money(i.quantity * i.unit_price)}</span></div>{i.notes && <p className="break-words text-xs text-muted-foreground">{i.notes}</p>}</li>)}</ul>
     {order.notes && <p className="mb-3 break-words text-sm text-muted-foreground">{order.notes}</p>}<p className="flex justify-between border-t border-border pt-3 font-bold"><span>Total</span><span>{money(orderTotal(items))}</span></p>
     <div className="mt-4 flex flex-wrap items-end gap-2"><Button variant="outline" onClick={() => { try { printRows(`Contiva · Cozinha · ${data.tables.find(t => t.id === order.table_id)?.name ?? "Balcão"} · #${order.id.slice(0,8)}`, ["Quantidade", "Item", "Observação"], [...items.map(i => [i.quantity, i.name, i.notes]), ["", "Observações do pedido", order.notes]]); } catch { toast.error("Permita a janela de impressão."); } }}>Imprimir para cozinha</Button><Field label="Pessoas"><Input type="number" min="1" max="100" className="w-24" value={people} onChange={e => setPeople(Math.max(1, Math.min(100, Math.trunc(Number(e.target.value)) || 1)))} /></Field></div><p className="mt-2 text-sm text-muted-foreground">Divisão: {splitBill(orderTotal(items), people).map((v,i) => `${i+1}: ${money(v)}`).join(" · ")}</p><p className="text-xs text-muted-foreground">Simulação de divisão; não registra recebimento.</p>
-    {editable && <form className="mt-4 grid gap-2" onSubmit={(e) => { e.preventDefault(); void save(() => supabase.rpc("rest_set_order_item", { _order: order.id, _menu: menu, _quantity: quantity, _notes: notes }), () => { setMenu(""); setQuantity(1); setNotes(""); }); }}><select required aria-label={`Item do pedido ${order.id.slice(0, 8)}`} className={selectClass} value={menu} onChange={(e) => { const item = items.find((i) => i.menu_item_id === e.target.value); setMenu(e.target.value); setQuantity(item?.quantity ?? 1); setNotes(item?.notes ?? ""); }}><option value="">Adicionar / editar item</option>{data.menu.filter((m) => m.available).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select><div className="flex gap-2"><Input aria-label="Quantidade total do item" required type="number" min="1" max="999" value={quantity} onChange={(e) => setQuantity(Number(e.target.value))} /><Input aria-label="Observação do item" maxLength={500} placeholder="Observação" value={notes} onChange={(e) => setNotes(e.target.value)} /></div><Button disabled={busy || !menu} variant="outline"><Check size={16} /> Salvar item no pedido</Button></form>}
-    <div className="mt-4 flex flex-wrap gap-2">{nextStatus && (nextStatus === "closed" ? permissions.close : permissions.operate) && <Button disabled={busy} onClick={() => { if (nextStatus === "closed" && !window.confirm("Fechar este pedido e liberar a mesa?")) return; void save(() => supabase.rpc("rest_order_status", { _order: order.id, _status: nextStatus })); }}>{nextStatus === "closed" ? "Fechar pedido" : `Marcar: ${ORDER_STATUS[nextStatus]}`}</Button>}{permissions.manage && !["closed", "cancelled"].includes(order.status) && <Button variant="outline" disabled={busy} onClick={() => { if (window.confirm("Cancelar este pedido? O histórico será preservado.")) void save(() => supabase.rpc("rest_order_status", { _order: order.id, _status: "cancelled" })); }}>Cancelar pedido</Button>}</div>
+    {editable && <form className="mt-4 grid gap-2" onSubmit={(e) => { e.preventDefault(); void save(() => supabase.rpc("rest_set_order_item", { _order: order.id, _menu: menu, _quantity: quantity, _notes: notes }), () => { setMenu(""); setQuantity(1); setNotes(""); }); }}><select required aria-label={`Item do pedido ${order.id.slice(0, 8)}`} className={selectClass} value={menu} onChange={(e) => { const item = items.find((i) => i.menu_item_id === e.target.value); setMenu(e.target.value); setQuantity(item?.quantity ?? 1); setNotes(item?.notes ?? ""); }}><option value="">Adicionar / editar item</option>{data.menu.filter((m) => m.available).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select><div className="flex gap-2"><Input aria-label="Quantidade total do item" required type="number" min="1" max="999" value={quantity} onChange={(e) => setQuantity(Number(e.target.value))} /><Input aria-label="Observação do item" maxLength={500} placeholder="Observação" value={notes} onChange={(e) => setNotes(e.target.value)} /></div><Button disabled={busy || !menu} variant="outline"><Check size={16} /> Salvar item no pedido</Button>{confirmed && <p className="text-xs text-muted-foreground">Pedido confirmado: mudar a quantidade ajusta o estoque automaticamente.</p>}</form>}
+    <div className="mt-4 flex flex-wrap gap-2">{nextStatus && (nextStatus === "closed" ? permissions.close : permissions.operate) && <Button disabled={busy} onClick={advance}>{nextStatus === "closed" ? "Fechar pedido" : nextStatus === "preparing" ? "Confirmar e enviar para preparo" : `Marcar: ${ORDER_STATUS[nextStatus]}`}</Button>}{permissions.manage && !["closed", "cancelled"].includes(order.status) && <Button variant="outline" disabled={busy} onClick={() => { if (window.confirm(confirmed ? "Cancelar este pedido? Os ingredientes já baixados voltarão ao estoque e o histórico será preservado." : "Cancelar este pedido? O histórico será preservado.")) void save(() => supabase.rpc("rest_order_status", { _order: order.id, _status: "cancelled" })); }}>Cancelar pedido</Button>}</div>
   </article>;
 }
