@@ -1,2 +1,4 @@
 - Reservation conflicts use half-open date/time intervals while maintenance blocks cover whole days. Why: allow sequential stays without weakening overlap protection.
 - Financial dashboards reuse tenant-scoped cashflow movements and compare matching elapsed days for the current month. Why: avoid duplicate totals and misleading partial-month comparisons.- Restaurant margins use rest_sale_costs snapshots only and never treat missing costs as zero. Why: preserve historical CMV and avoid inflated margins.
+
+- Reservation rate/discount are owner/manager-only via the hosp_reservation_price_guard trigger (others get the room rate derived in the database); hosp_guest_link_info is service-role only, called through guest-link.functions.ts. Why: clients must not set prices or call definer lookups directly.

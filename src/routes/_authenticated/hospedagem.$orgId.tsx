@@ -29,7 +29,7 @@ const RES_ST: Record<string, string> = { booked: "Reservada", checked_in: "Hospe
 const CHARGE_CATS = ["Restaurante", "Bebidas", "Frigobar", "Lavanderia", "Serviços", "Produtos", "Outros"];
 const today = () => new Date().toISOString().slice(0, 10);
 const addDays = (s: string, n: number) => { const d = new Date(s + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-const ERR: Record<string, string> = { hosp_no_overlap: "Esse quarto já está reservado nesse período e horário.", forbidden: "Seu papel não permite essa ação.", invalid_status: "Essa ação não vale para o status atual.", already_corrected: "Esse lançamento já foi corrigido. Atualize a página.", invalid_payment: "Confira valor, taxa, forma e data do pagamento." };
+const ERR: Record<string, string> = { hosp_no_overlap: "Esse quarto já está reservado nesse período e horário.", price_forbidden: "Somente proprietário ou gerente pode ajustar diária, desconto ou taxas.", forbidden: "Seu papel não permite essa ação.", invalid_status: "Essa ação não vale para o status atual.", already_corrected: "Esse lançamento já foi corrigido. Atualize a página.", invalid_payment: "Confira valor, taxa, forma e data do pagamento." };
 const errMsg = (e: { message?: string; code?: string } | null) => { const m = e?.message ?? ""; for (const k in ERR) if (m.includes(k)) return ERR[k]; if (e?.code === "42501" || m.includes("row-level")) return ERR["forbidden"]; return "Não foi possível salvar."; };
 
 export const Route = createFileRoute("/_authenticated/hospedagem/$orgId")({
@@ -174,15 +174,18 @@ function Reservas({ d, org, reload }: P) {
   const [f, setF] = useState({ room_id: "", guest_id: "", check_in: today(), check_out: addDays(today(), 1), check_in_time:"14:00",check_out_time:"12:00", adults: 1, children: 0, daily_rate: "", discount: 0, fees: 0, payment_method: "", notes: "" });
   const [open, setOpen] = useState<string | null>(null);
   const [customRate, setCustomRate] = useState(false);
+  const roleQ = useQuery({ queryKey: ["hosp-role", org], queryFn: async () => { const r = await db.rpc("org_role_of", { _org: org }); if (r.error) throw r.error; return r.data as string | null; } });
+  const canPrice = roleQ.data === "owner" || roleQ.data === "manager";
   const rateFor = (room: string, date: string) => { const r = d.rates.find((x) => x.room_id === room && x.starts_on <= date && x.ends_on >= date); return r ? Number(r.rate) : Number(d.rooms.find((x) => x.id === room)?.base_rate ?? 0); };
-  const rate = f.daily_rate === "" ? rateFor(f.room_id, f.check_in) : Number(f.daily_rate);
+  const rate = !canPrice || f.daily_rate === "" ? rateFor(f.room_id, f.check_in) : Number(f.daily_rate);
+  const discount = canPrice ? f.discount : 0;
   const save = async () => {
     if (!f.room_id || !f.guest_id) { toast.error("Escolha o quarto e o hóspede."); return; }
     if (!stayValid(f)) { toast.error("A saída deve ser depois da entrada, incluindo os horários."); return; }
     const room = d.rooms.find((x) => x.id === f.room_id);
     if (!room) { toast.error("Escolha um quarto cadastrado."); return; }
     if (f.adults + f.children > room.max_guests) { toast.error(`Esse quarto aceita até ${room.max_guests} hóspedes.`); return; }
-    const { error } = await db.from("hosp_reservations").insert({ ...f, org_id: org, daily_rate: rate });
+    const { error } = await db.from("hosp_reservations").insert({ ...f, org_id: org, daily_rate: rate, discount });
     if (error) { toast.error(errMsg(error)); return; }
     toast.success("Reserva criada."); reload();
   };
@@ -202,13 +205,13 @@ function Reservas({ d, org, reload }: P) {
         <Field l="Horário de saída"><Input type="time" value={f.check_out_time} onChange={e=>setF({...f,check_out_time:e.target.value})}/></Field>
         <Field l="Adultos"><Input type="number" min={1} value={f.adults} onChange={(e) => setF({ ...f, adults: +e.target.value })} /></Field>
         <Field l="Crianças"><Input type="number" min={0} value={f.children} onChange={(e) => setF({ ...f, children: +e.target.value })} /></Field>
-        <Field l="Diária (R$)"><Input aria-label="Diária (R$)" readOnly={!customRate} type="number" min={0} step="0.01" value={f.room_id ? (f.daily_rate === "" ? rate : f.daily_rate) : ""} onChange={(e) => setF({ ...f, daily_rate: e.target.value })} /><Button type="button" variant="outline" size="sm" disabled={!f.room_id} onClick={()=>{setCustomRate(!customRate);setF({...f,daily_rate:""});}}>{customRate ? "Usar preço do quarto" : "Ajustar diária"}</Button></Field>
-        <Field l="Desconto (R$)"><Input type="number" min={0} step="0.01" value={f.discount} onChange={(e) => setF({ ...f, discount: +e.target.value })} /></Field>
+        <Field l="Diária (R$)"><Input aria-label="Diária (R$)" readOnly={!customRate} type="number" min={0} step="0.01" value={f.room_id ? (f.daily_rate === "" ? rate : f.daily_rate) : ""} onChange={(e) => setF({ ...f, daily_rate: e.target.value })} />{canPrice && <Button type="button" variant="outline" size="sm" disabled={!f.room_id} onClick={()=>{setCustomRate(!customRate);setF({...f,daily_rate:""});}}>{customRate ? "Usar preço do quarto" : "Ajustar diária"}</Button>}</Field>
+        {canPrice && <Field l="Desconto (R$)"><Input type="number" min={0} step="0.01" value={f.discount} onChange={(e) => setF({ ...f, discount: +e.target.value })} /></Field>}
         <Field l="Taxas adicionais (R$)"><Input type="number" min={0} step="0.01" value={f.fees} onChange={(e) => setF({ ...f, fees: +e.target.value })} /></Field>
         <Field l="Forma de pagamento"><Input value={f.payment_method} onChange={(e) => setF({ ...f, payment_method: e.target.value })} placeholder="Pix, cartão…" /></Field>
         <Field l="Observações"><Input value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></Field>
       </div>
-      <div className="flex items-center justify-between"><p className="text-sm">{nights(f.check_in, f.check_out)} diária(s) · Total {brl(nights(f.check_in, f.check_out) * rate - f.discount + f.fees)}</p><Button onClick={save}>Salvar reserva</Button></div></>}
+      <div className="flex items-center justify-between"><p className="text-sm">{nights(f.check_in, f.check_out)} diária(s) · Total {brl(nights(f.check_in, f.check_out) * rate - discount + f.fees)}</p><Button onClick={save}>Salvar reserva</Button></div></>}
     </Card>
     <div className="space-y-2">{list.map((r) => { const tot = m.total(r); const bal = m.balance(r); return <Card key={r.id} className="p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">

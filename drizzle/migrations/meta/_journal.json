@@ -183,6 +183,13 @@
       "when": 1796259497007,
       "tag": "0025_restaurant_stock_on_confirmation",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796522169605,
+      "tag": "0026_reservation_pricing_guard_and_private_guest_link_info",
+      "breakpoints": true
     }
   ]
 }
