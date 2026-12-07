@@ -264,6 +264,16 @@
 .biz-brand > svg { flex-shrink: 0; }
 .biz-brand .biz-logo { display: block; font-size: 1.25rem; line-height: 1.15; font-weight: 800; color: var(--primary); letter-spacing: 0; }
 .biz-brand .biz-sub { display: block; margin-top: 0.125rem; font-size: 0.75rem; line-height: 1.2; color: var(--muted-foreground); }
+.biz-company-image { display: flex; width: 2.75rem; height: 2.75rem; flex-shrink: 0; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 0.5rem; background: var(--card); color: var(--primary); font-size: 1rem; font-weight: 700; overflow: hidden; }
+.biz-company-image img { width: 100%; height: 100%; object-fit: contain; padding: 0.25rem; }
+.biz-company-copy { flex: 1; min-width: 0; }
+.biz-company-name { display: block; overflow-wrap: anywhere; font-size: 0.9375rem; line-height: 1.35; font-weight: 700; color: var(--foreground); }
+.biz-company-brand { gap: 0.625rem; }
+.biz-brand-edit { width: 1.75rem; height: 1.75rem; flex-shrink: 0; color: var(--muted-foreground); }
+.biz-contiva-signature { display: none; align-items: center; gap: 0.5rem; margin: 1.25rem 0.75rem 0; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 0.6875rem; }
+.biz-contiva-signature img { flex-shrink: 0; }
+.dark .biz-contiva-signature img { filter: brightness(0) invert(0.85); }
+.biz-side.is-open .biz-contiva-signature { display: flex; grid-column: 1 / -1; }
 .biz-mobile-toggle { align-self: center; }
 .biz-section {
   display: none;
@@ -371,6 +381,7 @@ button.biz-metric:hover { border-color: color-mix(in oklab, var(--primary) 32%, 
   .biz-layout { display: grid; grid-template-columns: 256px minmax(0, 1fr); align-items: start; }
   .biz-side { position: sticky; top: 0; display: block; min-height: 100vh; max-height: 100vh; overflow-y: auto; padding: 1.5rem 0.875rem; scrollbar-width: thin; }
   .biz-brand { padding: 0 0.75rem 1.25rem; }
+  .biz-contiva-signature { display: flex; }
   .biz-mobile-toggle { display: none; }
   .biz-section { display: block; }
   .biz-nav,.biz-side.is-open .biz-nav { display: flex; flex-direction: column; flex-wrap: nowrap; }

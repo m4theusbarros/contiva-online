@@ -17,7 +17,7 @@ import { BusinessCashflow, DueAlerts } from "@/components/BusinessCashflow";
 import { CompanyLedger } from "@/components/CompanyLedger";
 import { HospitalityExtras } from "@/components/hospitality/HospitalityExtras";
 import { ServiceAccess } from "@/components/ServiceAccess";
-import { Mark } from "@/components/site/Logo";
+import { CompanyBrand, ContivaSignature } from "@/components/CompanyBrand";
 import { expenseSplit, lodgingKpis, maintenanceStats } from "@/lib/hosp-performance";
 import { csv, downloadText, printRows } from "@/lib/exports";
 import { brl, nights, occupancy, resBalance, resTotal, roomNumbers, effectivePayments, roomSharedChanges, roomLabel, stayValid } from "@/lib/hosp";
@@ -79,7 +79,7 @@ function Hosp() {
     <main className="business-surface">
       <Tabs value={tab} onValueChange={value => { setTab(value); setMobileOpen(false); }} className="biz-layout">
         <aside className={`biz-side${mobileOpen ? " is-open" : ""}`}>
-          <div className="biz-brand"><Mark className="h-8 w-8" /><span><span className="biz-logo">contiva.</span><span className="biz-sub">Hospedagem</span></span></div>
+          <CompanyBrand org={orgId} name={d.name} service="Hospedagem" />
           <Button type="button" variant="ghost" className="biz-mobile-toggle" aria-expanded={mobileOpen} aria-label={mobileOpen ? "Fechar menu" : "Abrir menu"} onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X /> : <MenuIcon />}Menu</Button>
           <p className="biz-section">Operação</p>
           <TabsList className="biz-nav">
@@ -98,6 +98,7 @@ function Hosp() {
             <Link to="/empresas" search={{ tipo: "hospitality" }}><Building2 className="h-4 w-4" />Minhas hospedagens</Link>
             <Link to="/conta"><CircleUser className="h-4 w-4" />Minha conta</Link>
           </div>
+          <ContivaSignature />
         </aside>
         <div className="biz-content">
           <header className="biz-page-heading"><p>Gestão da hospedagem</p><h1>{d.name}</h1></header>

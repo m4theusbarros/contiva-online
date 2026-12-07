@@ -190,6 +190,13 @@
       "when": 1796522169605,
       "tag": "0026_reservation_pricing_guard_and_private_guest_link_info",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796603982024,
+      "tag": "0027_company_sidebar_logo",
+      "breakpoints": true
     }
   ]
 }

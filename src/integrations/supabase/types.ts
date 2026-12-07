@@ -965,6 +965,7 @@ export type Database = {
           created_by: string
           id: string
           kind: Database["public"]["Enums"]["org_kind"]
+          logo_data: string | null
           name: string
           updated_at: string
         }
@@ -975,6 +976,7 @@ export type Database = {
           created_by: string
           id?: string
           kind: Database["public"]["Enums"]["org_kind"]
+          logo_data?: string | null
           name: string
           updated_at?: string
         }
@@ -984,6 +986,7 @@ export type Database = {
           created_by?: string
           id?: string
           kind?: Database["public"]["Enums"]["org_kind"]
+          logo_data?: string | null
           name?: string
           updated_at?: string
         }
@@ -1877,6 +1880,10 @@ export type Database = {
       service_subscription_active: {
         Args: { _env: string; _service: string; _uid: string }
         Returns: boolean
+      }
+      set_company_logo: {
+        Args: { _logo?: string; _org: string }
+        Returns: undefined
       }
       set_member_role: {
         Args: {
