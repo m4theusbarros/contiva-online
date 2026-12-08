@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BUSINESS_PLANS, PLANS, TRIAL_DAYS, trialDaysLeft, yearlySavings, yearlySavingsPct } from "./plans";
+import { BUSINESS_PLANS, PLANS, TRIAL_DAYS, trialDaysLeft, yearlyFullPrice, yearlyPerMonth, yearlySavings, yearlySavingsPct } from "./plans";
 
 describe("planos Contiva", () => {
   it("teste grátis dura 7 dias", () => {
@@ -29,23 +29,16 @@ describe("planos Contiva", () => {
   });
 });
 
-describe("preços empresariais iniciais", () => {
-  it("Restaurante economiza R$119,80 por ano, pelo menos 16%", () => {
-    expect(yearlySavings(BUSINESS_PLANS.restaurant)).toBe(119.8);
-    expect(yearlySavingsPct(BUSINESS_PLANS.restaurant)).toBe(16);
-  });
-  it("Hospedagem economiza R$159,80 por ano, pelo menos 16%", () => {
-    expect(yearlySavings(BUSINESS_PLANS.hospitality)).toBe(159.8);
-    expect(yearlySavingsPct(BUSINESS_PLANS.hospitality)).toBe(16);
-  });
-  it("Individual economiza R$39,80 e Casal R$59,80 por ano", () => {
-    expect(PLANS.map(yearlySavings)).toEqual([39.8, 59.8]);
-    expect(PLANS.map(yearlySavingsPct)).toEqual([16, 16]);
-  });
-  it("Restaurante custa R$59,90 por mês", () => expect(BUSINESS_PLANS.restaurant.monthly).toBe(59.9));
-  it("Restaurante custa R$599 por ano", () => expect(BUSINESS_PLANS.restaurant.yearly).toBe(599));
-  it("Hospedagem custa R$79,90 por mês", () => expect(BUSINESS_PLANS.hospitality.monthly).toBe(79.9));
-  it("Hospedagem custa R$799 por ano", () => expect(BUSINESS_PLANS.hospitality.yearly).toBe(799));
+describe("preços e desconto anual (2 meses grátis)", () => {
+  const all = [...PLANS, BUSINESS_PLANS.restaurant, BUSINESS_PLANS.hospitality];
+  it("Individual custa R$7,99 por mês ou R$79,90 por ano", () => expect([PLANS[0]?.monthly, PLANS[0]?.yearly]).toEqual([7.99, 79.9]));
+  it("Casal custa R$10,99 por mês ou R$109,90 por ano", () => expect([PLANS[1]?.monthly, PLANS[1]?.yearly]).toEqual([10.99, 109.9]));
+  it("Restaurante custa R$20,00 por mês ou R$199,90 por ano", () => expect([BUSINESS_PLANS.restaurant.monthly, BUSINESS_PLANS.restaurant.yearly]).toEqual([20, 199.9]));
+  it("Hospedagem custa R$25,00 por mês ou R$249,90 por ano", () => expect([BUSINESS_PLANS.hospitality.monthly, BUSINESS_PLANS.hospitality.yearly]).toEqual([25, 249.9]));
+  it("preço original anual é o de 12 mensalidades", () => expect(all.map(yearlyFullPrice)).toEqual([95.88, 131.88, 240, 300]));
+  it("economia em um ano", () => expect(all.map(yearlySavings)).toEqual([15.98, 21.98, 40.1, 50.1]));
+  it("equivalente mensal do anual", () => expect(all.map(yearlyPerMonth)).toEqual([6.66, 9.16, 16.66, 20.83]));
+  it("desconto anual de cerca de 16,7%", () => expect(all.map(yearlySavingsPct)).toEqual([16, 16, 16, 16]));
   it("Restaurante não limita equipe", () => expect(BUSINESS_PLANS.restaurant.teamLimit).toBeNull());
   it("Hospedagem não limita equipe", () => expect(BUSINESS_PLANS.hospitality.teamLimit).toBeNull());
   it("Hospedagem não limita quartos", () => expect(BUSINESS_PLANS.hospitality.roomLimit).toBeNull());

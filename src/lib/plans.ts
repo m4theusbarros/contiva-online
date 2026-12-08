@@ -5,8 +5,8 @@ export type Billing = "mensal" | "anual";
 
 /** Public business offers; not yet connected to a payment catalog. */
 export const BUSINESS_PLANS = {
-  restaurant: { name: "Restaurante", monthly: 59.9, yearly: 599, trialDays: TRIAL_DAYS, teamLimit: null },
-  hospitality: { name: "Hospedagem", monthly: 79.9, yearly: 799, trialDays: TRIAL_DAYS, teamLimit: null, roomLimit: null },
+  restaurant: { name: "Restaurante", monthly: 20, yearly: 199.9, trialDays: TRIAL_DAYS, teamLimit: null },
+  hospitality: { name: "Hospedagem", monthly: 25, yearly: 249.9, trialDays: TRIAL_DAYS, teamLimit: null, roomLimit: null },
 } as const;
 
 export interface Plan {
@@ -25,8 +25,8 @@ export const PLANS: Plan[] = [
     id: "individual",
     name: "Individual",
     tagline: "Para organizar o seu dinheiro",
-    monthly: 19.9,
-    yearly: 199,
+    monthly: 7.99,
+    yearly: 79.9,
     trialDays: TRIAL_DAYS,
     features: [
       "Painel mensal: acompanhe entradas, saídas e saldo previsto",
@@ -43,8 +43,8 @@ export const PLANS: Plan[] = [
     id: "casal",
     name: "Casal",
     tagline: "Para quem divide a casa",
-    monthly: 29.9,
-    yearly: 299,
+    monthly: 10.99,
+    yearly: 109.9,
     trialDays: TRIAL_DAYS,
     highlight: true,
     features: [
@@ -67,7 +67,10 @@ export const brl = (n: number) =>
   n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 /** Equivalent monthly price when paying yearly. */
-export const yearlyPerMonth = (p: Plan) => Math.round((p.yearly / 12) * 100) / 100;
+export const yearlyPerMonth = (p: Pick<Plan, "yearly">) => Math.round(Math.round(p.yearly * 100) / 12) / 100;
+
+/** Price of 12 monthly payments, shown crossed out next to the yearly price. */
+export const yearlyFullPrice = (p: Pick<Plan, "monthly">) => Math.round(p.monthly * 12 * 100) / 100;
 
 /** % saved by paying yearly instead of 12 monthly payments. */
 export const yearlySavings = (p: Pick<Plan, "monthly" | "yearly">) =>

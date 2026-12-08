@@ -4,10 +4,11 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { LegalLinks } from "./LegalLinks";
+import { AnnualDeal } from "./AnnualDeal";
 import { toast } from "sonner";
 import { useSession } from "@/hooks/session-context";
 import { openCheckout } from "@/lib/paddle";
-import { PLANS, PRICE_IDS, TRIAL_DAYS, brl, yearlyPerMonth, yearlySavings, yearlySavingsPct, type Billing } from "@/lib/plans";
+import { PLANS, PRICE_IDS, TRIAL_DAYS, brl, yearlyPerMonth, type Billing } from "@/lib/plans";
 
 export function Pricing() {
   const [billing, setBilling] = useState<Billing>("anual");
@@ -43,7 +44,7 @@ export function Pricing() {
             {b === "mensal" ? "Mensal" : "Anual"}
             {b === "anual" && (
               <span className={cn("ml-2 rounded-full px-2 py-0.5 text-xs", billing === b ? "bg-leaf text-accent-foreground" : "bg-secondary text-secondary-foreground")}>
-                Economize {Math.min(...PLANS.map(yearlySavingsPct))}%
+                2 MESES GRÁTIS
               </span>
             )}
           </Button>
@@ -75,9 +76,7 @@ export function Pricing() {
               <p className={cn("mt-1 h-5 text-xs", p.highlight ? "text-deep-foreground/60" : "text-muted-foreground")}>
                 {billing === "anual" ? `${brl(p.yearly)} cobrados uma vez por ano` : "Cobrado todo mês"}
               </p>
-              <p className={cn("mt-3 text-sm font-semibold", p.highlight ? "text-leaf" : "text-primary")}>
-                Economize {brl(yearlySavings(p))} por ano ({yearlySavingsPct(p)}%) no anual.
-              </p>
+              <div className="mt-4"><AnnualDeal plan={p} /></div>
               <ul className="mt-6 flex-1 space-y-3 text-sm">
                 {p.features.map((f) => (
                   <li key={f} className="flex gap-3">
