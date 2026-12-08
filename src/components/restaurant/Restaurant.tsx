@@ -15,6 +15,7 @@ import { BusinessCashflow } from "@/components/BusinessCashflow";
 import { CompanyLedger } from "@/components/CompanyLedger";
 import { Inventory } from "./Inventory";
 import { DirectStock } from "./DirectStock";
+import { RecipeSection, type RecipeDraftLine } from "./RecipeSection";
 import { StockAttention } from "./StockAttention";
 import { SalesOverview } from "./SalesOverview";
 import { SalesPerformance } from "./SalesPerformance";
@@ -27,9 +28,9 @@ type Menu = Database["public"]["Tables"]["rest_menu_items"]["Row"];
 type Table = Database["public"]["Tables"]["rest_tables"]["Row"];
 type Order = Database["public"]["Tables"]["rest_orders"]["Row"];
 type Item = Database["public"]["Tables"]["rest_order_items"]["Row"];
-type Recipe = Pick<Database["public"]["Tables"]["rest_recipes"]["Row"], "id" | "menu_item_id" | "yield_quantity">;
+type Recipe = Pick<Database["public"]["Tables"]["rest_recipes"]["Row"], "id" | "menu_item_id" | "yield_quantity" | "instructions">;
 type RecipeLine = Pick<Database["public"]["Tables"]["rest_recipe_lines"]["Row"], "recipe_id" | "ingredient_id" | "quantity" | "unit">;
-type Ingredient = Pick<Database["public"]["Tables"]["rest_ingredients"]["Row"], "id" | "name" | "unit" | "stock">;
+type Ingredient = Pick<Database["public"]["Tables"]["rest_ingredients"]["Row"], "id" | "name" | "unit" | "stock" | "average_cost" | "active">;
 type Data = { name: string; role: string | null; menu: Menu[]; tables: Table[]; orders: Order[]; items: Item[]; recipes: Recipe[]; lines: RecipeLine[]; ingredients: Ingredient[] };
 type Props = { org: string; data: Data; refresh: () => Promise<unknown> };
 const Field = ({ label, children }: { label: string; children: ReactNode }) => <label className="grid min-w-0 gap-1 text-sm font-medium">{label}{children}</label>;
@@ -66,9 +67,9 @@ export function Restaurant({ org }: { org: string }) {
       supabase.from("rest_tables").select("*").eq("org_id", org).order("name"),
       supabase.from("rest_orders").select("*").eq("org_id", org).order("created_at", { ascending: false }),
       supabase.from("rest_order_items").select("*").eq("org_id", org),
-      supabase.from("rest_recipes").select("id,menu_item_id,yield_quantity").eq("org_id", org),
+      supabase.from("rest_recipes").select("id,menu_item_id,yield_quantity,instructions").eq("org_id", org),
       supabase.from("rest_recipe_lines").select("recipe_id,ingredient_id,quantity,unit").eq("org_id", org),
-      supabase.from("rest_ingredients").select("id,name,unit,stock").eq("org_id", org),
+      supabase.from("rest_ingredients").select("id,name,unit,stock,average_cost,active").eq("org_id", org),
     ]);
     for (const result of [company, role, menu, tables, orders, items, recipes, lines, ingredients]) if (result.error) throw result.error;
     if (!company.data || company.data.kind !== "restaurant" || !role.data) throw new Error("forbidden");
@@ -84,21 +85,31 @@ export function Restaurant({ org }: { org: string }) {
 }
 function MenuItems({ org, data, refresh }: Props) {
   const empty = { name: "", category: "", description: "", price: "", available: true };
-  const [form, set] = useState(empty); const [id, setId] = useState<string | null>(null); const [search, setSearch] = useState("");
+  const [form, set] = useState(empty); const [id, setId] = useState<string | null>(null); const [search, setSearch] = useState(""); const [lines, setLines] = useState<RecipeDraftLine[]>([]); const qc = useQueryClient();
+  const recipe = id ? data.recipes.find(r => r.menu_item_id === id) : undefined;
   const { busy, save } = useSave(refresh); const manage = restaurantPermissions(data.role).manage;
   return <div className="space-y-5">
-    {manage && <form className="grid gap-3 border-b border-border py-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); const row = { ...form, category: form.category.trim() || "Geral", name: form.name.trim(), price: Number(form.price) }; void save(() => id ? supabase.from("rest_menu_items").update(row).eq("id", id).eq("org_id", org) : supabase.from("rest_menu_items").insert({ ...row, org_id: org }), () => { set(empty); setId(null); }); }}>
+    {manage && <form className="grid gap-3 border-b border-border py-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); const row = { ...form, category: form.category.trim() || "Geral", name: form.name.trim(), price: Number(form.price) }; if (lines.some(l => !(l.quantity > 0))) { toast.error("Informe a quantidade de cada ingrediente."); return; }
+      if (recipe && !lines.length) { toast.error("Mantenha ao menos um ingrediente na ficha técnica deste produto."); return; }
+      void save(async () => {
+        let itemId = id;
+        if (id) { const r = await supabase.from("rest_menu_items").update(row).eq("id", id).eq("org_id", org); if (r.error) return r; }
+        else { const r = await supabase.from("rest_menu_items").insert({ ...row, org_id: org }).select("id").single(); if (r.error) return r; itemId = r.data.id; }
+        if (itemId && lines.length) { const r = await supabase.rpc("rest_save_recipe", { _org: org, _menu: itemId, _yield: Number(recipe?.yield_quantity ?? 1), _instructions: recipe?.instructions ?? "", _lines: lines }); if (r.error) return r; }
+        return { error: null };
+      }, () => { set(empty); setId(null); setLines([]); void qc.invalidateQueries({ queryKey: ["inventory", org] }); }); }}>
       <h2 className="font-semibold sm:col-span-2">{id ? "Editar item" : "Novo item do cardápio"}</h2>
       <Field label="Nome"><Input required maxLength={120} value={form.name} onChange={(e) => set({ ...form, name: e.target.value })} /></Field>
       <Field label="Categoria"><Input maxLength={80} placeholder="Pratos, bebidas…" value={form.category} onChange={(e) => set({ ...form, category: e.target.value })} /></Field>
       <Field label="Preço (R$)"><Input required type="number" min="0" max="99999999" step="0.01" value={form.price} onChange={(e) => set({ ...form, price: e.target.value })} /></Field>
       <Field label="Descrição"><Input maxLength={1000} value={form.description} onChange={(e) => set({ ...form, description: e.target.value })} /></Field>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.available} onChange={(e) => set({ ...form, available: e.target.checked })} /> Disponível para pedidos</label>
-      <div className="flex gap-2"><Button disabled={busy} type="submit"><Check size={16} /> Salvar item</Button>{id && <Button variant="outline" type="button" onClick={() => { setId(null); set(empty); }}>Cancelar edição</Button>}</div>
+      <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" checked={form.available} onChange={(e) => set({ ...form, available: e.target.checked })} /> Disponível para pedidos</label>
+      <RecipeSection ingredients={data.ingredients} lines={lines} onChange={setLines} price={Number(form.price) || 0} yieldQuantity={Number(recipe?.yield_quantity ?? 1)} />
+      <div className="flex gap-2 sm:col-span-2"><Button disabled={busy} type="submit"><Check size={16} /> Salvar item</Button>{id && <Button variant="outline" type="button" onClick={() => { setId(null); set(empty); setLines([]); }}>Cancelar edição</Button>}</div>
     </form>}
     {manage && <DirectStock org={org} menu={data.menu}/>}
     <Input aria-label="Buscar no cardápio" placeholder="Buscar nome ou categoria" value={search} onChange={(e) => setSearch(e.target.value)} />
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{data.menu.filter((m) => `${m.name} ${m.category}`.toLowerCase().includes(search.toLowerCase())).map((m) => <article key={m.id} className="rounded-lg border border-border p-4"><p className="text-xs text-muted-foreground">{m.category} · {m.available ? "Disponível" : "Indisponível"}</p><h3 className="mt-1 break-words font-semibold">{m.name}</h3><p className="mt-1 break-words text-sm text-muted-foreground">{m.description}</p><div className="mt-3 flex items-center justify-between"><strong>{money(m.price)}</strong>{manage && <Button size="icon" variant="outline" aria-label={`Editar ${m.name}`} title="Editar item" onClick={() => { setId(m.id); set({ name: m.name, category: m.category, description: m.description, price: String(m.price), available: m.available }); }}><Pencil size={16} /></Button>}</div></article>)}</div>
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{data.menu.filter((m) => `${m.name} ${m.category}`.toLowerCase().includes(search.toLowerCase())).map((m) => <article key={m.id} className="rounded-lg border border-border p-4"><p className="text-xs text-muted-foreground">{m.category} · {m.available ? "Disponível" : "Indisponível"}</p><h3 className="mt-1 break-words font-semibold">{m.name}</h3><p className="mt-1 break-words text-sm text-muted-foreground">{m.description}</p><div className="mt-3 flex items-center justify-between"><strong>{money(m.price)}</strong>{manage && <Button size="icon" variant="outline" aria-label={`Editar ${m.name}`} title="Editar item" onClick={() => { const r = data.recipes.find(x => x.menu_item_id === m.id); setLines(r ? data.lines.filter(l => l.recipe_id === r.id).map(l => ({ ingredient_id: l.ingredient_id, quantity: Number(l.quantity), unit: l.unit || data.ingredients.find(i => i.id === l.ingredient_id)?.unit || "un" })) : []); setId(m.id); set({ name: m.name, category: m.category, description: m.description, price: String(m.price), available: m.available }); }}><Pencil size={16} /></Button>}</div></article>)}</div>
     {!data.menu.length && <p className="py-6 text-muted-foreground">Nenhum item cadastrado.</p>}
   </div>;
 }

@@ -41,3 +41,11 @@ describe("integração cardápio, ficha técnica e estoque", () => {
     expect(orderStockShortages([{ menu_item_id: "burger", quantity: 1 }], recipes, lines, ingredients)).toEqual([]);
   });
 });
+
+import { recipeLineCost as _lineCost, recipeMargin as _margin } from "./inventory";
+describe("custos da ficha técnica no cadastro do produto", () => {
+  it("custo do ingrediente converte gramas para o quilo do estoque", () => expect(_lineCost({ quantity: 150, unit: "g" }, { unit: "kg", average_cost: 40 })).toBe(6));
+  it("custo do ingrediente por unidade multiplica pela quantidade", () => expect(_lineCost({ quantity: 2, unit: "un" }, { unit: "un", average_cost: 1.5 })).toBe(3));
+  it("margem de contribuição é o preço menos o custo, com percentual sobre o preço", () => expect(_margin(30, 12)).toEqual({ value: 18, percent: 60 }));
+  it("sem preço não há margem percentual", () => expect(_margin(0, 5).percent).toBeNull());
+});

@@ -45,3 +45,14 @@ export function orderStockNeeds(items: { menu_item_id: string; quantity: number 
 export function orderStockShortages(...args: Parameters<typeof orderStockNeeds>) {
   return orderStockNeeds(...args).filter(n => n.needed > n.stock);
 }
+
+/** Cost of one technical-sheet line: quantity converted to the stock unit times the ingredient's average cost. */
+export function recipeLineCost(line: { quantity: number; unit?: string | null }, ingredient?: { unit: string; average_cost: number }) {
+  if (!ingredient) return 0;
+  return Math.round(Number(line.quantity) * (unitFactor(line.unit || ingredient.unit, ingredient.unit) ?? 1) * Number(ingredient.average_cost) * 100) / 100;
+}
+/** Contribution margin of a product: sale price minus unit cost, and its share of the price (null without a price). */
+export function recipeMargin(price: number, unitCost: number) {
+  const value = Math.round((price - unitCost) * 100) / 100;
+  return { value, percent: price > 0 ? value / price * 100 : null };
+}
