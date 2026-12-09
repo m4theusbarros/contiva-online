@@ -1,2 +1,2 @@
 - Shared credit-card purchases preserve the full private invoice and one linked household expense; personal invoice totals exclude the shared portion. Why: avoid duplicate expenses while both partners see their shares.
-- Remove linked household expenses when deleting their private card purchase or installment plan. Why: prevent orphaned shared expenses.
+- Remove linked household expenses when deleting their private card purchase or installment plan. Why: prevent orphaned shared expenses.- Names shown for the couple go through `nmEu()`/`nmPar()`: the default labels "Você"/"Parceiro(a)" stored in the shared cfg belong to whoever wrote them, so the other person sees the real name instead. Why: the partner saw "Salário de Você".

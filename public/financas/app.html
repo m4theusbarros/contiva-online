@@ -494,7 +494,7 @@ function renderReemb(){
   $("rPendT").textContent=pend.length?pend.length+" reembolso(s) esperando":"Nada pendente neste mês";
   let n=0,t=0;Object.values(G.meses).forEach(x=>(x.reemb||[]).forEach(i=>{if(!i.ok){n++;t+=i.valor}}));G.prog.forEach(p=>{const s=p.inicio.split("-");for(let i=0;i<p.n;i++){const mm=G.meses[kOf(new Date(+s[0],+s[1]-1+i,1))];if(!(mm&&mm.pst&&mm.pst[p.id])){n++;t+=p.valor}}});
   big($("rAll"),t);$("rAllT").textContent=n+" reembolso(s) ainda não recebidos";
-  $("rMes").textContent=MESES[cur.getMonth()].toLowerCase();$("rSalaryMonth").textContent="Salários · "+MESES[cur.getMonth()]+" "+cur.getFullYear();$("rSal").value=m.sal;$("rSalP").value=m.salP;$("rParN").textContent="Salário de "+G.cfg.par;
+  $("rMes").textContent=MESES[cur.getMonth()].toLowerCase();$("rSalaryMonth").textContent="Salários · "+MESES[cur.getMonth()]+" "+cur.getFullYear();$("rSal").value=m.sal;$("rSalP").value=m.salP;$("rParN").textContent="Salário de "+nmPar();
   $("rList").innerHTML=R.length?R.slice().sort((a,b)=>a.dia-b.dia).map(i=>`<li class="it${i.ok?" paga":""}"><input type="checkbox" class="chk" data-rid="${i.id}" ${i.ok?"checked":""} aria-label="Marcar ${esc(i.nome)} como recebido"><div class="n"><span>${esc(i.nome)}</span><span class="sub">dia ${i.dia} · ${esc(i.origem)}</span></div><span class="v" style="color:var(--green)">+ ${brl(i.valor)}</span>${i.prog?"":`<button class="x" data-rdel="${i.id}" aria-label="Excluir ${esc(i.nome)}">×</button>`}</li>`).join(""):'<div class="empty">Nenhum reembolso neste mês. Adicione acima.</div>';
 }
 $("rList").onclick=e=>{const m=mes(),d=e.target.dataset;if(d.rdel)m.reemb=(m.reemb||[]).filter(i=>String(i.id)!==d.rdel);else if(d.rid){if(d.rid[0]==="p")(m.pst=m.pst||{})[d.rid.slice(1)]=e.target.checked;else m.reemb.find(i=>String(i.id)===d.rid).ok=e.target.checked}else return;save();render()};
@@ -504,15 +504,16 @@ async function pessoas(){
   if(!SY||!ROLE){a.innerHTML="";l.innerHTML="";return}
   let ps={};
   try{const us=await claude.use("user");ps=(await us.profiles([OID,PID].filter(Boolean)))||{}}catch(e){}
-  const mk=(id,t)=>{const f=(G.perfis||{})[id]||{};return{nm:f.nome||(ps[id]&&ps[id].name)||(id===uid?G.cfg.eu:G.cfg.par),t,eu:id===uid,foto:f.foto||""}};
+  {const k=JSON.stringify(ps);if(k!==PSK){PSK=k;PSN=ps;render()}}
+  const mk=(id,t)=>{const f=(G.perfis||{})[id]||{};return{nm:f.nome||(ps[id]&&ps[id].name)||(id===uid?nmEu():nmPar()),t,eu:id===uid,foto:f.foto||""}};
   const L=[mk(OID,"Titular")];if(PID)L.push(mk(PID,"Membro"));
   const ini=n=>(n.trim()[0]||"?").toUpperCase(),cor=["#034a37","#2cb574"],pend='background:var(--soft);color:var(--mut);border:2px dashed var(--mut)';
   const av=(p,i)=>`<span class="av" style="${p.foto?`background:url(${p.foto}) center/cover`:`background:${cor[i]}`}" title="${esc(p.nm)} · ${p.t}${p.eu?" (você)":""}">${p.foto?"":esc(ini(p.nm))}</span>`;
   a.innerHTML=L.map(av).join("")+(PID?"":`<span class="av" style="${pend}" title="Convite pendente">+</span>`);
-  l.innerHTML=L.map((p,i)=>`<div class="mi" style="margin-bottom:8px">${av(p,i)}<div><b>${esc(p.nm)}${p.eu?" (você)":""}</b><div class="sub">${p.t}</div></div></div>`).join("")+(PID?"":`<div class="mi"><span class="av" style="${pend}">+</span><div><b>Convite pendente</b><div class="sub">Aguardando ${esc(G.cfg.par)} entrar</div></div></div>`);
+  l.innerHTML=L.map((p,i)=>`<div class="mi" style="margin-bottom:8px">${av(p,i)}<div><b>${esc(p.nm)}${p.eu?" (você)":""}</b><div class="sub">${p.t}</div></div></div>`).join("")+(PID?"":`<div class="mi"><span class="av" style="${pend}">+</span><div><b>Convite pendente</b><div class="sub">Aguardando ${esc(nmPar())} entrar</div></div></div>`);
 }
 let accFoto="";
-function accAv(){const a=$("accAv");a.style.background=accFoto?`url(${accFoto}) center/cover`:"var(--blue)";a.textContent=accFoto?"":((($("accN").value||G.cfg.eu).trim()[0])||"?").toUpperCase()}
+function accAv(){const a=$("accAv");a.style.background=accFoto?`url(${accFoto}) center/cover`:"var(--blue)";a.textContent=accFoto?"":((($("accN").value||nmEu()).trim()[0])||"?").toUpperCase()}
 function accOpen(){const p=G.perfil||{};accFoto=p.foto||"";$("accN").value=p.nome||"";accAv();$("accI").textContent=SY?"Conta Contiva conectada · "+(PID?"casa compartilhada":"casa ainda não compartilhada"):"Sem sincronização: seus dados ficam só neste aparelho.";$("accD").showModal()}
 document.querySelectorAll("[data-acc]").forEach(b=>b.onclick=accOpen);
 $("accF").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement("canvas");c.width=c.height=160;c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);accFoto=c.toDataURL("image/jpeg",.8);accAv()};im.src=r.result};r.readAsDataURL(f)};
@@ -558,7 +559,7 @@ function themeUI(){const d=document.documentElement,dk=d.dataset.theme?d.dataset
 $("thL").onclick=()=>{document.documentElement.dataset.theme="light";localStorage.setItem("contiva-theme","light");window.parent.dispatchEvent(new Event("contiva-theme"));themeUI()};
 $("thD").onclick=()=>{document.documentElement.dataset.theme="dark";localStorage.setItem("contiva-theme","dark");window.parent.dispatchEvent(new Event("contiva-theme"));themeUI()};
 themeUI();
-function foot(){const pf=G.perfil||{},f=pf.foto||"",nm=pf.nome||G.cfg.eu;$("uA").style.background=f?`url(${f}) center/cover`:"var(--blue)";$("uA").textContent=f?"":(nm.trim()[0]||"?").toUpperCase();$("uN").textContent=nm;const s=$("uS");s.textContent=!SY?"Só neste aparelho":PID?"Compartilhado":"Não compartilhado";s.style.color=SY&&PID?"var(--green)":"#b45309"}
+function foot(){const pf=G.perfil||{},f=pf.foto||"",nm=pf.nome||nmEu();$("uA").style.background=f?`url(${f}) center/cover`:"var(--blue)";$("uA").textContent=f?"":(nm.trim()[0]||"?").toUpperCase();$("uN").textContent=nm;const s=$("uS");s.textContent=!SY?"Só neste aparelho":PID?"Compartilhado":"Não compartilhado";s.style.color=SY&&PID?"var(--green)":"#b45309"}
 function showView(v){V=v;$("vGeral").classList.toggle("hide",v!=="geral");$("vInv").classList.toggle("hide",v!=="inv");$("vReemb").classList.toggle("hide",v!=="reemb");$("vFluxo").classList.toggle("hide",v!=="fluxo");$("vProg").classList.toggle("hide",v!=="prog");$("vPlan").classList.toggle("hide",v!=="plan");$("vRel").classList.toggle("hide",v!=="rel");$("vCart").classList.toggle("hide",v!=="cart");$("vCasa").classList.toggle("hide",v!=="casa");$("vConta").classList.toggle("hide",v!=="conta");$("vRes").classList.toggle("hide",v!=="res");document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===v));if(v==="inv")renderInv();if(v==="reemb")renderReemb();if(v==="fluxo")renderFluxo();if(v==="prog")renderProg();if(v==="plan")renderPlan();if(v==="rel")renderRel();if(v==="res")renderRes()}
 function seg(el,opts,val,fn){
   el.innerHTML=opts.map(([v,t])=>`<button class="${v===val?"on":""}" data-v="${v}">${t}</button>`).join("");
@@ -603,14 +604,14 @@ function render(){
   // divisão
   big($("casaT"),T);$("casaT").style.fontSize="32px";
   seg($("modo"),[["sal","Proporcional ao salário"],["50","50/50"]],C.modo,v=>C.modo=v);
-  $("nEu").value=C.eu;$("nPar").value=C.par;
+  $("nEu").value=nmEu();$("nPar").value=nmPar();
   $("nEu").onchange=e=>{C.eu=e.target.value||"Você";save();render()};
   $("nPar").onchange=e=>{C.par=e.target.value||"Parceiro(a)";save();render()};
   $("vEu").textContent=brl(sEu);$("vPar").textContent=brl(sPar);
   $("split").innerHTML=`<div style="width:${pe*100}%;background:var(--blue)">${Math.round(pe*100)}%</div><div style="width:${(1-pe)*100}%;background:var(--pink);justify-content:flex-end">${Math.round((1-pe)*100)}%</div>`;
-  $("casaL").innerHTML=casa.length?casa.map(i=>`<li class="it"><span style="color:var(--blue)">●</span><div class="n"><span>${esc(i.nome)}</span><span class="sub">${esc(C.eu)} ${brl(i.valor*pe)} · ${esc(C.par)} ${brl(i.valor*(1-pe))}</span></div><span class="v">${brl(i.valor)}</span></li>`).join(""):'<div class="empty">Adicione uma “Conta da casa”.</div>';
+  $("casaL").innerHTML=casa.length?casa.map(i=>`<li class="it"><span style="color:var(--blue)">●</span><div class="n"><span>${esc(i.nome)}</span><span class="sub">${esc(nmEu())} ${brl(i.valor*pe)} · ${esc(nmPar())} ${brl(i.valor*(1-pe))}</span></div><span class="v">${brl(i.valor)}</span></li>`).join(""):'<div class="empty">Adicione uma “Conta da casa”.</div>';
   const a=Math.abs(pix)<.01;
-  $("pix").innerHTML=a?'<span class="sub">Cada conta da casa é dividida automaticamente entre vocês.</span>':`<span>${esc(pix>0?C.par:C.eu)} → ${esc(pix>0?C.eu:C.par)}: <b>${brl(Math.abs(pix))}</b> no Pix</span><button id="ac" class="${m.ok?"on":""}">${m.ok?"Feito ✓":"Marcar feito"}</button>`;
+  $("pix").innerHTML=a?'<span class="sub">Cada conta da casa é dividida automaticamente entre vocês.</span>':`<span>${esc(pix>0?nmPar():nmEu())} → ${esc(pix>0?nmEu():nmPar())}: <b>${brl(Math.abs(pix))}</b> no Pix</span><button id="ac" class="${m.ok?"on":""}">${m.ok?"Feito ✓":"Marcar feito"}</button>`;
   if(!a)$("ac").onclick=()=>{m.ok=!m.ok;save();render()};
   // cartões
   $("fatTxt").textContent="Fatura de "+MESES[cur.getMonth()].toLowerCase();
@@ -646,7 +647,7 @@ $("cards").onkeydown=e=>{if(e.key==="Enter"&&e.target.dataset.edit)openCard(+e.t
 $("compras").onclick=e=>{const id=e.target.dataset.delp;if(id){removeCardPurchase(id);save();render()}};
 function opts(){
   $("fc").innerHTML=CATS.map(k=>`<option>${k}</option>`).join("");
-  $("fp").innerHTML=`<option value="eu">${esc(G.cfg.eu)} paga</option><option value="par">${esc(G.cfg.par)} paga</option>`;
+  $("fp").innerHTML=`<option value="eu">${esc(nmEu())} paga</option><option value="par">${esc(nmPar())} paga</option>`;
   $("fk").innerHTML=G.cards.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join("");
 }
 function tipo(){
@@ -724,6 +725,10 @@ if($("tema"))$("tema").onclick=()=>{
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{showView("geral");const t=$("sec-"+b.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>showView(b.dataset.view));
 const _r=render;render=function(){_r();renderOv();if(V==="inv")renderInv();if(V==="reemb")renderReemb();if(V==="fluxo")renderFluxo();if(V==="prog")renderProg();if(V==="plan")renderPlan();if(V==="rel")renderRel();if(V==="res")renderRes()};
+// Nomes padrão ("Você"/"Parceiro(a)") são rótulos de quem os gravou; para a outra pessoa mostramos o nome real.
+let PSN={},PSK="";
+function nmPar(){const v=(G.cfg.par||"").trim();if(v&&v!=="Você"&&v!=="Parceiro(a)")return v;const id=ROLE==="B"?OID:PID,f=(G.perfis||{})[id]||{};return(id&&(f.nome||(PSN[id]&&PSN[id].name)))||"Parceiro(a)"}
+function nmEu(){const v=(G.cfg.eu||"").trim();return v&&v!=="Parceiro(a)"?v:"Você"}
 let SY=false,ROLE=null,S=null,P=null,sRef,pRef,uid,gotS=false,gotP=false,lastS="",lastP="",tm,busy=false,activeWrite=null,OID="",PID="",conflicted=false;
 const setSync=(t,ok)=>{papel();const e=$("sync");if(e){e.textContent=(ok?"● ":"○ ")+t;e.style.color=ok?"var(--green)":""}};
 const fl=()=>ROLE==="B";
@@ -916,17 +921,18 @@ async function pessoasOld(){
   if(!SY||!ROLE){a.innerHTML="";l.innerHTML="";return}
   let ps={};
   try{const us=await claude.use("user");ps=(await us.profiles([OID,PID].filter(Boolean)))||{}}catch(e){}
-  const mk=(id,t)=>({nm:(ps[id]&&ps[id].name)||(id===uid?G.cfg.eu:G.cfg.par),t,eu:id===uid});
+  {const k=JSON.stringify(ps);if(k!==PSK){PSK=k;PSN=ps;render()}}
+  const mk=(id,t)=>({nm:(ps[id]&&ps[id].name)||(id===uid?nmEu():nmPar()),t,eu:id===uid});
   const L=[mk(OID,"Titular")];if(PID)L.push(mk(PID,"Membro"));
   const ini=n=>(n.trim()[0]||"?").toUpperCase(),cor=["#0b7a55","#f43f6e"],pend='background:var(--soft);color:var(--mut);border:2px dashed var(--mut)';
   a.innerHTML=L.map((p,i)=>`<span class="av" style="background:${cor[i]}" title="${esc(p.nm)} · ${p.t}${p.eu?" (você)":""}">${esc(ini(p.nm))}</span>`).join("")+(PID?"":`<span class="av" style="${pend}" title="Convite pendente">+</span>`);
-  l.innerHTML=L.map((p,i)=>`<div class="mi" style="margin-bottom:8px"><span class="av" style="background:${cor[i]}">${esc(ini(p.nm))}</span><div><b>${esc(p.nm)}${p.eu?" (você)":""}</b><div class="sub">${p.t}</div></div></div>`).join("")+(PID?"":`<div class="mi"><span class="av" style="${pend}">+</span><div><b>Convite pendente</b><div class="sub">Aguardando ${esc(G.cfg.par)} entrar</div></div></div>`);
+  l.innerHTML=L.map((p,i)=>`<div class="mi" style="margin-bottom:8px"><span class="av" style="background:${cor[i]}">${esc(ini(p.nm))}</span><div><b>${esc(p.nm)}${p.eu?" (você)":""}</b><div class="sub">${p.t}</div></div></div>`).join("")+(PID?"":`<div class="mi"><span class="av" style="${pend}">+</span><div><b>Convite pendente</b><div class="sub">Aguardando ${esc(nmPar())} entrar</div></div></div>`);
 }
 function papel(){
   pessoas();foot();
   const e=$("papel"),r=$("shRole"),on=ROLE&&SY;
   e.hidden=!on;if(on)e.textContent=ROLE==="A"?"Titular":"Membro";
-  r.textContent=!SY?"Entre na sua conta Contiva para sincronizar e compartilhar a casa.":ROLE==="A"?"Você é o titular desta casa. "+G.cfg.par+(PID?" já entrou ✓":" ainda não entrou."):"Você é membro desta casa; o titular é "+G.cfg.par+".";
+  r.textContent=!SY?"Entre na sua conta Contiva para sincronizar e compartilhar a casa.":ROLE==="A"?"Você é o titular desta casa. "+nmPar()+(PID?" já entrou ✓":" ainda não entrou."):"Você é membro desta casa; o titular é "+nmPar()+".";
 }
 $("shLink").value=LINK;
 document.querySelectorAll("[data-share]").forEach(b=>b.onclick=()=>{papel();$("shareD").showModal()});
