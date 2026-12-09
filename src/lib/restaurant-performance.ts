@@ -1,4 +1,5 @@
 import type { Database } from "@/integrations/supabase/types";
+import { restaurantDay } from "./restaurant";
 
 export type SalesOrder = Pick<Database["public"]["Tables"]["rest_orders"]["Row"], "id" | "status" | "created_at" | "closed_at">;
 export type SalesItem = Pick<Database["public"]["Tables"]["rest_order_items"]["Row"], "id" | "order_id" | "menu_item_id" | "name" | "quantity" | "unit_price">;
@@ -13,7 +14,7 @@ export function purchaseSummary(moves: Purchase[], start: string, end: string, s
 }
 
 export function productPerformance(orders: SalesOrder[], items: SalesItem[], costs: SaleCost[], start: string, end: string) {
-  const closed = orders.filter(o => o.status === "closed" && (o.closed_at ?? o.created_at).slice(0, 10) >= start && (o.closed_at ?? o.created_at).slice(0, 10) <= end);
+  const closed = orders.filter(o => o.status === "closed" && restaurantDay(o.closed_at ?? o.created_at) >= start && restaurantDay(o.closed_at ?? o.created_at) <= end);
   const ids = new Set(closed.map(o => o.id));
   const sold = items.filter(i => ids.has(i.order_id));
   const snapshots = new Map(costs.map(c => [c.order_item_id, c]));

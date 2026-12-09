@@ -1,5 +1,6 @@
 import { effectivePayments, resBalance, resTotal, type Res } from "./hosp";
 import type { FinancialEntry } from "./business-finance";
+import { restaurantDay } from "./restaurant";
 
 export type CashMovement = { id: string; date: string; description: string; direction: "in" | "out"; amount: number; state: "actual" | "pending"; source: string };
 export type CashPayment = { id: string; reservation_id: string; kind: string; method: string; amount: number; fee: number; paid_at: string };
@@ -38,7 +39,7 @@ export function restaurantSales(orders: { id: string; status: string; created_at
   const totals = new Map<string, number>();
   for (const i of items) totals.set(i.order_id, (totals.get(i.order_id) ?? 0) + cents(i.unit_price) * Number(i.quantity));
   return orders.filter(o => o.status === "closed" && (totals.get(o.id) ?? 0) > 0).map(o => ({
-    id: `sale:${o.id}`, date: cashDate(o.closed_at ?? o.created_at), description: `Venda #${o.id.slice(0, 8)}${o.customer ? ` · ${o.customer}` : ""}`,
+    id: `sale:${o.id}`, date: restaurantDay(o.closed_at ?? o.created_at), description: `Venda #${o.id.slice(0, 8)}${o.customer ? ` · ${o.customer}` : ""}`,
     direction: "in", amount: (totals.get(o.id) ?? 0) / 100, state: "actual", source: "Vendas do restaurante",
   }));
 }

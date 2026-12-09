@@ -15,6 +15,7 @@ import { CategoryField, ExpenseType, PaymentMethod } from "@/components/Business
 import { BusinessDashboard } from "@/components/BusinessDashboard";
 import { BusinessCashflow, DueAlerts } from "@/components/BusinessCashflow";
 import { CompanyLedger } from "@/components/CompanyLedger";
+import { ReservationEditor } from "@/components/hospitality/ReservationEditor";
 import { HospitalityExtras } from "@/components/hospitality/HospitalityExtras";
 import { ServiceAccess } from "@/components/ServiceAccess";
 import { CompanyBrand, ContivaSignature } from "@/components/CompanyBrand";
@@ -193,6 +194,9 @@ function Painel({ d }: P) {
 }
 
 function Reservas({ d, org, reload }: P) {
+  const [editing, setEditing] = useState<Row | null>(null);
+  const perms = useMyPerms(org);
+  const canEdit = ["owner", "manager", "operator"].includes(d.role ?? "") && can(perms, "reservas", "edit");
   const m = money(d);
   const [f, setF] = useState({ room_id: "", guest_id: "", check_in: today(), check_out: addDays(today(), 1), check_in_time:"14:00",check_out_time:"12:00", adults: 1, children: 0, daily_rate: "", discount: 0, fees: 0, payment_method: "", notes: "" });
   const [open, setOpen] = useState<string | null>(null);
@@ -242,6 +246,7 @@ function Reservas({ d, org, reload }: P) {
         <div className="text-right text-sm"><p>Total {brl(tot)}</p><p className={bal > 0.004 ? "text-destructive" : "text-muted-foreground"}>Saldo {brl(bal)}</p></div>
       </div>
       <div className="mt-2 flex flex-wrap gap-2">
+        {canEdit && ["booked", "checked_in"].includes(r.status) && <Button size="sm" variant="outline" onClick={() => setEditing(r)}><Pencil className="h-4 w-4" />Editar reserva</Button>}
         {r.status === "booked" && <Button size="sm" onClick={() => act(() => db.rpc("hosp_check_in", { _res: r.id }), "Check-in feito.")}>Fazer check-in</Button>}
         {r.status === "checked_in" && <Button size="sm" onClick={() => { if (bal > 0.004 && !confirm(`Ainda há ${brl(bal)} pendente. Fazer check-out mesmo assim?`)) return; act(() => db.rpc("hosp_check_out", { _res: r.id }), "Check-out feito; quarto enviado para limpeza."); }}>Fazer check-out</Button>}
         {r.status === "booked" && <Button size="sm" variant="outline" onClick={() => confirm("Cancelar esta reserva?") && act(() => db.from("hosp_reservations").update({ status: "cancelled", cancelled_at: new Date().toISOString() }).eq("id", r.id), "Reserva cancelada.")}>Cancelar</Button>}
@@ -249,6 +254,7 @@ function Reservas({ d, org, reload }: P) {
       </div>
       {open === r.id && <Conta r={r} d={d} org={org} reload={reload} />}
     </Card>; })}</div>
+    {editing && <ReservationEditor key={editing.id} reservation={editing} rooms={d.rooms} guestName={guest(editing.guest_id)} org={org} role={d.role} onClose={() => setEditing(null)} onSaved={reload} />}
   </div>;
 }
 
@@ -295,16 +301,19 @@ function Conta({ r, d, org, reload }: P & { r: Row }) {
   </div>;
 }
 
-function Calendario({ d }: P) {
+function Calendario({ d, org, reload }: P) {
+  const [editing, setEditing] = useState<Row | null>(null);
+  const perms = useMyPerms(org);
+  const canEdit = ["owner", "manager", "operator"].includes(d.role ?? "") && can(perms, "reservas", "edit");
   const [start, setStart] = useState(today()); const days = Array.from({ length: 14 }, (_, i) => addDays(start, i));
   const at = (room: string, day: string) => d.res.filter((r) => r.room_id === room && r.status !== "cancelled" && `${r.check_in}T${r.check_in_time}` < `${addDays(day,1)}T00:00:00` && `${r.check_out}T${r.check_out_time}` > `${day}T00:00:00`).sort((a,b)=>`${a.check_in}T${a.check_in_time}`.localeCompare(`${b.check_in}T${b.check_in_time}`));
   const guest = (id: string) => d.guests.find((g) => g.id === id)?.full_name ?? "Reservado";
-  return <Card className="space-y-2 overflow-x-auto p-3">
+  return <><Card className="space-y-2 overflow-x-auto p-3">
     <div className="flex items-center gap-2"><Button size="sm" variant="outline" onClick={() => setStart(addDays(start, -7))}>‹ Semana</Button><Input type="date" className="w-40" value={start} onChange={(e) => setStart(e.target.value)} /><Button size="sm" variant="outline" onClick={() => setStart(addDays(start, 7))}>Semana ›</Button></div>
     <table className="text-xs"><thead><tr><th className="p-1 text-left">Quarto</th>{days.map((x) => <th key={x} className="w-16 p-1">{x.slice(8)}/{x.slice(5, 7)}</th>)}</tr></thead>
-      <tbody>{d.rooms.map((rm) => <tr key={rm.id}><td className="whitespace-nowrap p-1 font-medium">{rm.name}</td>{days.map((x) => { const reservations = at(rm.id, x); return <td key={x} className="min-w-28 p-0.5 align-top">{reservations.length ? reservations.map(r=><div key={r.id} title={guest(r.guest_id)} className={`mb-1 rounded px-1 py-1 ${r.status === "checked_in" ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}><p>{guest(r.guest_id).split(" ")[0]}</p><p>{r.check_in === x ? (r.check_in_time??"14:00").slice(0,5) : "00:00"}–{r.check_out === x ? (r.check_out_time??"12:00").slice(0,5) : "24:00"}</p></div>) : <div className="h-7 rounded bg-muted" />}</td>; })}</tr>)}</tbody></table>
+      <tbody>{d.rooms.map((rm) => <tr key={rm.id}><td className="whitespace-nowrap p-1 font-medium">{rm.name}</td>{days.map((x) => { const reservations = at(rm.id, x); return <td key={x} className="min-w-28 p-0.5 align-top">{reservations.length ? reservations.map(r=><Button key={r.id} variant={r.status === "checked_in" ? "default" : "secondary"} disabled={!canEdit || !["booked", "checked_in"].includes(r.status)} aria-label={`Editar reserva de ${guest(r.guest_id)} em ${x}`} title={guest(r.guest_id)} className="mb-1 h-auto w-full flex-col items-start gap-0 whitespace-normal rounded px-1 py-1 text-left text-xs" onClick={() => setEditing(r)}><span>{guest(r.guest_id).split(" ")[0]}</span><span>{r.check_in === x ? (r.check_in_time??"14:00").slice(0,5) : "00:00"}–{r.check_out === x ? (r.check_out_time??"12:00").slice(0,5) : "24:00"}</span></Button>) : <div className="h-7 rounded bg-muted" />}</td>; })}</tr>)}</tbody></table>
     <p className="text-xs text-muted-foreground">Verde escuro: hospedado agora · claro: reservado.</p>
-  </Card>;
+  </Card>{editing && <ReservationEditor key={editing.id} reservation={editing} rooms={d.rooms} guestName={guest(editing.guest_id)} org={org} role={d.role} onClose={() => setEditing(null)} onSaved={reload} />}</>;
 }
 
 function Quartos({ d, org, reload }: P) {

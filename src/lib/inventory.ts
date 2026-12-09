@@ -27,7 +27,7 @@ type RecipeRow = { id: string; menu_item_id: string; yield_quantity: number };
 type LineRow = { recipe_id: string; ingredient_id: string; quantity: number; unit?: string | null };
 type StockRow = { id: string; name: string; unit: string; stock: number };
 /** Ingredients an order consumes on confirmation, in stock units, from the current technical sheets. Items without a sheet consume nothing. */
-export function orderStockNeeds(items: { menu_item_id: string; quantity: number }[], recipes: RecipeRow[], lines: LineRow[], ingredients: StockRow[]) {
+export function orderStockNeeds(items: { menu_item_id: string; quantity: number; weight_kg?: number | null }[], recipes: RecipeRow[], lines: LineRow[], ingredients: StockRow[]) {
   const needs = new Map<string, number>();
   for (const item of items) {
     const recipe = recipes.find(r => r.menu_item_id === item.menu_item_id);
@@ -36,7 +36,7 @@ export function orderStockNeeds(items: { menu_item_id: string; quantity: number 
       const ingredient = ingredients.find(i => i.id === line.ingredient_id);
       const factor = ingredient && unitFactor(line.unit || ingredient.unit, ingredient.unit);
       if (!ingredient || factor == null) continue;
-      needs.set(ingredient.id, (needs.get(ingredient.id) ?? 0) + Number(line.quantity) * factor / Number(recipe.yield_quantity) * item.quantity);
+      needs.set(ingredient.id, (needs.get(ingredient.id) ?? 0) + Number(line.quantity) * factor / Number(recipe.yield_quantity) * (item.weight_kg ?? item.quantity));
     }
   }
   return [...needs].map(([id, needed]) => { const i = ingredients.find(x => x.id === id)!; return { id, name: i.name, unit: i.unit, needed: round4(needed), stock: Number(i.stock) }; });

@@ -1,3 +1,4 @@
+import { restaurantDay } from "./restaurant";
 import { recipeLineCost } from "./inventory";
 
 type Product = { id: string; name: string; quantity: number; revenue: number; margin: number | null; marginPercent: number | null };
@@ -24,7 +25,7 @@ const minutes = (a: string, b: string) => (Date.parse(b) - Date.parse(a)) / 6000
 const avg = (values: number[]) => values.length ? Math.round(values.reduce((s, v) => s + v, 0) / values.length * 10) / 10 : null;
 /** Service = creation until served (or closed when never marked served); preparation = sent to kitchen until ready. Cancelled orders are ignored. */
 export function serviceTimes(orders: TimedOrder[], from: string, to: string, now: string, lateAfterMinutes: number) {
-  const inPeriod = orders.filter(o => o.status !== "cancelled" && o.created_at.slice(0, 10) >= from && o.created_at.slice(0, 10) <= to);
+  const inPeriod = orders.filter(o => o.status !== "cancelled" && restaurantDay(o.created_at) >= from && restaurantDay(o.created_at) <= to);
   const service = inPeriod.flatMap(o => { const end = o.served_at ?? (o.status === "closed" ? o.closed_at : null); return end ? [minutes(o.created_at, end)] : []; }).filter(v => v >= 0);
   const prep = inPeriod.flatMap(o => o.preparing_at && o.ready_at ? [minutes(o.preparing_at, o.ready_at)] : []).filter(v => v >= 0);
   const active = orders.filter(o => !["closed", "cancelled"].includes(o.status));
@@ -37,14 +38,14 @@ type CostRow = { at: string; covered: boolean; cost: number; revenue: number };
 export function cmvByMonth(costs: CostRow[]) {
   const map = new Map<string, { cost: number; revenue: number; uncoveredRevenue: number; missing: number }>();
   for (const row of costs) {
-    const key = row.at.slice(0, 7), m = map.get(key) ?? { cost: 0, revenue: 0, uncoveredRevenue: 0, missing: 0 };
+    const key = restaurantDay(row.at).slice(0, 7), m = map.get(key) ?? { cost: 0, revenue: 0, uncoveredRevenue: 0, missing: 0 };
     if (row.covered) { m.cost += Math.round(row.cost * 100); m.revenue += Math.round(row.revenue * 100); } else { m.missing += 1; m.uncoveredRevenue += Math.round(row.revenue * 100); }
     map.set(key, m);
   }
   return [...map].sort(([a], [b]) => a.localeCompare(b)).map(([month, m]) => ({ month, cost: m.cost / 100, revenue: m.revenue / 100, uncoveredRevenue: m.uncoveredRevenue / 100, missing: m.missing, percent: m.revenue ? Math.round(m.cost / m.revenue * 1000) / 10 : null }));
 }
 export function cmvPeriod(costs: CostRow[], from: string, to: string) {
-  const rows = costs.filter(r => r.at.slice(0, 10) >= from && r.at.slice(0, 10) <= to), covered = rows.filter(r => r.covered);
+  const rows = costs.filter(r => restaurantDay(r.at) >= from && restaurantDay(r.at) <= to), covered = rows.filter(r => r.covered);
   const cost = covered.reduce((s, r) => s + Math.round(r.cost * 100), 0), revenue = covered.reduce((s, r) => s + Math.round(r.revenue * 100), 0);
   const all = rows.reduce((s, r) => s + Math.round(r.revenue * 100), 0);
   return { cost: cost / 100, coveredRevenue: revenue / 100, revenue: all / 100, missing: rows.length - covered.length,

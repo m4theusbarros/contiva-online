@@ -36,7 +36,7 @@ describe("Etapa 7", () => {
   it("turns only closed orders into realized income on the closing date, in cents", () => {
     const s = restaurantSales([{ id: "o1", status: "closed", created_at: "2026-11-01T10:00:00Z", closed_at: "2026-11-02T01:00:00Z" }, { id: "o2", status: "cancelled", created_at: "2026-11-01", closed_at: null }], [{ order_id: "o1", quantity: 3, unit_price: 0.1 }, { order_id: "o2", quantity: 1, unit_price: 50 }]);
     expect(s).toHaveLength(1);
-    expect(s[0]).toMatchObject({ date: "2026-11-02", amount: 0.3, direction: "in", state: "actual" });
+    expect(s[0]).toMatchObject({ date: "2026-11-01", amount: 0.3, direction: "in", state: "actual" });
   });
   it("alerts pending accounts overdue or due within 3 days, most urgent first", () => {
     const mv = (id: string, date: string, state: "pending" | "actual" = "pending", source = "Contas") => ({ id, date, description: id, direction: "out" as const, amount: 10, state, source });

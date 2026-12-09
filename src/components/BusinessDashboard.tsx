@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { financialDashboard, valueChange } from "@/lib/business-dashboard";
 import { brl } from "@/lib/hosp";
 import type { CashMovement } from "@/lib/business-cashflow";
+import { restaurantDay } from "@/lib/restaurant";
 
 const dateLabel = (date: string) => date.split("-").reverse().join("/");
 const monthLabel = (month: string) => new Date(`${month}-01T12:00:00Z`).toLocaleDateString("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -23,7 +24,7 @@ function Change({ current, previous }: { current: number; previous: number }) {
 
 function Dashboard({ org, service, onCashflow }: Props) {
   const { data: movements } = useSuspenseQuery(cashflowOptions(org, service));
-  const today = new Date().toISOString().slice(0, 10);
+  const today = service === "restaurant" ? restaurantDay() : new Date().toISOString().slice(0, 10);
   const currentMonth = today.slice(0, 7);
   const [month, setMonth] = useState(currentMonth);
   const [detail, setDetail] = useState<{ title: string; rows: CashMovement[] } | null>(null);

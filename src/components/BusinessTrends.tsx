@@ -7,6 +7,7 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { valueChange } from "@/lib/business-dashboard";
 import { monthComparison, monthlySeries, shiftMonth, yearComparison, yearlySeries, yearsAvailable, type TrendEvent } from "@/lib/business-trends";
+import { restaurantDay } from "@/lib/restaurant";
 import { brl } from "@/lib/hosp";
 import type { CashMovement } from "@/lib/business-cashflow";
 
@@ -46,7 +47,7 @@ const selectClass = "h-9 rounded-md border border-input bg-background px-2 text-
 function Trends({ org, service, events: given, countLabel }: Props) {
   const { data: movements } = useSuspenseQuery(cashflowOptions(org, service));
   const events = given ?? salesEvents(movements);
-  const today = new Date().toLocaleDateString("en-CA"), cur = today.slice(0, 7), year = Number(today.slice(0, 4));
+  const today = service === "restaurant" ? restaurantDay() : new Date().toLocaleDateString("en-CA"), cur = today.slice(0, 7), year = Number(today.slice(0, 4));
   const [month, setMonth] = useState(cur);
   const [view, setView] = useState<"12" | "24" | "year" | "range">("12");
   const [from, setFrom] = useState(shiftMonth(cur, -5)), [to, setTo] = useState(cur);

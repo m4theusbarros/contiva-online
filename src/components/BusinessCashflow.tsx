@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cashMovements, cashSummary, cashProjection, cashDayOffset, cashSum, restaurantSales, dueAlerts, type CashMovement } from "@/lib/business-cashflow";
+import { restaurantDay } from "@/lib/restaurant";
 import { brl } from "@/lib/hosp";
 import { csv, downloadText } from "@/lib/exports";
 
@@ -41,7 +42,7 @@ function MovementList({rows}: {rows: CashMovement[]}) {
 }
 function Cashflow({org,service,onAccounts}:{org:string;service:"restaurant"|"hospitality";onAccounts:()=>void}) {
   const {data:movements}=useSuspenseQuery(cashflowOptions(org,service));
-  const today=new Date().toISOString().slice(0,10);
+  const today=service === "restaurant" ? restaurantDay() : new Date().toISOString().slice(0,10);
   const [from,setFrom]=useState(today.slice(0,7)+"-01"),[to,setTo]=useState(today),[days,setDays]=useState("7"),[mode,setMode]=useState("all");
   const [detail,setDetail]=useState<null|{title:string;rows:CashMovement[]}>(null);
   const valid=from!==""&&to!==""&&from<=to;

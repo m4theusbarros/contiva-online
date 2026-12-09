@@ -6,14 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { productPerformance, restaurantCostVisible, type SalesItem } from "@/lib/restaurant-performance";
-import { restaurantMoney as money } from "@/lib/restaurant";
+import { restaurantMoney as money, restaurantDay } from "@/lib/restaurant";
 import { csv, downloadText } from "@/lib/exports";
 import { classifyProducts } from "@/lib/restaurant-insights";
 
 export function SalesPerformance({ org, role, onStock }: { org: string; role: string | null; onStock: () => void }) {
   const costVisible = restaurantCostVisible(role);
   const q = useQuery(performanceOptions(org, role, costVisible));
-  const today = new Date().toISOString().slice(0, 10);
+  const today = restaurantDay();
   const [start, setStart] = useState(today.slice(0, 7) + "-01"), [end, setEnd] = useState(today), [search, setSearch] = useState(""), [sort, setSort] = useState("revenue"), [category, setCategory] = useState("");
   const [detail, setDetail] = useState<{ title: string; items: SalesItem[] } | null>(null);
   if (q.isPending) return <p className="py-6 text-muted-foreground">Carregando vendas e indicadores…</p>;

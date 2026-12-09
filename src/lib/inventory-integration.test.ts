@@ -15,6 +15,10 @@ const lines = [
 ];
 
 describe("integração cardápio, ficha técnica e estoque", () => {
+  it("o prato por kg consome ingredientes proporcionalmente ao peso líquido", () => {
+    const needs = orderStockNeeds([{ menu_item_id: "extra", quantity: 1, weight_kg: 0.45 }], recipes, lines, ingredients);
+    expect(needs.find(n => n.id === "carne")?.needed).toBe(0.045);
+  });
   it("converte 150 g em 0,150 kg e 25 ml em 0,025 L", () => {
     expect(unitFactor("g", "kg")! * 150).toBeCloseTo(0.15);
     expect(unitFactor("ml", "l")! * 25).toBeCloseTo(0.025);

@@ -10,13 +10,13 @@ import { restSettingsOptions } from "./Pricing";
 import { indicatorsOptions } from "./queries";
 import { cmvByMonth, cmvPeriod, serviceTimes } from "@/lib/restaurant-insights";
 import { restaurantCostVisible } from "@/lib/restaurant-performance";
-import { restaurantMoney as money, restaurantPermissions } from "@/lib/restaurant";
+import { restaurantMoney as money, restaurantPermissions, restaurantDay } from "@/lib/restaurant";
 
 const mins = (n: number | null) => n === null ? "Sem dados" : n >= 60 ? `${Math.floor(n / 60)} h ${Math.round(n % 60)} min` : `${n.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} min`;
 const shift = (d: string, n: number) => { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 export function RestaurantIndicators({ org, role }: { org: string; role: string | null }) {
   const qc = useQueryClient(), costVisible = restaurantCostVisible(role), manage = restaurantPermissions(role).manage;
-  const today = new Date().toLocaleDateString("en-CA");
+  const today = restaurantDay();
   const [start, setStart] = useState(`${today.slice(0, 7)}-01`), [end, setEnd] = useState(today), [late, setLate] = useState("30");
   const settings = useQuery(restSettingsOptions(org));
   useEffect(() => { if (settings.data) setLate(String(settings.data.lateAfter)); }, [settings.data]);

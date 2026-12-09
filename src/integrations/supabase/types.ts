@@ -1404,6 +1404,7 @@ export type Database = {
           name: string
           org_id: string
           price: number
+          sale_unit: string
         }
         ComputedFields: never
         Insert: {
@@ -1415,6 +1416,7 @@ export type Database = {
           name: string
           org_id: string
           price: number
+          sale_unit?: string
         }
         Update: {
           available?: boolean
@@ -1425,6 +1427,7 @@ export type Database = {
           name?: string
           org_id?: string
           price?: number
+          sale_unit?: string
         }
         Relationships: [
           {
@@ -1444,9 +1447,11 @@ export type Database = {
           notes: string
           order_id: string
           org_id: string
+          price_per_kg: number | null
           quantity: number
           stock_basis: Json | null
           unit_price: number
+          weight_kg: number | null
         }
         ComputedFields: never
         Insert: {
@@ -1456,9 +1461,11 @@ export type Database = {
           notes?: string
           order_id: string
           org_id: string
+          price_per_kg?: number | null
           quantity: number
           stock_basis?: Json | null
           unit_price: number
+          weight_kg?: number | null
         }
         Update: {
           id?: string
@@ -1467,9 +1474,11 @@ export type Database = {
           notes?: string
           order_id?: string
           org_id?: string
+          price_per_kg?: number | null
           quantity?: number
           stock_basis?: Json | null
           unit_price?: number
+          weight_kg?: number | null
         }
         Relationships: [
           {
@@ -2251,6 +2260,16 @@ export type Database = {
           _unit: string
         }
         Returns: string
+      }
+      rest_save_order_item: {
+        Args: {
+          _menu: string
+          _notes: string
+          _order: string
+          _quantity: number
+          _weight?: number
+        }
+        Returns: undefined
       }
       rest_save_recipe: {
         Args: {

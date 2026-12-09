@@ -1,14 +1,31 @@
 export const ORDER_STATUS: Record<string, string> = { open: "Aberto", preparing: "Em preparo", ready: "Pronto", served: "Servido", closed: "Fechado", cancelled: "Cancelado" };
+export function restaurantDay(value: string | Date = new Date()) {
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(value));
+}
 export function restaurantPermissions(role: string | null | undefined) {
   return { manage: role === "owner" || role === "manager", operate: ["owner", "manager", "operator"].includes(role ?? ""), close: ["owner", "manager", "finance"].includes(role ?? "") };
+}
+export function canEditRestaurantOrder(role: string | null | undefined, status: string) {
+  const p = restaurantPermissions(role);
+  return p.operate && (["open", "preparing"].includes(status) || (status === "served" && p.manage));
 }
 export function orderTotal(items: { quantity: number; unit_price: number }[]) {
   return items.reduce((sum, item) => sum + Math.round(item.unit_price * 100) * item.quantity, 0) / 100;
 }
 export const restaurantMoney = (value: number) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+export function validWeight(weight: number) {
+  return Number.isFinite(weight) && weight > 0 && weight <= 999 && Math.abs(weight * 1000 - Math.round(weight * 1000)) < 0.000001;
+}
+export function weightTotal(pricePerKg: number, weight: number) {
+  return Math.round(Math.round(pricePerKg * 100) * Math.round(weight * 1000) / 1000) / 100;
+}
+export function itemAmountLabel(item: { quantity: number; weight_kg?: number | null }) {
+  return item.weight_kg != null ? `${item.weight_kg.toLocaleString("pt-BR", { minimumFractionDigits: 3, maximumFractionDigits: 3 })} kg` : String(item.quantity);
+}
 
 export function salesSummary(orders: { id: string; status: string; created_at: string; closed_at?: string | null; table_id: string | null }[], items: { order_id: string; name: string; quantity: number; unit_price: number }[], start: string, end: string) {
-  const closed = orders.filter(o => o.status === "closed" && (o.closed_at ?? o.created_at).slice(0, 10) >= start && (o.closed_at ?? o.created_at).slice(0, 10) <= end);
+  const closed = orders.filter(o => o.status === "closed" && restaurantDay(o.closed_at ?? o.created_at) >= start && restaurantDay(o.closed_at ?? o.created_at) <= end);
   const ids = new Set(closed.map(o => o.id));
   const sold = items.filter(i => ids.has(i.order_id));
   const revenue = orderTotal(sold);

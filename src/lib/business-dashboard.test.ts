@@ -1,9 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { financialDashboard, monthWindow, valueChange } from "./business-dashboard";
 import type { CashMovement } from "./business-cashflow";
+import { restaurantSales } from "./business-cashflow";
 
 const movement = (id: string, date: string, amount: number, direction: "in" | "out" = "in", state: "actual" | "pending" = "actual"): CashMovement => ({ id, date, amount, direction, state, description: id, source: "Contas" });
 describe("painel financeiro mensal", () => {
+  it("pedido fechado à noite aparece no dia brasileiro, sem copiar lançamentos", () => {
+    const sales = restaurantSales([{ id: "night", status: "closed", created_at: "2026-12-09T01:40:00Z", closed_at: "2026-12-09T01:51:00Z" }], [{ order_id: "night", quantity: 1, unit_price: 27 }]);
+    const d = financialDashboard(sales, "2026-12", "2026-12-08");
+    expect(d.current.incoming).toBe(27);
+    expect(d.rows).toHaveLength(1);
+    expect(d.days.find(day => day.date === "2026-12-08")?.incoming).toBe(27);
+  });
   it("separa realizado de pendente e compara o mês atual até o mesmo dia", () => {
     const result = financialDashboard([
       movement("recebido", "2026-11-02", 120), movement("pago", "2026-11-03", 35.5, "out"),
