@@ -294,6 +294,49 @@ export type Database = {
           },
         ]
       }
+      hosp_breakfast: {
+        Row: {
+          day: string
+          id: string
+          org_id: string
+          served_at: string
+          served_by: string
+          stay_guest_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          id?: string
+          org_id: string
+          served_at?: string
+          served_by?: string
+          stay_guest_id: string
+        }
+        Update: {
+          day?: string
+          id?: string
+          org_id?: string
+          served_at?: string
+          served_by?: string
+          stay_guest_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hosp_breakfast_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hosp_breakfast_stay_guest_id_fkey"
+            columns: ["stay_guest_id"]
+            isOneToOne: false
+            referencedRelation: "hosp_stay_guests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hosp_charges: {
         Row: {
           amount: number
@@ -336,6 +379,81 @@ export type Database = {
             columns: ["reservation_id"]
             isOneToOne: false
             referencedRelation: "hosp_reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hosp_documents: {
+        Row: {
+          created_at: string
+          file_name: string
+          guest_link_id: string | null
+          id: string
+          label: string
+          mime: string
+          org_id: string
+          path: string
+          reservation_id: string
+          size: number
+          stay_guest_id: string | null
+          uploaded_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          file_name: string
+          guest_link_id?: string | null
+          id?: string
+          label?: string
+          mime: string
+          org_id: string
+          path: string
+          reservation_id: string
+          size: number
+          stay_guest_id?: string | null
+          uploaded_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          file_name?: string
+          guest_link_id?: string | null
+          id?: string
+          label?: string
+          mime?: string
+          org_id?: string
+          path?: string
+          reservation_id?: string
+          size?: number
+          stay_guest_id?: string | null
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hosp_documents_guest_link_id_fkey"
+            columns: ["guest_link_id"]
+            isOneToOne: false
+            referencedRelation: "hosp_guest_links"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hosp_documents_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hosp_documents_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "hosp_reservations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hosp_documents_stay_guest_id_fkey"
+            columns: ["stay_guest_id"]
+            isOneToOne: false
+            referencedRelation: "hosp_stay_guests"
             referencedColumns: ["id"]
           },
         ]
@@ -829,6 +947,74 @@ export type Database = {
           },
         ]
       }
+      hosp_stay_guests: {
+        Row: {
+          birth_date: string | null
+          breakfast: boolean
+          created_at: string
+          document: string
+          full_name: string
+          guest_id: string | null
+          id: string
+          is_child: boolean
+          notes: string
+          org_id: string
+          phone: string
+          reservation_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          birth_date?: string | null
+          breakfast?: boolean
+          created_at?: string
+          document?: string
+          full_name: string
+          guest_id?: string | null
+          id?: string
+          is_child?: boolean
+          notes?: string
+          org_id: string
+          phone?: string
+          reservation_id: string
+        }
+        Update: {
+          birth_date?: string | null
+          breakfast?: boolean
+          created_at?: string
+          document?: string
+          full_name?: string
+          guest_id?: string | null
+          id?: string
+          is_child?: boolean
+          notes?: string
+          org_id?: string
+          phone?: string
+          reservation_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hosp_stay_guests_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
+            referencedRelation: "hosp_guests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hosp_stay_guests_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hosp_stay_guests_reservation_id_fkey"
+            columns: ["reservation_id"]
+            isOneToOne: false
+            referencedRelation: "hosp_reservations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hosp_tasks: {
         Row: {
           assignee: string
@@ -979,23 +1165,77 @@ export type Database = {
           },
         ]
       }
+      org_member_permissions: {
+        Row: {
+          area: string
+          can_create: boolean
+          can_delete: boolean
+          can_edit: boolean
+          can_view: boolean
+          org_id: string
+          updated_at: string
+          updated_by: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          area: string
+          can_create?: boolean
+          can_delete?: boolean
+          can_edit?: boolean
+          can_view?: boolean
+          org_id: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id: string
+        }
+        Update: {
+          area?: string
+          can_create?: boolean
+          can_delete?: boolean
+          can_edit?: boolean
+          can_view?: boolean
+          org_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_member_permissions_org_id_user_id_fkey"
+            columns: ["org_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "organization_members"
+            referencedColumns: ["org_id", "user_id"]
+          },
+        ]
+      }
       organization_members: {
         Row: {
+          active: boolean
           created_at: string
+          display_name: string
           org_id: string
+          phone: string
           role: Database["public"]["Enums"]["org_role"]
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          active?: boolean
           created_at?: string
+          display_name?: string
           org_id: string
+          phone?: string
           role: Database["public"]["Enums"]["org_role"]
           user_id: string
         }
         Update: {
+          active?: boolean
           created_at?: string
+          display_name?: string
           org_id?: string
+          phone?: string
           role?: Database["public"]["Enums"]["org_role"]
           user_id?: string
         }
@@ -1843,7 +2083,18 @@ export type Database = {
         }
         Returns: string
       }
+      hosp_doc_org: { Args: { _name: string }; Returns: string }
       hosp_finish_task: { Args: { _task: string }; Returns: undefined }
+      hosp_guest_link_add_document: {
+        Args: {
+          _file_name: string
+          _mime: string
+          _path: string
+          _size: number
+          _token: string
+        }
+        Returns: string
+      }
       hosp_guest_link_create: {
         Args: { _reservation: string }
         Returns: string
@@ -1854,6 +2105,7 @@ export type Database = {
         Args: { _data: Json; _token: string }
         Returns: undefined
       }
+      hosp_guest_link_target: { Args: { _token: string }; Returns: Json }
       hosp_total: { Args: { _res: string }; Returns: number }
       invite_guard: { Args: Record<PropertyKey, never>; Returns: undefined }
       invite_info: {
@@ -1875,6 +2127,10 @@ export type Database = {
         Returns: string
       }
       my_service_access: { Args: { check_env?: string }; Returns: Json }
+      org_can: {
+        Args: { _action: string; _area: string; _org: string }
+        Returns: boolean
+      }
       org_has_role: {
         Args: {
           _org: string
@@ -1976,6 +2232,20 @@ export type Database = {
       }
       set_company_logo: {
         Args: { _logo?: string; _org: string }
+        Returns: undefined
+      }
+      set_member_permissions: {
+        Args: { _org: string; _perms: Json; _user: string }
+        Returns: undefined
+      }
+      set_member_profile: {
+        Args: {
+          _active: boolean
+          _name: string
+          _org: string
+          _phone: string
+          _user: string
+        }
         Returns: undefined
       }
       set_member_role: {

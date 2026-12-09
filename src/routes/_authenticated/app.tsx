@@ -12,6 +12,7 @@ import { Pricing } from "@/components/site/Pricing";
 import { toast } from "sonner";
 import { Mark } from "@/components/site/Logo";
 import { Button } from "@/components/ui/button";
+import { SolutionSwitcher } from "@/components/SolutionSwitcher";
 import { ServiceTrialButton } from "@/components/ServiceTrialButton";
 import { assertDocumentPath, assertRevision, documentRevision, documentWriteQueue, SyncConflict } from "@/lib/document-sync";
 
@@ -273,7 +274,7 @@ function AppPage() {
             catch { toast.error("Não foi possível salvar suas alterações. Tente novamente antes de sair."); }
           })();
         }}>Minha conta</Link></Button>
-        <Button variant="glass" size="sm" asChild><Link to="/empresas">Hospedagem e empresas</Link></Button>
+        <SolutionSwitcher current="finance" tone="dark" beforeLeave={async () => { try { await flushFrame.current?.(); } catch (error) { toast.error("Não foi possível salvar suas alterações. Tente novamente antes de sair."); throw error; } }} />
         {!paid && !onTrial && (
           <Link to="/planos" className="rounded-full bg-leaf px-3 py-1 font-semibold text-accent-foreground">
             Planos
