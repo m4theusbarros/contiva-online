@@ -7,10 +7,12 @@ describe("ações do calendário", () => {
     expect(canEditReservation("manager", "checked_out")).toBe(true);
     expect(canEditReservation("operator", "checked_out")).toBe(false);
   });
-  it("exclusão só permite reservas ainda não iniciadas por dono ou gerente", () => {
-    expect(canRemoveReservation("owner", "booked")).toBe(true);
-    expect(canRemoveReservation("manager", "booked")).toBe(true);
-    for (const status of ["checked_in", "checked_out", "cancelled"]) expect(canRemoveReservation("owner", status)).toBe(false);
-    for (const role of ["operator", "finance", "viewer", null]) expect(canRemoveReservation(role, "booked")).toBe(false);
+  it("dono e gerente excluem reservas antes e depois do check-in; canceladas não", () => {
+    for (const status of ["booked", "checked_in", "checked_out"]) {
+      expect(canRemoveReservation("owner", status)).toBe(true);
+      expect(canRemoveReservation("manager", status)).toBe(true);
+      for (const role of ["operator", "finance", "viewer", null]) expect(canRemoveReservation(role, status)).toBe(false);
+    }
+    expect(canRemoveReservation("owner", "cancelled")).toBe(false);
   });
 });

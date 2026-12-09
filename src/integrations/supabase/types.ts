@@ -2170,7 +2170,7 @@ export type Database = {
       }
       hosp_guest_link_target: { Args: { _token: string }; Returns: Json }
       hosp_remove_reservation: {
-        Args: { _reservation: string }
+        Args: { _refund?: boolean; _reservation: string }
         Returns: undefined
       }
       hosp_total: { Args: { _res: string }; Returns: number }
@@ -2254,6 +2254,7 @@ export type Database = {
         Args: { _order: string; _status: string }
         Returns: undefined
       }
+      rest_remove_closed_order: { Args: { _order: string }; Returns: undefined }
       rest_save_ingredient: {
         Args: {
           _id: string

@@ -10,6 +10,10 @@ export function canEditRestaurantOrder(role: string | null | undefined, status: 
   const p = restaurantPermissions(role);
   return p.operate && (["open", "preparing"].includes(status) || (["served", "closed"].includes(status) && p.manage));
 }
+/** Only owner/manager may remove an order that was already closed. */
+export function canRemoveClosedOrder(role: string | null | undefined, status: string) {
+  return restaurantPermissions(role).manage && status === "closed";
+}
 export function orderTotal(items: { quantity: number; unit_price: number }[]) {
   return items.reduce((sum, item) => sum + Math.round(item.unit_price * 100) * item.quantity, 0) / 100;
 }

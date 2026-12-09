@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { restaurantPermissions, orderTotal, salesSummary, validWeight, weightTotal, canEditRestaurantOrder } from "./restaurant";
+import { restaurantPermissions, orderTotal, salesSummary, validWeight, weightTotal, canEditRestaurantOrder, canRemoveClosedOrder } from "./restaurant";
 describe("venda por peso", () => {
   it("calcula o total pelo preço por kg e peso líquido decimal", () => {
     expect(weightTotal(60, 0.45)).toBe(27);
@@ -50,4 +50,12 @@ describe("resumo de vendas", () => {
   const s=salesSummary([{id:"1",status:"closed",created_at:"2026-11-01",table_id:null}], [{order_id:"1",name:"A",quantity:1,unit_price:80},{order_id:"1",name:"B",quantity:1,unit_price:15},{order_id:"1",name:"C",quantity:1,unit_price:5}],"2026-11-01","2026-11-01");
   expect(s.ranking.map(r=>r.abc)).toEqual(["A","B","C"]);expect(s.ranking[0]?.share).toBe(80);
  });
+});
+describe("exclusão de pedido fechado", () => {
+  it("só dono ou gerente excluem, e apenas pedidos fechados", () => {
+    expect(canRemoveClosedOrder("owner", "closed")).toBe(true);
+    expect(canRemoveClosedOrder("manager", "closed")).toBe(true);
+    for (const role of ["operator", "finance", "viewer", null]) expect(canRemoveClosedOrder(role, "closed")).toBe(false);
+    for (const status of ["open", "preparing", "ready", "served", "cancelled"]) expect(canRemoveClosedOrder("owner", status)).toBe(false);
+  });
 });

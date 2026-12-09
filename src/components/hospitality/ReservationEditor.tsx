@@ -18,17 +18,19 @@ type Props = { reservation: Reservation; rooms: Room[]; guestName: string; org: 
 export function ReservationEditor({ reservation: r, rooms, guestName, org, role, onClose, onSaved }: Props) {
   const [form, setForm] = useState({ room_id: r.room_id, check_in: r.check_in, check_out: r.check_out, check_in_time: r.check_in_time.slice(0, 5), check_out_time: r.check_out_time.slice(0, 5), adults: r.adults, children: r.children, daily_rate: Number(r.daily_rate), discount: Number(r.discount), fees: Number(r.fees), payment_method: r.payment_method, notes: r.notes });
   const [busy, setBusy] = useState(false);
+  const started = r.status !== "booked";
+  const [refund, setRefund] = useState(started);
   const perms = useMyPerms(org);
   const editable = canEditReservation(role, r.status) && can(perms, "reservas", "edit");
   const removable = canRemoveReservation(role, r.status) && can(perms, "reservas", "delete") && can(perms, "reservas", "edit");
   const canPrice = role === "owner" || role === "manager";
   const remove = async () => {
-    if (busy || !removable || !window.confirm("Excluir esta reserva do calendário? Ela ficará cancelada no histórico. Pagamentos e documentos serão preservados; nenhum valor será estornado automaticamente.")) return;
+    if (busy || !removable || !window.confirm(`Excluir esta reserva${started ? ", mesmo depois do check-in" : ""}? Ela sairá do calendário e ficará cancelada no histórico. ${refund ? "Os pagamentos recebidos serão estornados e sairão do caixa." : "Os pagamentos recebidos continuarão no caixa."}`)) return;
     setBusy(true);
     try {
-      const result = await supabase.rpc("hosp_remove_reservation", { _reservation: r.id });
-      if (result.error) { toast.error("Não foi possível excluir. Confira seu acesso e se a reserva ainda não foi iniciada."); return; }
-      toast.success("Reserva excluída do calendário; histórico preservado."); onSaved(); onClose();
+      const result = await supabase.rpc("hosp_remove_reservation", { _reservation: r.id, _refund: refund });
+      if (result.error) { toast.error("Não foi possível excluir. Confira seu acesso e atualize a página."); return; }
+      toast.success(refund ? "Reserva excluída e pagamentos estornados." : "Reserva excluída; histórico preservado."); onSaved(); onClose();
     } catch { toast.error("Não foi possível excluir. Tente novamente."); }
     finally { setBusy(false); }
   };
@@ -70,6 +72,7 @@ export function ReservationEditor({ reservation: r, rooms, guestName, org, role,
       <label className="grid gap-1 text-sm">Taxas adicionais (R$)<Input required readOnly={!canPrice} type="number" min="0" step="0.01" value={form.fees} onChange={e => setForm({ ...form, fees: Number(e.target.value) })} /></label>
       <label className="grid gap-1 text-sm sm:col-span-2">Observações<Input maxLength={2000} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} /></label>
       <p className="font-semibold sm:col-span-2">Total da estadia: {brl(resTotal({ ...form, status: r.status }))}</p>
+      {removable && <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" checked={refund} onChange={e => setRefund(e.target.checked)} />Ao excluir, estornar os pagamentos recebidos desta reserva</label>}
       <div className="flex flex-wrap gap-2 sm:col-span-2"><Button disabled={busy || !editable} type="submit">Salvar alterações</Button><Button disabled={busy} type="button" variant="outline" onClick={onClose}>Cancelar</Button>{removable && <Button disabled={busy} type="button" variant="destructive" onClick={() => void remove()}><Trash2 size={16} />Excluir reserva</Button>}</div>
     </form>
   </DialogContent></Dialog>;

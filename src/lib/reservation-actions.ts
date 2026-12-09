@@ -4,5 +4,5 @@ export function canEditReservation(role: string | null, status: string) {
 }
 
 export function canRemoveReservation(role: string | null, status: string) {
-  return ["owner", "manager"].includes(role ?? "") && status === "booked";
+  return ["owner", "manager"].includes(role ?? "") && ["booked", "checked_in", "checked_out"].includes(status);
 }
