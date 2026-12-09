@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Suspense, useMemo, useState, type ReactNode } from "react";
 import { ManagementReport } from "@/components/ManagementReport";
-import { Pencil, Wallet, LayoutGrid, CalendarDays, Calendar, BedDouble, Users, Sparkles, Receipt, BarChart3, Link2, Building2, CircleUser, Menu as MenuIcon, X } from "lucide-react";
+import { Pencil, Wallet, LayoutGrid, CalendarDays, Calendar, BedDouble, Users, Sparkles, Receipt, BarChart3, Link2, Building2, CircleUser, Menu as MenuIcon, X, TrendingUp, Target } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,10 @@ import { CompanyLedger } from "@/components/CompanyLedger";
 import { HospitalityExtras } from "@/components/hospitality/HospitalityExtras";
 import { ServiceAccess } from "@/components/ServiceAccess";
 import { CompanyBrand, ContivaSignature } from "@/components/CompanyBrand";
+import { BusinessTrends } from "@/components/BusinessTrends";
+import { Goals, GoalsSummary, type GoalExtra } from "@/components/Goals";
+import { LodgingIndicators } from "@/components/hospitality/LodgingIndicators";
+import { LodgingReport } from "@/components/hospitality/LodgingReport";
 import { expenseSplit, lodgingKpis, maintenanceStats } from "@/lib/hosp-performance";
 import { csv, downloadText, printRows } from "@/lib/exports";
 import { brl, nights, occupancy, resBalance, resTotal, roomNumbers, effectivePayments, roomSharedChanges, roomLabel, stayValid } from "@/lib/hosp";
@@ -55,10 +59,11 @@ function useHosp(org: string) {
     queryFn: async () => {
       const t = ["hosp_rooms", "hosp_rates", "hosp_guests", "hosp_reservations", "hosp_charges", "hosp_payments", "hosp_expenses", "hosp_tasks", "hosp_payment_corrections", "biz_entries"];
       const rs = await Promise.all([db.from("organizations").select("name").eq("id", org).single(), ...t.map((x) => db.from(x).select("*").eq("org_id", org))]);
+      const role = await supabase.rpc("org_role_of", { _org: org });
       const [o, rooms, rates, guests, res, charges, pays, exps, tasks, corrections, entries] = rs;
       const failed = rs.find((result, i) => i !== 3 && result.error);
       if (failed) throw failed.error;
-      return { name: o.data.name as string, rooms: (rooms.data ?? []) as Row[], rates: (rates.data ?? []) as Row[], guests: (guests.data ?? []) as Row[], guestsHidden: !!guests.error,
+      return { name: o.data.name as string, role: (role.data ?? null) as string | null, rooms: (rooms.data ?? []) as Row[], rates: (rates.data ?? []) as Row[], guests: (guests.data ?? []) as Row[], guestsHidden: !!guests.error,
         res: (res.data ?? []) as Row[], charges: (charges.data ?? []) as Row[], pays: effectivePayments((pays.data ?? []) as Row[], corrections.data ?? []), payHistory: (pays.data ?? []) as Row[], corrections: (corrections.data ?? []) as Row[], entries: (entries.data ?? []) as Row[], exps: [...(exps.data ?? []), ...businessExpenses(entries.data ?? [])] as Row[], tasks: (tasks.data ?? []) as Row[] };
     },
   });
@@ -75,6 +80,10 @@ function Hosp() {
   if (q.error || !q.data) return <main className="space-y-4 p-6"><p className="text-destructive">Não foi possível abrir esta hospedagem. Confira se ela pertence à sua conta.</p><Button onClick={() => void q.refetch()}>Tentar novamente</Button><Button variant="outline" asChild><Link to="/empresas">Minhas empresas</Link></Button></main>;
   const d = q.data;
   const p = { d, org: orgId, reload };
+  const finance = ["owner", "manager", "finance", "viewer"].includes(d.role ?? ""), manage = d.role === "owner" || d.role === "manager";
+  const chargeBy = (id: string) => d.charges.filter((c) => c.reservation_id === id).reduce((s, c) => s + Number(c.amount), 0);
+  const events = d.res.filter((r) => r.status !== "cancelled").map((r) => ({ date: r.check_in as string, amount: resTotal(r as never, chargeBy(r.id)) }));
+  const extra: GoalExtra = (metric, from, to) => { if (!["occupancy", "adr", "revpar"].includes(metric)) return null; const k = lodgingKpis(d.res as never, d.rooms.length, from, addDays(to, 1)); return metric === "occupancy" ? Math.round(k.occupancy * 1000) / 10 : metric === "adr" ? k.adr : k.revpar; };
   return (
     <main className="business-surface">
       <Tabs value={tab} onValueChange={value => { setTab(value); setMobileOpen(false); }} className="biz-layout">
@@ -87,7 +96,7 @@ function Hosp() {
           </TabsList>
           <p className="biz-section">Financeiro</p>
           <TabsList className="biz-nav">
-            {([["financeiro", "Recebimentos", Wallet], ["painel-financeiro", "Painel financeiro", BarChart3], ["caixa", "Fluxo de caixa", Wallet], ["contas", "Contas e contatos", Receipt], ["relatorios", "Relatórios", BarChart3]] as const).map(([v, l, Icon]) => <TabsTrigger key={v} value={v}><Icon className="h-4 w-4" />{l}</TabsTrigger>)}
+            {([["financeiro", "Recebimentos", Wallet], ["painel-financeiro", "Painel financeiro", BarChart3], ["caixa", "Fluxo de caixa", Wallet], ["contas", "Contas e contatos", Receipt], ...(finance ? [["indicadores", "Indicadores", TrendingUp], ["metas", "Metas", Target]] as const : []), ["relatorios", "Relatórios", BarChart3]] as const).map(([v, l, Icon]) => <TabsTrigger key={v} value={v}><Icon className="h-4 w-4" />{l}</TabsTrigger>)}
           </TabsList>
           <p className="biz-section">Ferramentas</p>
           <TabsList className="biz-nav">
@@ -102,7 +111,7 @@ function Hosp() {
         </aside>
         <div className="biz-content">
           <header className="biz-page-heading"><p>Gestão da hospedagem</p><h1>{d.name}</h1></header>
-        <TabsContent value="painel"><DueAlerts org={orgId} service="hospitality" onAccounts={()=>setTab("contas")} /><section className="space-y-5 border-b border-border py-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">Hoje na hospedagem</h2><p className="text-sm text-muted-foreground">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p></div><Button onClick={() => setTab("reservas")}>Nova reserva</Button></div><div className="grid gap-3 sm:grid-cols-3">{[["Chegadas", d.res.filter(r => r.check_in === today() && r.status === "booked"), "reservas"], ["Saídas", d.res.filter(r => r.check_out === today() && r.status === "checked_in"), "reservas"], ["Limpeza pendente", d.tasks.filter(t => t.kind === "cleaning" && t.status !== "done"), "limpeza"]].map(([label, rows, target]) => <Button key={String(label)} variant="outline" className="h-auto justify-between p-4" onClick={() => setTab(String(target))}><span>{String(label)}</span><strong className="text-2xl">{Array.isArray(rows) ? rows.length : 0}</strong></Button>)}</div><div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => setTab("calendario")}>Calendário de ocupação</Button><Button variant="outline" onClick={() => setTab("quartos")}>Quartos</Button><Button variant="outline" onClick={() => setTab("hospedes")}>Hóspedes</Button><Button variant="outline" onClick={() => setTab("financeiro")}>Recebimentos</Button></div></section><section className="grid gap-8 border-b border-border py-6 md:grid-cols-2"><div><h2 className="mb-4 text-lg font-bold">Próximas chegadas</h2>{d.res.filter(r=>r.status==="booked" && r.check_in>=today()).sort((a,b)=>a.check_in.localeCompare(b.check_in)).slice(0,5).map(r=><div key={r.id} className="flex flex-wrap justify-between gap-2 border-b border-border py-3 text-sm"><div><p className="font-medium">{d.guests.find(g=>g.id===r.guest_id)?.full_name ?? "Hóspede"}</p><p className="text-muted-foreground">{d.rooms.find(q=>q.id===r.room_id)?.name} · {r.check_in.split("-").reverse().join("/")}</p></div><Button size="sm" variant="outline" onClick={()=>setTab("reservas")}>Ver reserva</Button></div>)}{!d.res.some(r=>r.status==="booked" && r.check_in>=today())&&<p className="text-sm text-muted-foreground">Nenhuma chegada programada.</p>}</div><div><h2 className="mb-4 text-lg font-bold">Disponibilidade agora</h2><dl className="grid grid-cols-2 gap-4">{[["Prontos para receber",d.rooms.filter(r=>r.status==="available").length],["Ocupados",d.rooms.filter(r=>r.status==="occupied").length],["Em limpeza",d.rooms.filter(r=>r.status==="cleaning").length],["Manutenção ou bloqueio",d.rooms.filter(r=>["maintenance","blocked"].includes(r.status)).length]].map(([label,value])=><div key={String(label)} className="border-l-2 border-primary pl-3"><dt className="text-sm text-muted-foreground">{label}</dt><dd className="text-2xl font-bold">{value}</dd></div>)}</dl><Button className="mt-5" variant="outline" onClick={()=>setTab("calendario")}>Abrir calendário</Button></div></section><Painel {...p} /></TabsContent>
+        <TabsContent value="painel"><DueAlerts org={orgId} service="hospitality" onAccounts={()=>setTab("contas")} />{finance && <GoalsSummary org={orgId} service="hospitality" events={events} extra={extra} onOpen={()=>setTab("metas")} />}<section className="space-y-5 border-b border-border py-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">Hoje na hospedagem</h2><p className="text-sm text-muted-foreground">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p></div><Button onClick={() => setTab("reservas")}>Nova reserva</Button></div><div className="grid gap-3 sm:grid-cols-3">{[["Chegadas", d.res.filter(r => r.check_in === today() && r.status === "booked"), "reservas"], ["Saídas", d.res.filter(r => r.check_out === today() && r.status === "checked_in"), "reservas"], ["Limpeza pendente", d.tasks.filter(t => t.kind === "cleaning" && t.status !== "done"), "limpeza"]].map(([label, rows, target]) => <Button key={String(label)} variant="outline" className="h-auto justify-between p-4" onClick={() => setTab(String(target))}><span>{String(label)}</span><strong className="text-2xl">{Array.isArray(rows) ? rows.length : 0}</strong></Button>)}</div><div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => setTab("calendario")}>Calendário de ocupação</Button><Button variant="outline" onClick={() => setTab("quartos")}>Quartos</Button><Button variant="outline" onClick={() => setTab("hospedes")}>Hóspedes</Button><Button variant="outline" onClick={() => setTab("financeiro")}>Recebimentos</Button></div></section><section className="grid gap-8 border-b border-border py-6 md:grid-cols-2"><div><h2 className="mb-4 text-lg font-bold">Próximas chegadas</h2>{d.res.filter(r=>r.status==="booked" && r.check_in>=today()).sort((a,b)=>a.check_in.localeCompare(b.check_in)).slice(0,5).map(r=><div key={r.id} className="flex flex-wrap justify-between gap-2 border-b border-border py-3 text-sm"><div><p className="font-medium">{d.guests.find(g=>g.id===r.guest_id)?.full_name ?? "Hóspede"}</p><p className="text-muted-foreground">{d.rooms.find(q=>q.id===r.room_id)?.name} · {r.check_in.split("-").reverse().join("/")}</p></div><Button size="sm" variant="outline" onClick={()=>setTab("reservas")}>Ver reserva</Button></div>)}{!d.res.some(r=>r.status==="booked" && r.check_in>=today())&&<p className="text-sm text-muted-foreground">Nenhuma chegada programada.</p>}</div><div><h2 className="mb-4 text-lg font-bold">Disponibilidade agora</h2><dl className="grid grid-cols-2 gap-4">{[["Prontos para receber",d.rooms.filter(r=>r.status==="available").length],["Ocupados",d.rooms.filter(r=>r.status==="occupied").length],["Em limpeza",d.rooms.filter(r=>r.status==="cleaning").length],["Manutenção ou bloqueio",d.rooms.filter(r=>["maintenance","blocked"].includes(r.status)).length]].map(([label,value])=><div key={String(label)} className="border-l-2 border-primary pl-3"><dt className="text-sm text-muted-foreground">{label}</dt><dd className="text-2xl font-bold">{value}</dd></div>)}</dl><Button className="mt-5" variant="outline" onClick={()=>setTab("calendario")}>Abrir calendário</Button></div></section><Painel {...p} /></TabsContent>
         <TabsContent value="reservas"><Reservas {...p} /></TabsContent>
         <TabsContent value="calendario"><Calendario {...p} /></TabsContent>
         <TabsContent value="quartos"><Quartos {...p} /></TabsContent>
@@ -112,7 +121,9 @@ function Hosp() {
         <TabsContent value="painel-financeiro"><BusinessDashboard org={orgId} service="hospitality" onCashflow={()=>setTab("caixa")} /></TabsContent>
         <TabsContent value="caixa"><BusinessCashflow org={orgId} service="hospitality" onAccounts={()=>setTab("contas")} /></TabsContent>
         <TabsContent value="contas"><CompanyLedger org={orgId} /></TabsContent>
-        <TabsContent value="relatorios"><Suspense fallback={<p className="text-sm text-muted-foreground">Carregando relatório…</p>}><ManagementReport org={orgId} service="hospitality" name={d.name} /></Suspense><Relatorios {...p} /></TabsContent>
+        <TabsContent value="relatorios">{finance && <LodgingReport org={orgId} name={d.name} res={d.res as never} rooms={d.rooms.length} events={events} extra={extra} />}<Suspense fallback={<p className="text-sm text-muted-foreground">Carregando relatório…</p>}><ManagementReport org={orgId} service="hospitality" name={d.name} /></Suspense><Relatorios {...p} /></TabsContent>
+        {finance && <TabsContent value="indicadores"><LodgingIndicators res={d.res as never} rooms={d.rooms.length} /><BusinessTrends org={orgId} service="hospitality" events={events} countLabel="Reservas" /></TabsContent>}
+        {finance && <TabsContent value="metas"><Goals org={orgId} service="hospitality" canManage={manage} events={events} extra={extra} /></TabsContent>}
         <TabsContent value="extras"><HospitalityExtras org={orgId} /></TabsContent>
         </div>
       </Tabs>

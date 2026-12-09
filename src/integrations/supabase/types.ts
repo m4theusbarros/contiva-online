@@ -243,6 +243,57 @@ export type Database = {
           },
         ]
       }
+      biz_goals: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string
+          ends_on: string
+          id: string
+          metric: string
+          name: string
+          org_id: string
+          period: string
+          starts_on: string
+          target: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string
+          ends_on: string
+          id?: string
+          metric: string
+          name: string
+          org_id: string
+          period: string
+          starts_on: string
+          target: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string
+          ends_on?: string
+          id?: string
+          metric?: string
+          name?: string
+          org_id?: string
+          period?: string
+          starts_on?: string
+          target?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "biz_goals_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hosp_charges: {
         Row: {
           amount: number
@@ -1213,6 +1264,9 @@ export type Database = {
           id: string
           notes: string
           org_id: string
+          preparing_at: string | null
+          ready_at: string | null
+          served_at: string | null
           status: string
           table_id: string | null
         }
@@ -1225,6 +1279,9 @@ export type Database = {
           id?: string
           notes?: string
           org_id: string
+          preparing_at?: string | null
+          ready_at?: string | null
+          served_at?: string | null
           status?: string
           table_id?: string | null
         }
@@ -1236,6 +1293,9 @@ export type Database = {
           id?: string
           notes?: string
           org_id?: string
+          preparing_at?: string | null
+          ready_at?: string | null
+          served_at?: string | null
           status?: string
           table_id?: string | null
         }
@@ -1382,6 +1442,39 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "rest_orders"
             referencedColumns: ["org_id", "id"]
+          },
+        ]
+      }
+      rest_settings: {
+        Row: {
+          id: string
+          late_after_minutes: number
+          operating_expense_percent: number
+          org_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          late_after_minutes?: number
+          operating_expense_percent?: number
+          org_id: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          late_after_minutes?: number
+          operating_expense_percent?: number
+          org_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rest_settings_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
           },
         ]
       }

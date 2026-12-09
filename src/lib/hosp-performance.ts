@@ -1,4 +1,4 @@
-import { nights, type Res } from "@/lib/hosp";
+import { nights, type Res } from "./hosp";
 
 const c = (n: number) => Math.round(Number(n) * 100);
 const clip = (r: { check_in: string; check_out: string }, from: string, to: string) =>
@@ -47,4 +47,22 @@ export function maintenanceStats(tasks: Task[], from: string, to: string) {
     avgHours: hours.length ? Math.round((hours.reduce((s, h) => s + h, 0) / hours.length) * 10) / 10 : null,
     byRoom,
   };
+}
+
+const mShift = (month: string, n: number) => { const d = new Date(`${month}-01T12:00:00Z`); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 7); };
+type Stay = Res & { room_id: string };
+/** Lodging KPIs per calendar month. Months before the first stay have no history; the running month already counts its booked nights. */
+export function lodgingByMonth(rs: Stay[], rooms: number, fromMonth: string, toMonth: string, today: string) {
+  const live = rs.filter(r => r.status !== "cancelled");
+  const first = live.reduce<string | null>((f, r) => f === null || r.check_in < f ? r.check_in : f, null)?.slice(0, 7) ?? null;
+  const cur = today.slice(0, 7), rows = [];
+  for (let month = fromMonth; month <= toMonth && rows.length < 120; month = mShift(month, 1))
+    rows.push({ month, known: first !== null && month >= first, partial: month === cur, future: month > cur, ...lodgingKpis(rs, rooms, `${month}-01`, `${mShift(month, 1)}-01`) });
+  return rows;
+}
+/** Same slice of two years; when either is the running year both stop at today (exclusive of tomorrow). */
+export function lodgingYearComparison(rs: Stay[], rooms: number, a: number, b: number, today: string) {
+  const cur = Number(today.slice(0, 4)), partial = a === cur || b === cur;
+  const end = (y: number) => { if (!partial) return `${y + 1}-01-01`; const d = new Date(`${y}-${today.slice(5)}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
+  return { partial, until: today.slice(5), a: lodgingKpis(rs, rooms, `${a}-01-01`, end(a)), b: lodgingKpis(rs, rooms, `${b}-01-01`, end(b)) };
 }
