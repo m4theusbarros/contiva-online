@@ -211,6 +211,13 @@
       "when": 1796776827659,
       "tag": "0029_checkins_guests_documents_breakfast_member_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796778028651,
+      "tag": "0030_admin_role_and_access_management",
+      "breakpoints": true
     }
   ]
 }

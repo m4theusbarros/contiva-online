@@ -8,3 +8,4 @@
 
 - Per-member permissions (org_member_permissions, read through org_can) only narrow the member's role: restrictive RLS on each area's tables plus perm_guard triggers on tables written by RPCs; changes go through set_member_permissions / set_member_profile, which audit. Why: default-allow keeps existing members unchanged and no client can widen access.
 - Guest documents live in the private hosp-documents bucket under <org>/<reservation>/; pre-check-in uploads go through guest-link.functions.ts, which re-checks the token and per-link limit in the database. Why: identity documents must never be public or reachable across companies.
+- Platform admins live in `user_roles` (checked by `has_role`); `/admin` only calls the `admin_*` security-definer RPCs, which grant access through `service_entitlements.permanent` and write `audit_log`. Why: admin grants never touch subscriptions and cannot be forged from the client.

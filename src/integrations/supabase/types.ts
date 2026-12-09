@@ -2004,11 +2004,58 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      admin_extend_trial: {
+        Args: { _days: number; _service: string; _user: string }
+        Returns: undefined
+      }
+      admin_history: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          action: string
+          actor_email: string
+          at: string
+          details: Json
+          target_email: string
+        }[]
+      }
+      admin_list_users: {
+        Args: { _search?: string }
+        Returns: {
+          created_at: string
+          email: string
+          id: string
+          name: string
+          services: Json
+        }[]
+      }
+      admin_set_access: {
+        Args: { _grant: boolean; _service: string; _user: string }
+        Returns: undefined
+      }
       biz_create_entry: {
         Args: {
           _amount: number
@@ -2071,6 +2118,13 @@ export type Database = {
           }
       current_invite: { Args: { _renew?: boolean }; Returns: string }
       has_access: { Args: Record<PropertyKey, never>; Returns: boolean }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       hosp_check_in: { Args: { _res: string }; Returns: undefined }
       hosp_check_out: { Args: { _res: string }; Returns: undefined }
       hosp_correct_payment: {
@@ -2270,6 +2324,7 @@ export type Database = {
       }
     }
     Enums: {
+      app_role: "admin"
       hosp_res_status: "booked" | "checked_in" | "checked_out" | "cancelled"
       hosp_room_status:
         | "available"
@@ -2409,6 +2464,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      app_role: ["admin"],
       hosp_res_status: ["booked", "checked_in", "checked_out", "cancelled"],
       hosp_room_status: [
         "available",
