@@ -122,7 +122,7 @@
 - [x] Controle de acesso financeiro e histórico idempotente de pagamentos.
 - [x] Empresas isoladas com papéis e auditoria; Hospedagem e Restaurante operacionais sem IA.
 - [x] Três escolhas públicas: Restaurante, Hospedagem e Finanças Individual/Casal.
-- [ ] Evolução Restaurante/Hospedagem (documento de 08/12): etapa 1 em andamento — precificação sugerida, desempenho e classificação de produtos, tempo de atendimento, CMV mensal, comparativos mensal/anual, histórico 12/24 meses, metas e indicadores de hospedagem (ocupação, ADR, RevPAR, previsão).
-- [ ] Etapa 2 (ordem confirmada pelo usuário): relatórios em PDF com visual profissional, seleção de período/indicadores, gráficos e relatório de metas.
+- [x] Evolução Restaurante/Hospedagem (documento de 08/12), etapa 1: precificação sugerida (margem × markup × manual, despesas operacionais, aplicar só com confirmação), desempenho e classificação de produtos com filtro de categoria, tempo de atendimento e preparo com horários automáticos, CMV mensal, comparativos mensal/anual, histórico 12/24 meses/anual/intervalo, metas mensais e anuais e indicadores de hospedagem (ocupação, ADR, RevPAR, previsão). Verificado com empresas fictícias em 1280/390; isolamento das metas conferido no banco.
+- [x] Etapa 2: relatório gerencial em PDF (capa com nome/logo, período, data, paginação, rodapé), seleção de período e indicadores, gráficos e tabelas, relatórios de metas mensais/anuais. Gerado e conferido nos dois serviços.
 - [ ] Etapa 3: aba Check-ins, cadastro individual de todos os hóspedes com documentos (armazenamento privado), controle de café da manhã por pessoa e anexos no pré-check-in.
 - [ ] Etapa 4: permissões personalizadas por integrante (ver/criar/editar/excluir por área), aplicadas também no banco, com auditoria; cadastro de integrantes com telefone e status.

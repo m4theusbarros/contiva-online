@@ -23,7 +23,7 @@ import { Goals, GoalsSummary, type GoalExtra } from "@/components/Goals";
 import { LodgingIndicators } from "@/components/hospitality/LodgingIndicators";
 import { LodgingReport } from "@/components/hospitality/LodgingReport";
 import { expenseSplit, lodgingKpis, maintenanceStats } from "@/lib/hosp-performance";
-import { csv, downloadText, printRows } from "@/lib/exports";
+import { csv, downloadText } from "@/lib/exports";
 import { brl, nights, occupancy, resBalance, resTotal, roomNumbers, effectivePayments, roomSharedChanges, roomLabel, stayValid } from "@/lib/hosp";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -496,7 +496,7 @@ function Relatorios({ d }: P) {
   const exportRows = [["Indicador", "Valor"], ["Período", `${a} a ${b}`], ["Diárias vendidas", k.nightsSold], ["Diária média", k.adr.toFixed(2)], ["Receita por quarto disponível", k.revpar.toFixed(2)], ["Despesas fixas", split.fixed.toFixed(2)], ["Despesas variáveis", split.variable.toFixed(2)], ["Manutenções abertas", mt.open + mt.inProgress], ["Manutenções concluídas", mt.done], ["Reservas", rs.length], ["Cancelamentos", rs.length-ok.length], ["Recebimentos líquidos", cash.toFixed(2)], ["Despesas", expT.toFixed(2)], ["Resultado", (cash-expT).toFixed(2)], ...byRoom.map(({rm,rev,n,occ}) => [rm.name, `Receita ${rev.toFixed(2)}; diárias ${n}; ocupação ${(occ*100).toFixed(2)}%`])];
   return <div className="space-y-4">
     <Period a={a} b={b} set={(x, y) => { setA(x); setB(y); }} />
-    <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => downloadText(csv(exportRows), "contiva-hospedagem.csv")}>Exportar relatório</Button><Button variant="outline" onClick={() => { try { printRows(`Contiva · ${d.name}`, ["Indicador", "Valor"], exportRows.slice(1)); } catch { toast.error("Permita a janela de impressão."); } }}>Imprimir / PDF</Button></div>
+    <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => downloadText(csv(exportRows), "contiva-hospedagem.csv")}>Exportar relatório</Button></div>
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
       <Stat l="A receber · reservas do período" v={brl(ok.reduce((s,r)=>s+Math.max(0,m.balance(r)),0))} /><Stat l="Reservas" v={rs.length} /><Stat l="Cancelamentos" v={`${rs.length - ok.length} (${rs.length ? Math.round(((rs.length - ok.length) / rs.length) * 100) : 0}%)`} />
       <Stat l="Ocupação" v={`${Math.round(occupancy(d.res as never, d.rooms.length, a, addDays(b, 1)) * 100)}%`} /><Stat l="Resultado financeiro" v={brl(cash - expT)} />

@@ -33,8 +33,8 @@ export function goalsReport(goals: GoalRow[], kind: "monthly" | "yearly"): Repor
     { kind: "cards", title: "Resumo das metas", items: [{ label: "Metas cadastradas", value: String(list.length) }, { label: "Atingidas", value: String(count("reached")), tone: "good" }, { label: "Em andamento", value: String(running.length) }, { label: "Não atingidas", value: String(count("missed")), tone: count("missed") ? "bad" : "neutral" }] },
     goalSection("Metas em andamento", running, "Resultado real registrado até a data de geração."),
     goalSection("Metas encerradas ou já definidas", done),
-    { kind: "table", title: "Quadro geral", head: ["Meta", "Indicador", "Período", "Meta", "Resultado", "Alcançado", "Situação"], numeric: [3, 4, 5], empty: "Nenhuma meta cadastrada.",
-      rows: list.map(g => [g.name, GOAL_METRICS[g.metric].label, `${dateBr(g.starts_on)} a ${dateBr(g.ends_on)}`, goalValue(g.metric, g.target), goalValue(g.metric, g.actual), percent(g.percent), GOAL_STATUS[g.status]]) },
+    { kind: "table", title: "Quadro geral", head: ["Meta", "Período", "Meta", "Resultado", "Alcançado", "Situação"], numeric: [2, 3, 4], empty: "Nenhuma meta cadastrada.",
+      rows: list.map(g => [`${g.name} (${GOAL_METRICS[g.metric].label})`, `${dateBr(g.starts_on)} a ${dateBr(g.ends_on)}`, goalValue(g.metric, g.target), goalValue(g.metric, g.actual), percent(g.percent), GOAL_STATUS[g.status]]) },
   ];
 }
 
