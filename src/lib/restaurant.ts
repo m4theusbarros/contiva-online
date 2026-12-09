@@ -8,7 +8,7 @@ export function restaurantPermissions(role: string | null | undefined) {
 }
 export function canEditRestaurantOrder(role: string | null | undefined, status: string) {
   const p = restaurantPermissions(role);
-  return p.operate && (["open", "preparing"].includes(status) || (status === "served" && p.manage));
+  return p.operate && (["open", "preparing"].includes(status) || (["served", "closed"].includes(status) && p.manage));
 }
 export function orderTotal(items: { quantity: number; unit_price: number }[]) {
   return items.reduce((sum, item) => sum + Math.round(item.unit_price * 100) * item.quantity, 0) / 100;

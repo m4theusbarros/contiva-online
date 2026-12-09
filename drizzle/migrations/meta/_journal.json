@@ -232,6 +232,13 @@
       "when": 1796781255292,
       "tag": "0032_restaurant_weight_sales_and_served_corrections",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796813746619,
+      "tag": "0033_closed_order_corrections_and_calendar_removal",
+      "breakpoints": true
     }
   ]
 }

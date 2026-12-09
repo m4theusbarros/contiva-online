@@ -6,6 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { brl, resTotal, roomLabel, stayValid } from "@/lib/hosp";
+import { Trash2 } from "lucide-react";
+import { canEditReservation, canRemoveReservation } from "@/lib/reservation-actions";
+import { can } from "@/lib/permissions";
+import { useMyPerms } from "@/lib/use-permissions";
 
 type Reservation = Database["public"]["Tables"]["hosp_reservations"]["Row"];
 type Room = Pick<Database["public"]["Tables"]["hosp_rooms"]["Row"], "id" | "name" | "number" | "max_guests">;
@@ -14,9 +18,22 @@ type Props = { reservation: Reservation; rooms: Room[]; guestName: string; org: 
 export function ReservationEditor({ reservation: r, rooms, guestName, org, role, onClose, onSaved }: Props) {
   const [form, setForm] = useState({ room_id: r.room_id, check_in: r.check_in, check_out: r.check_out, check_in_time: r.check_in_time.slice(0, 5), check_out_time: r.check_out_time.slice(0, 5), adults: r.adults, children: r.children, daily_rate: Number(r.daily_rate), discount: Number(r.discount), fees: Number(r.fees), payment_method: r.payment_method, notes: r.notes });
   const [busy, setBusy] = useState(false);
+  const perms = useMyPerms(org);
+  const editable = canEditReservation(role, r.status) && can(perms, "reservas", "edit");
+  const removable = canRemoveReservation(role, r.status) && can(perms, "reservas", "delete") && can(perms, "reservas", "edit");
   const canPrice = role === "owner" || role === "manager";
+  const remove = async () => {
+    if (busy || !removable || !window.confirm("Excluir esta reserva do calendário? Ela ficará cancelada no histórico. Pagamentos e documentos serão preservados; nenhum valor será estornado automaticamente.")) return;
+    setBusy(true);
+    try {
+      const result = await supabase.rpc("hosp_remove_reservation", { _reservation: r.id });
+      if (result.error) { toast.error("Não foi possível excluir. Confira seu acesso e se a reserva ainda não foi iniciada."); return; }
+      toast.success("Reserva excluída do calendário; histórico preservado."); onSaved(); onClose();
+    } catch { toast.error("Não foi possível excluir. Tente novamente."); }
+    finally { setBusy(false); }
+  };
   const save = async () => {
-    if (busy) return;
+    if (busy || !editable) return;
     const room = rooms.find(x => x.id === form.room_id);
     if (!stayValid(form)) { toast.error("A saída deve ser depois da entrada, incluindo os horários."); return; }
     if (!Number.isInteger(form.adults) || form.adults < 1 || !Number.isInteger(form.children) || form.children < 0 || !room || form.adults + form.children > room.max_guests) { toast.error("Confira a quantidade de hóspedes e a capacidade do quarto."); return; }
@@ -40,7 +57,7 @@ export function ReservationEditor({ reservation: r, rooms, guestName, org, role,
   };
   return <Dialog open onOpenChange={open => { if (!open && !busy) onClose(); }}><DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl"><DialogHeader><DialogTitle>Editar reserva</DialogTitle><DialogDescription>{guestName}</DialogDescription></DialogHeader>
     <form className="grid gap-3 sm:grid-cols-2" onSubmit={e => { e.preventDefault(); void save(); }}>
-      <label className="grid gap-1 text-sm">Quarto<select aria-label="Quarto da reserva" className="h-10 min-w-0 rounded-md border border-input bg-background px-3" disabled={r.status === "checked_in"} value={form.room_id} onChange={e => setForm({ ...form, room_id: e.target.value })}>{rooms.map(room => <option key={room.id} value={room.id}>{roomLabel(room)}</option>)}</select></label>
+      <label className="grid gap-1 text-sm">Quarto<select aria-label="Quarto da reserva" className="h-10 min-w-0 rounded-md border border-input bg-background px-3" disabled={r.status !== "booked"} value={form.room_id} onChange={e => setForm({ ...form, room_id: e.target.value })}>{rooms.map(room => <option key={room.id} value={room.id}>{roomLabel(room)}</option>)}</select></label>
       <label className="grid gap-1 text-sm">Forma de pagamento<Input maxLength={100} value={form.payment_method} onChange={e => setForm({ ...form, payment_method: e.target.value })} /></label>
       <label className="grid gap-1 text-sm">Entrada<Input required type="date" value={form.check_in} onChange={e => setForm({ ...form, check_in: e.target.value })} /></label>
       <label className="grid gap-1 text-sm">Saída<Input required type="date" value={form.check_out} onChange={e => setForm({ ...form, check_out: e.target.value })} /></label>
@@ -53,7 +70,7 @@ export function ReservationEditor({ reservation: r, rooms, guestName, org, role,
       <label className="grid gap-1 text-sm">Taxas adicionais (R$)<Input required readOnly={!canPrice} type="number" min="0" step="0.01" value={form.fees} onChange={e => setForm({ ...form, fees: Number(e.target.value) })} /></label>
       <label className="grid gap-1 text-sm sm:col-span-2">Observações<Input maxLength={2000} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} /></label>
       <p className="font-semibold sm:col-span-2">Total da estadia: {brl(resTotal({ ...form, status: r.status }))}</p>
-      <div className="flex flex-wrap gap-2 sm:col-span-2"><Button disabled={busy} type="submit">Salvar alterações</Button><Button disabled={busy} type="button" variant="outline" onClick={onClose}>Cancelar</Button></div>
+      <div className="flex flex-wrap gap-2 sm:col-span-2"><Button disabled={busy || !editable} type="submit">Salvar alterações</Button><Button disabled={busy} type="button" variant="outline" onClick={onClose}>Cancelar</Button>{removable && <Button disabled={busy} type="button" variant="destructive" onClick={() => void remove()}><Trash2 size={16} />Excluir reserva</Button>}</div>
     </form>
   </DialogContent></Dialog>;
 }

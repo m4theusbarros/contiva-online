@@ -19,8 +19,13 @@ describe("permissões do Restaurante", () => {
     expect(canEditRestaurantOrder("manager", "served")).toBe(true);
     for (const role of ["operator", "finance", "viewer", null]) expect(canEditRestaurantOrder(role, "served")).toBe(false);
   });
-  it("pedidos fechados e cancelados não permitem editar", () => {
-    for (const status of ["closed", "cancelled"]) expect(canEditRestaurantOrder("owner", status)).toBe(false);
+  it("dono e gerente corrigem pedidos fechados, sem liberar outros perfis", () => {
+    expect(canEditRestaurantOrder("owner", "closed")).toBe(true);
+    expect(canEditRestaurantOrder("manager", "closed")).toBe(true);
+    for (const role of ["operator", "finance", "viewer", null]) expect(canEditRestaurantOrder(role, "closed")).toBe(false);
+  });
+  it("pedidos cancelados não permitem editar", () => {
+    expect(canEditRestaurantOrder("owner", "cancelled")).toBe(false);
   });
   it("dono e gerente gerenciam cardápio, mesas e pedidos", () => {
     for (const role of ["owner", "manager"]) expect(restaurantPermissions(role)).toEqual({ manage: true, operate: true, close: true });

@@ -2169,6 +2169,10 @@ export type Database = {
         Returns: undefined
       }
       hosp_guest_link_target: { Args: { _token: string }; Returns: Json }
+      hosp_remove_reservation: {
+        Args: { _reservation: string }
+        Returns: undefined
+      }
       hosp_total: { Args: { _res: string }; Returns: number }
       invite_guard: { Args: Record<PropertyKey, never>; Returns: undefined }
       invite_info: {
