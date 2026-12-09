@@ -133,7 +133,8 @@ function StayPanel({ org, r, guests, docs, link, staff, perms, refresh }: PanelP
     if (row.error) { await supabase.storage.from("hosp-documents").remove([path]); return errText(row.error); }
     return null;
   }, "Documento anexado."); };
-  const view = async (d: Doc) => { const w = window.open("about:blank", "_blank"); const signed = await supabase.storage.from("hosp-documents").createSignedUrl(d.path, 120); if (signed.error || !signed.data?.signedUrl) { w?.close(); toast.error("Não foi possível abrir o documento."); return; } if (w) { w.opener = null; w.location.href = signed.data.signedUrl; } else window.location.assign(signed.data.signedUrl); };
+  // Baixa com a sessão atual (a permissão é conferida a cada abertura) em vez de gerar um link temporário que continuaria valendo após a remoção do integrante.
+  const view = async (d: Doc) => { const w = window.open("about:blank", "_blank"); const file = await supabase.storage.from("hosp-documents").download(d.path); if (file.error || !file.data) { w?.close(); toast.error("Não foi possível abrir o documento."); return; } const url = URL.createObjectURL(new Blob([file.data], { type: d.mime })); window.setTimeout(() => URL.revokeObjectURL(url), 60_000); if (w) { w.opener = null; w.location.href = url; } else window.location.assign(url); };
   const removeDoc = (d: Doc) => { if (!confirm(`Excluir o documento "${d.file_name}"?`)) return; void wrap(async () => {
     const gone = await supabase.from("hosp_documents").delete().eq("id", d.id).eq("org_id", org).select("id");
     if (gone.error || !gone.data?.length) return errText(gone.error);
