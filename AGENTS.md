@@ -62,4 +62,3 @@ use the editor.
 - Entitlements use service_entitlements, not profile trial dates. Why: independent clocks.
 - manage_company audits owner archive and owner/manager rename; archive preserves rows and revokes operation. Why: safe removal.
 - Inventory RPCs lock organizations; rest_sync_item_stock deducts on confirmation from a stock_basis snapshot by net deltas; closing costs those moves. Why: idempotent, history-safe.
-- Household membership shown in the finance app comes from the `households.owner_id`/`partner_id` columns: the bridge overlays them on every snapshot and revision (`withHouseMembers`), never trusting the JSON's ownerId/partnerId. Why: a join only updates the columns, so the JSON alone left both people "alone".
