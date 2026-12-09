@@ -32,3 +32,8 @@ export function documentWriteQueue() {
     return result;
   };
 }
+/** Household membership comes from the database columns, never from the editable JSON document. */
+export function withHouseMembers(data: unknown, ownerId: string, partnerId: string | null): unknown {
+  if (!data || typeof data !== "object" || Array.isArray(data) || Object.keys(data).length === 0) return data;
+  return { ...data, ownerId, partnerId: partnerId ?? "" };
+}

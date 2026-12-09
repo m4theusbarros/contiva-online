@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertDocumentPath, assertRevision, documentRevision, documentWriteQueue } from "./document-sync";
+import { assertDocumentPath, assertRevision, documentRevision, documentWriteQueue, withHouseMembers } from "./document-sync";
 
 describe("salvamento com revisão", () => {
   it("recusa acessar dados pessoais de outra conta", () => {
@@ -28,5 +28,13 @@ describe("salvamento com revisão", () => {
     const queue = documentWriteQueue();
     await expect(queue("p", async () => { throw new Error("network"); })).rejects.toThrow();
     await expect(queue("p", async () => 2)).resolves.toBe(2);
+  });
+  it("a casa mostra o parceiro registrado no banco mesmo quando o documento ainda diz que está sozinho", () => {
+    expect(withHouseMembers({ ownerId: "a", partnerId: "", metas: [] }, "a", "b")).toEqual({ ownerId: "a", partnerId: "b", metas: [] });
+  });
+  it("casa sem parceiro continua sozinha e documento vazio não é alterado", () => {
+    expect(withHouseMembers({ ownerId: "a", partnerId: "x" }, "a", null)).toEqual({ ownerId: "a", partnerId: "" });
+    expect(withHouseMembers(null, "a", "b")).toBeNull();
+    expect(withHouseMembers({}, "a", "b")).toEqual({});
   });
 });

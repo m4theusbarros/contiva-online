@@ -14,7 +14,7 @@ import { Mark } from "@/components/site/Logo";
 import { Button } from "@/components/ui/button";
 import { SolutionSwitcher } from "@/components/SolutionSwitcher";
 import { ServiceTrialButton } from "@/components/ServiceTrialButton";
-import { assertDocumentPath, assertRevision, documentRevision, documentWriteQueue, SyncConflict } from "@/lib/document-sync";
+import { assertDocumentPath, assertRevision, documentRevision, documentWriteQueue, SyncConflict, withHouseMembers } from "@/lib/document-sync";
 
 export const Route = createFileRoute("/_authenticated/app")({
   staticData: { sitemap: false },
@@ -90,7 +90,7 @@ function AppPage() {
     if (!authorized) return;
     const HOUSE = "casal/main";
     const PRIV = `data/users/${uid}/dados`;
-    const st = { householdId: null as string | null, invite: null as string | null, last: {} as Record<string, string> };
+    const st = { householdId: null as string | null, invite: null as string | null, members: null as { owner: string; partner: string | null } | null, last: {} as Record<string, string> };
     let alive = true;
     const enqueue = documentWriteQueue();
 
@@ -100,7 +100,7 @@ function AppPage() {
     async function loadHouse() {
       const { data, error } = await supabase
         .from("households")
-        .select("id, data, invite_code")
+        .select("id, data, invite_code, owner_id, partner_id")
         .or(`owner_id.eq.${uid},partner_id.eq.${uid}`)
         .order("created_at", { ascending: true })
         .limit(1)
@@ -108,12 +108,14 @@ function AppPage() {
       if (error) throw error;
       st.householdId = data?.id ?? null;
       st.invite = data?.invite_code ?? null;
-      return data;
+      st.members = data ? { owner: data.owner_id, partner: data.partner_id } : null;
+      // Quem divide a casa vem das colunas do banco; o documento só guarda os lançamentos.
+      return data ? { raw: data.data, data: withHouseMembers(data.data, data.owner_id, data.partner_id) } : null;
     }
     async function loadPriv() {
       const { data, error } = await supabase.from("user_data").select("data").eq("user_id", uid).maybeSingle();
       if (error) throw error;
-      return data;
+      return data ? { raw: data.data, data: data.data as unknown } : null;
     }
     async function pushSnap(path: string, force = false) {
       try {
@@ -141,7 +143,7 @@ function AppPage() {
             .from("households")
             .update({ data: json, updated_at: new Date().toISOString() })
             .eq("id", st.householdId)
-            .eq("data", JSON.stringify(current?.data))
+            .eq("data", JSON.stringify(current?.raw))
             .select("id");
           if (error) throw error;
           if (!written?.length) throw new SyncConflict();
@@ -154,12 +156,13 @@ function AppPage() {
           if (error) { if (error.code === "23505") throw new SyncConflict(); throw error; }
           st.householdId = row.id;
           st.invite = row.invite_code;
+          st.members = { owner: uid, partner: null };
         }
       } else if (path === PRIV) {
         if (current) {
           const { data: written, error } = await supabase.from("user_data")
             .update({ data: json, updated_at: new Date().toISOString() })
-            .eq("user_id", uid).eq("data", JSON.stringify(current.data)).select("user_id");
+            .eq("user_id", uid).eq("data", JSON.stringify(current.raw)).select("user_id");
           if (error) throw error;
           if (!written?.length) throw new SyncConflict();
         } else {
@@ -170,7 +173,8 @@ function AppPage() {
         throw new Error("invalid_argument");
       }
       st.last[path] = stableJson(data);
-      return { revision: documentRevision(data) };
+      const stored = path === HOUSE && st.members ? withHouseMembers(data, st.members.owner, st.members.partner) : data;
+      return { revision: documentRevision(stored) };
     }
 
     async function handle(op: string, args: Record<string, unknown>) {

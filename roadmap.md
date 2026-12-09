@@ -1,4 +1,5 @@
 # Contiva roadmap
+- [x] Casal: quem divide a casa vem do banco (não do documento); convite reaberto por quem já entrou mostra "Vocês já dividem a casa".
 - [x] Página de administração (/admin, só m4theusbarros@gmail.com): lista e busca de pessoas, situação por serviço, liberar/retirar, liberar tudo, estender teste, histórico.
 - [x] Remover identificações do proprietário (nome, CPF, CNPJ 69.599.277/0001-89) de todas as páginas, Termos, Privacidade, Reembolso, checkout, metadados e rodapé; usar "Contiva"/"operação Contiva"; rodapé "© 2026 Contiva. Todos os direitos reservados."; preservar contato@contiva.online, links, preços e visual.
 - [x] Menu superior em todos os serviços conforme a imagem enviada (image-6.png), com seletor de soluções (Finanças, Hospedagem, Restaurante) para trocar por ali.

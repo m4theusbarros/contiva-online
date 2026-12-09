@@ -36,19 +36,21 @@ function InvitePage() {
   const { session, ready } = useSession();
   const navigate = useNavigate();
   const [owner, setOwner] = useState<string | null>(null);
-  const [state, setState] = useState<"idle" | "loading" | "invalid" | "full">("idle");
+  const [state, setState] = useState<"idle" | "loading" | "invalid" | "full" | "member">("idle");
   const [busy, setBusy] = useState(false);
   const here = `/convite/${code}`;
 
   useEffect(() => {
     if (!session) return;
     setState("loading");
-    supabase.rpc("invite_info", { _code: code }).then(({ data, error }) => {
+    // Quem já divide uma casa não deve ver "convite inválido" ou "casa completa" ao reabrir o link.
+    const alreadyShared = async () => ((await supabase.from("households").select("id").not("partner_id", "is", null).limit(1)).data?.length ?? 0) > 0;
+    supabase.rpc("invite_info", { _code: code }).then(async ({ data, error }) => {
       const row = data?.[0];
       if (error?.message.includes("too_many_attempts")) { toast.error("Muitas tentativas. Aguarde uma hora e tente de novo."); return setState("invalid"); }
-      if (error || !row) return setState("invalid");
+      if (error || !row) return setState((await alreadyShared()) ? "member" : "invalid");
       setOwner(row.owner_name);
-      setState(row.has_partner ? "full" : "idle");
+      setState(!row.has_partner ? "idle" : (await alreadyShared()) ? "member" : "full");
     });
   }, [session, code]);
 
@@ -88,6 +90,12 @@ function InvitePage() {
           <>
             <h1 className="mt-6 text-2xl font-bold">Convite inválido</h1>
             <p className="mt-2 text-muted-foreground">{ERRORS.invalid_code} Peça um novo link para quem convidou você.</p>
+          </>
+        ) : state === "member" ? (
+          <>
+            <h1 className="mt-6 text-2xl font-bold">Vocês já dividem a casa</h1>
+            <p className="mt-2 text-muted-foreground">Você já faz parte de uma casa compartilhada. É só abrir Finanças para ver as contas juntos.</p>
+            <Button asChild className="mt-6"><Link to="/app">Abrir Finanças</Link></Button>
           </>
         ) : state === "full" ? (
           <>
