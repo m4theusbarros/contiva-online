@@ -62,3 +62,4 @@ use the editor.
 - Entitlements use service_entitlements, not profile trial dates. Why: independent clocks.
 - manage_company audits owner archive and owner/manager rename; archive preserves rows and revokes operation. Why: safe removal.
 - Inventory RPCs lock organizations; rest_sync_item_stock deducts on confirmation from a stock_basis snapshot by net deltas; closing costs those moves. Why: idempotent, history-safe.
+

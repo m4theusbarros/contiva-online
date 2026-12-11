@@ -2220,6 +2220,7 @@ export type Database = {
         Args: { _env?: string; _org: string }
         Returns: string
       }
+      org_trial_ends_at: { Args: { _org: string }; Returns: string }
       record_terms_acceptance: {
         Args: { _accepted: boolean; _service: string; _version: string }
         Returns: undefined

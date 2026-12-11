@@ -5,3 +5,5 @@
 - Management PDFs are built in the browser by ReportBuilder from report-content.ts sections and report-pdf.ts (jsPDF, loaded on click); service-specific sections come from RestaurantReport / LodgingReport. Why: reports must show the same numbers as the dashboards and never leave the browser.
 
 - Restaurant and Hospitality share ServiceTopbar (page title, shortcuts, primary action) and SolutionSwitcher, which links Finance to /app and the business services to /empresas with tipo; Finance flushes its data before leaving. Why: one way to move between solutions while each destination keeps checking its own access.
+
+- TrialNotice shares the local useTrialDays clock across service screens; business trial deadlines come only from org_trial_ends_at for active members, and access remains enforced by existing database predicates. Why: show owner-funded deadlines without exposing owner records or bypassing paid/permanent access.

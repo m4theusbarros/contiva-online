@@ -135,3 +135,5 @@
 - [x] Etapa 3 (verificada com hospedagem fictícia em 1280/390): aba Check-ins, cadastro individual de todos os hóspedes com documentos (armazenamento privado), controle de café da manhã por pessoa e anexos no pré-check-in.
 - [x] Etapa 4 (limitam o perfil; bloqueios conferidos no banco): permissões personalizadas por integrante (ver/criar/editar/excluir por área), aplicadas também no banco, com auditoria; cadastro de integrantes com telefone e status.
 - [x] Exclusão de pedido fechado (Restaurante) e de reserva após check-in/finalizada (Hospedagem), só dono/gerente, com estorno opcional dos pagamentos e registro no histórico. Regras conferidas no banco com dados fictícios desfeitos; telas não clicadas.
+
+- [x] Solicitação 11/12: dias restantes nos três serviços e Minha conta; mensal/anual e bloqueio ao vencer. Verificado nas telas com conta fictícia, Restaurante em 390 px sem overflow e 26 testes passando; empresas fictícias arquivadas, sem publicar.

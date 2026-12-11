@@ -82,6 +82,6 @@ export const yearlySavingsPct = (p: Pick<Plan, "monthly" | "yearly">) =>
 export function trialDaysLeft(trialEndsAt: string | Date, now: Date = new Date()): number {
   const end = new Date(trialEndsAt).getTime();
   const diff = end - now.getTime();
-  if (diff <= 0) return 0;
+  if (!Number.isFinite(diff) || diff <= 0) return 0;
   return Math.ceil(diff / 86_400_000);
 }

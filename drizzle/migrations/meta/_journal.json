@@ -246,6 +246,13 @@
       "when": 1796814593270,
       "tag": "0034_remove_closed_orders_and_started_reservations",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797027286233,
+      "tag": "0035_organization_trial_deadline",
+      "breakpoints": true
     }
   ]
 }

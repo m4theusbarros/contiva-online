@@ -27,6 +27,20 @@ describe("planos Contiva", () => {
     expect(trialDaysLeft(new Date(now.getTime() + 1000), now)).toBe(1);
     expect(trialDaysLeft(new Date(now.getTime() - 1000), now)).toBe(0);
   });
+  it("o prazo termina exatamente na data de vencimento", () => {
+    const end = new Date("2026-12-18T22:13:00Z");
+    expect(trialDaysLeft(end, new Date("2026-12-18T22:12:59Z"))).toBe(1);
+    expect(trialDaysLeft(end, end)).toBe(0);
+  });
+  it("atualiza sete, dois e um dias restantes sem reiniciar o teste", () => {
+    const end = "2026-12-18T22:13:00Z";
+    expect(trialDaysLeft(end, new Date("2026-12-11T22:13:00Z"))).toBe(7);
+    expect(trialDaysLeft(end, new Date("2026-12-16T22:13:00Z"))).toBe(2);
+    expect(trialDaysLeft(end, new Date("2026-12-17T22:13:00Z"))).toBe(1);
+  });
+  it("não exibe prazo inválido como dias disponíveis", () => {
+    expect(trialDaysLeft("invalid")).toBe(0);
+  });
 });
 
 describe("preços e desconto anual (2 meses grátis)", () => {

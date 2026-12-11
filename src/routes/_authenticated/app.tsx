@@ -5,7 +5,8 @@ import { useEffect, useRef } from "react";
 import type { Json } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
 import { stableJson } from "@/lib/stable-json";
-import { trialDaysLeft } from "@/lib/plans";
+import { useTrialDays } from "@/lib/use-trial-days";
+import { TrialNotice } from "@/components/TrialNotice";
 import { getPaddleEnvironment } from "@/lib/paddle";
 import { customerPortal } from "@/utils/payments.functions";
 import { Pricing } from "@/components/site/Pricing";
@@ -77,8 +78,9 @@ function AppPage() {
     }
   }
   const paid = access.data === "paid";
-  const expired = access.data === "expired";
-  const authorized = access.data === "paid" || access.data === "trial";
+  const days = useTrialDays(entitlement.data?.trial_ends_at);
+  const expired = access.data === "expired" || (access.data === "trial" && days === 0);
+  const authorized = access.data === "paid" || (access.data === "trial" && !expired);
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("assinatura") === "ok") {
@@ -262,7 +264,6 @@ function AppPage() {
     };
   }, [uid, navigate, queryClient, authorized]);
 
-  const days = entitlement.data?.trial_ends_at ? trialDaysLeft(entitlement.data.trial_ends_at) : null;
   const onTrial = access.data === "trial";
 
   return (
@@ -290,25 +291,14 @@ function AppPage() {
             Minha assinatura
           </Button>
         )}
-        {!paid && onTrial && days !== null && (
-          <p className="truncate">
-            {days > 0 ? (
-              <>Teste grátis: <b>{days} {days === 1 ? "dia restante" : "dias restantes"}</b></>
-            ) : (
-              <b>Seu teste grátis terminou</b>
-            )}
-            <Link to="/planos" className="ml-3 rounded-full bg-leaf px-3 py-1 font-semibold text-accent-foreground">
-              Ver planos
-            </Link>
-          </p>
-        )}
       </div>
+      {!paid && onTrial && !expired && <TrialNotice endsAt={entitlement.data?.trial_ends_at ?? null} service="finance" />}
       {expired ? (
         <div className="flex-1 overflow-auto grid-paper px-5 py-14">
           <div className="mx-auto max-w-2xl text-center">
             <h1 className="text-3xl font-bold md:text-4xl">{entitlement.data ? "Seu teste grátis terminou" : "Conheça Finanças"}</h1>
             <p className="mt-3 text-muted-foreground">
-              Seus dados estão guardados. Escolha um plano para continuar usando a Contiva.
+              Seus dados estão guardados. Escolha um plano mensal ou anual para continuar usando a Contiva.
             </p>
             {!entitlement.isPending && !entitlement.error && !entitlement.data && <div className="mt-5"><ServiceTrialButton service="finance" /></div>}
           </div>
