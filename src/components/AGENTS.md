@@ -8,4 +8,4 @@
 
 - TrialNotice shares the local useTrialDays clock across service screens; business trial deadlines come only from org_trial_ends_at for active members, and access remains enforced by existing database predicates. Why: show owner-funded deadlines without exposing owner records or bypassing paid/permanent access.
 
-- HomeExperience is lazy-loaded only on the public home page behind ClientOnly; demand-rendered 3D has no remote assets and keeps accessible solution links outside Canvas. Why: preserve SSR, service performance and navigation without WebGL.
+- HomeExperience stays lazy behind ClientOnly on the public home only; CSS perspective previews mirror service dashboard labels with explicitly illustrative data, pointer-only motion and reduced-motion support, without importing authenticated screens. Why: preserve privacy, SSR and service performance.
