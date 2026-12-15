@@ -7,3 +7,5 @@
 - Restaurant and Hospitality share ServiceTopbar (page title, shortcuts, primary action) and SolutionSwitcher, which links Finance to /app and the business services to /empresas with tipo; Finance flushes its data before leaving. Why: one way to move between solutions while each destination keeps checking its own access.
 
 - TrialNotice shares the local useTrialDays clock across service screens; business trial deadlines come only from org_trial_ends_at for active members, and access remains enforced by existing database predicates. Why: show owner-funded deadlines without exposing owner records or bypassing paid/permanent access.
+
+- HomeExperience is lazy-loaded only on the public home page behind ClientOnly; demand-rendered 3D has no remote assets and keeps accessible solution links outside Canvas. Why: preserve SSR, service performance and navigation without WebGL.
