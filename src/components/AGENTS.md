@@ -9,3 +9,5 @@
 - TrialNotice shares the local useTrialDays clock across service screens; business trial deadlines come only from org_trial_ends_at for active members, and access remains enforced by existing database predicates. Why: show owner-funded deadlines without exposing owner records or bypassing paid/permanent access.
 
 - HomeExperience stays lazy behind ClientOnly on the public home only; CSS perspective previews mirror service dashboard labels with explicitly illustrative data, pointer-only motion and reduced-motion support, without importing authenticated screens. Why: preserve privacy, SSR and service performance.
+
+- PlanChoices uses one billing selector across the three service cards, keeping subscription guards and checkout calls unchanged; expanded resource lists stay available through native details and mouse-only CSS tilt respects reduced motion and coarse pointers. Why: simplify comparison without altering purchase or access rules.

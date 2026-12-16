@@ -21,12 +21,12 @@ export const Route = createFileRoute("/planos")({
 
 function PlanosPage() {
   return (
-    <div className="min-h-screen">
+    <div className="site-surface min-h-screen">
       <SiteHeader />
       <main className="mx-auto max-w-7xl px-5 py-8 sm:py-12">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-sm font-semibold uppercase tracking-widest text-primary">Planos</p>
-          <h1 className="mt-3 text-4xl font-bold md:text-5xl">Planos Contiva</h1>
+          <h1 className="mt-3 text-4xl font-bold md:text-5xl">O plano certo para a sua rotina.</h1>
           <p className="mt-4 text-muted-foreground">
             Restaurante, Hospedagem ou Finanças: escolha o serviço que combina com você. Todos com {TRIAL_DAYS} dias grátis.
           </p>

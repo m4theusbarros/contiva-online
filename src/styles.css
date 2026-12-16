@@ -481,3 +481,13 @@ button.biz-metric:hover { border-color: color-mix(in oklab, var(--primary) 32%, 
 @media (prefers-reduced-motion: reduce) {
   .home-dashboard-plane, .home-product-chip { transition: none; }
 }
+
+
+/* Public pricing cards: subtle pointer-driven perspective, never operational screens. */
+.plan-interactive-card { --plan-x: 0; --plan-y: 0; position: relative; transform: perspective(1400px) rotateX(calc(var(--plan-y) * -2deg)) rotateY(calc(var(--plan-x) * 3deg)); transition: transform 220ms ease-out, box-shadow 220ms ease-out; }
+@media (hover: hover) and (pointer: fine) {
+  .plan-interactive-card:hover { z-index: 1; box-shadow: var(--shadow-lift); }
+}
+@media (prefers-reduced-motion: reduce), (pointer: coarse) {
+  .plan-interactive-card { transform: none; transition: none; }
+}

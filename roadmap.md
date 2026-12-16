@@ -137,3 +137,7 @@
 - [x] Exclusão de pedido fechado (Restaurante) e de reserva após check-in/finalizada (Hospedagem), só dono/gerente, com estorno opcional dos pagamentos e registro no histórico. Regras conferidas no banco com dados fictícios desfeitos; telas não clicadas.
 
 - [x] Solicitação 11/12: dias restantes nos três serviços e Minha conta; mensal/anual e bloqueio ao vencer. Verificado nas telas com conta fictícia, Restaurante em 390 px sem overflow e 26 testes passando; empresas fictícias arquivadas, sem publicar.
+
+## Planos intuitivos — 16/12
+- [x] Simplificar comparação dos três serviços, seletor único e recursos expansíveis, sem alterar cobrança.
+- [ ] Adicionar movimento 3D discreto aos cartões e conferir no navegador e em largura de celular.
