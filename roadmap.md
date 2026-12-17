@@ -140,4 +140,4 @@
 
 ## Planos intuitivos — 16/12
 - [x] Simplificar comparação dos três serviços, seletor único e recursos expansíveis, sem alterar cobrança.
-- [ ] Adicionar movimento 3D discreto aos cartões e conferir no navegador e em largura de celular.
+- [x] Movimento 3D discreto; mensal/anual, Casal, recursos, links, movimento reduzido e largura de celular conferidos. Pagamento real não executado; cobrança preservada.
