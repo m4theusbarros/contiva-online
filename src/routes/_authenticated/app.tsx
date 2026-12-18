@@ -1,3 +1,5 @@
+import { profileOptions, signOutAccount } from "@/lib/account-profile";
+import { AccountIdentity } from "@/components/AccountIdentity";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -45,14 +47,7 @@ function AppPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const profile = useQuery({
-    queryKey: ["profile", uid],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("profiles").select("name, plan, trial_ends_at").eq("id", uid).maybeSingle();
-      if (error) throw error;
-      return data;
-    },
-  });
+  const profile = useQuery(profileOptions(uid));
 
   const access = useQuery({
     queryKey: ["access", uid],
@@ -215,9 +210,7 @@ function AppPage() {
     flushFrame.current = flushBeforeLeave;
     async function signOut() {
       await flushBeforeLeave();
-      await queryClient.cancelQueries();
-      queryClient.clear();
-      await supabase.auth.signOut();
+      await signOutAccount(queryClient);
       navigate({ to: "/auth", replace: true });
     }
     async function leave(to: string | undefined) {
@@ -278,7 +271,7 @@ function AppPage() {
             try { await flushFrame.current?.(); await navigate({ to: "/conta" }); }
             catch { toast.error("Não foi possível salvar suas alterações. Tente novamente antes de sair."); }
           })();
-        }}>Minha conta</Link></Button>
+        }}><AccountIdentity compact />{profile.data?.name || "Minha conta"}</Link></Button>
         <SolutionSwitcher current="finance" tone="dark" beforeLeave={async () => { try { await flushFrame.current?.(); } catch (error) { toast.error("Não foi possível salvar suas alterações. Tente novamente antes de sair."); throw error; } }} />
         {!paid && !onTrial && (
           <Link to="/planos" className="rounded-full bg-leaf px-3 py-1 font-semibold text-accent-foreground">

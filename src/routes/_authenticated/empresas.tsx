@@ -12,6 +12,8 @@ import { Pencil, Trash2 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { getPaddleEnvironment } from "@/lib/paddle";
 import { ServiceTrialButton } from "@/components/ServiceTrialButton";
+import { AccountNavigation } from "@/components/AccountNavigation";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const KINDS = COMPANY_SERVICES;
 type Kind = keyof typeof KINDS;
@@ -85,12 +87,8 @@ function Empresas() {
   });
 
   return (
-    <main className="mx-auto max-w-3xl p-6 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">{tipo ? KINDS[tipo] : "Minhas empresas"}</h1>
-        <div className="flex gap-3"><Button variant="outline" asChild><Link to="/auth">Trocar serviço</Link></Button><Button variant="outline" asChild><Link to="/conta">Minha conta</Link></Button></div>
-      </div>
-      <section className="space-y-3 border-y py-4">
+    <main className="account-surface min-h-screen bg-background p-3 sm:p-6 lg:p-10"><div className="mx-auto grid max-w-7xl overflow-hidden rounded-2xl border border-border bg-card shadow-soft lg:min-h-[780px] lg:grid-cols-[220px_minmax(0,1fr)]"><AccountNavigation current={tipo ?? "companies"} /><div className="min-w-0"><header className="flex items-center justify-between gap-4 border-b border-border px-5 py-5 sm:px-8"><div><p className="mb-1 text-xs font-medium text-muted-foreground">Seu espaço Contiva</p><h1 className="text-2xl font-semibold">{tipo ? KINDS[tipo] : "Minhas empresas"}</h1></div><ThemeToggle /></header><div className="space-y-6 p-5 sm:p-8">
+      <section className="space-y-4 rounded-xl border border-border bg-muted/30 p-5">
         <h2 className="font-semibold">Nova empresa</h2>
         <form className="flex flex-col gap-3 sm:flex-row" onSubmit={(e) => { e.preventDefault(); if (permission.data?.allowed && name.trim()) create.mutate(); }}>
           <Input disabled={!permission.data?.allowed} value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome da empresa" maxLength={120} aria-label="Nome da empresa" />
@@ -102,10 +100,10 @@ function Empresas() {
         {permission.isPending ? <p className="text-sm text-muted-foreground">Conferindo acesso…</p> : permission.error ? <p className="text-sm text-destructive">Não foi possível conferir seu acesso.</p> : !permission.data?.allowed && <div className="space-y-3"><p className="text-sm text-muted-foreground">Para criar uma empresa de {KINDS[selectedKind]}, ative o teste grátis ou assine esse serviço.</p><div className="flex flex-wrap gap-2">{permission.data?.canStartTrial && <ServiceTrialButton service={selectedKind} />}<Button variant="outline" asChild><Link to="/planos">Ver planos</Link></Button></div></div>}
       </section>
       {orgs.isLoading ? <p className="text-muted-foreground">Carregando…</p> : orgs.error ? <p className="text-destructive">Não foi possível carregar.</p> : (
-        <ul className="space-y-2">
+        <ul className="space-y-3" aria-label="Suas empresas">
           {(orgs.data ?? []).length === 0 && <p className="text-muted-foreground">Você ainda não tem empresas.</p>}
           {(orgs.data ?? []).filter(o => !tipo || o.kind === tipo).map((o) => (
-            <Card key={o.id} className="p-4 flex flex-wrap justify-between gap-3">
+            <Card key={o.id} className="p-5 flex flex-wrap justify-between gap-4">
               <div><p className="font-medium">{o.name}</p><p className="text-sm text-muted-foreground">{KINDS[o.kind as Kind]} · {o.organization_members.length} pessoa(s)</p></div>
               <div className="flex flex-wrap items-center gap-2"><Button variant="outline" asChild><Link to="/equipe/$orgId" params={{ orgId: o.id }}>Equipe</Link></Button><span className="text-sm">{ROLES[o.myRole ?? ""] ?? ""}</span>{o.kind === "hospitality" && <Button asChild><Link to="/hospedagem/$orgId" params={{ orgId: o.id }}>Abrir hospedagem</Link></Button>}{o.kind === "restaurant" && <Button asChild><Link to="/restaurante/$orgId" params={{ orgId: o.id }}>Abrir restaurante</Link></Button>}{["owner", "manager"].includes(o.myRole ?? "") && <Button size="icon" variant="outline" title="Editar empresa" aria-label={`Editar ${o.name}`} onClick={() => { setEditing(o); setNewName(o.name); }}><Pencil size={18} /></Button>}{o.myRole === "owner" && <Button size="icon" variant="outline" title="Apagar empresa" aria-label={`Apagar ${o.name}`} onClick={() => setRemoving(o)}><Trash2 size={18} className="text-destructive" /></Button>}</div>
             </Card>
@@ -114,6 +112,6 @@ function Empresas() {
       )}
       <Dialog open={Boolean(editing)} onOpenChange={open => { if (!open && !manage.isPending) setEditing(null); }}><DialogContent className="max-w-[calc(100%-2rem)] sm:max-w-lg"><DialogTitle>Editar empresa</DialogTitle><DialogDescription>Altere o nome sem modificar os registros do serviço.</DialogDescription><form className="grid gap-4" onSubmit={e => { e.preventDefault(); if (editing && newName.trim()) manage.mutate({ id: editing.id, action: "rename", name: newName.trim() }); }}><Input aria-label="Novo nome da empresa" value={newName} onChange={e => setNewName(e.target.value)} maxLength={120} required /><DialogFooter><Button type="button" variant="outline" onClick={() => setEditing(null)} disabled={manage.isPending}>Cancelar</Button><Button disabled={manage.isPending || !newName.trim()}>Salvar nome</Button></DialogFooter></form></DialogContent></Dialog>
       <Dialog open={Boolean(removing)} onOpenChange={open => { if (!open && !manage.isPending) setRemoving(null); }}><DialogContent className="max-w-[calc(100%-2rem)] sm:max-w-lg"><DialogTitle>Apagar empresa?</DialogTitle><DialogDescription>“{removing?.name}” será retirada da lista e não poderá mais ser operada. O histórico será preservado por arquivamento. Isso não cancela sua assinatura.</DialogDescription><DialogFooter><Button variant="outline" disabled={manage.isPending} onClick={() => setRemoving(null)}>Cancelar</Button><Button variant="destructive" disabled={manage.isPending} onClick={() => { if (removing) manage.mutate({ id: removing.id, action: "archive" }); }}>Apagar empresa</Button></DialogFooter></DialogContent></Dialog>
-    </main>
+    </div></div></div></main>
   );
 }

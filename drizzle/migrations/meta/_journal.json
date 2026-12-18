@@ -253,6 +253,20 @@
       "when": 1797027286233,
       "tag": "0035_organization_trial_deadline",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797553542389,
+      "tag": "0036_shared_account_photo_and_unselected_signup",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797553640571,
+      "tag": "0037_account_consent_without_service_trial",
+      "breakpoints": true
     }
   ]
 }

@@ -1316,6 +1316,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_data: string | null
           created_at: string
           email: string | null
           id: string
@@ -1325,6 +1326,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          avatar_data?: string | null
           created_at?: string
           email?: string | null
           id: string
@@ -1333,6 +1335,7 @@ export type Database = {
           trial_ends_at?: string
         }
         Update: {
+          avatar_data?: string | null
           created_at?: string
           email?: string | null
           id?: string

@@ -141,3 +141,8 @@
 ## Planos intuitivos — 16/12
 - [x] Simplificar comparação dos três serviços, seletor único e recursos expansíveis, sem alterar cobrança.
 - [x] Movimento 3D discreto; mensal/anual, Casal, recursos, links, movimento reduzido e largura de celular conferidos. Pagamento real não executado; cobrança preservada.
+
+## Conta e acesso — 17/12
+- [ ] Nome e foto compartilhados entre as três soluções, editáveis em Minha conta.
+- [ ] Minhas empresas, Restaurantes e Hospedagens com o visual de Minha conta, preservando ações.
+- [ ] Login antes da escolha de solução e saída direta para login em todos os serviços; verificar em conta fictícia.

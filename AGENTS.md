@@ -63,3 +63,5 @@ use the editor.
 - manage_company audits owner archive and owner/manager rename; archive preserves rows and revokes operation. Why: safe removal.
 - Inventory RPCs lock organizations; rest_sync_item_stock deducts on confirmation from a stock_basis snapshot by net deltas; closing costs those moves. Why: idempotent, history-safe.
 
+
+- Shared personal identity uses profiles RLS; /auth selects solutions after login. Why: one private identity, no implicit service grants.

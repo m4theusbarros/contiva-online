@@ -1,5 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { signOutAccount } from "@/lib/account-profile";
+import { AccountIdentity } from "@/components/AccountIdentity";
 import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -47,6 +50,7 @@ const AKEY = "ctv_pending_explicit_acceptance";
 function AuthPage() {
   const { modo, redirect, servico } = Route.useSearch();
   const navigate = useNavigate();
+  const qc = useQueryClient();
   const { session, ready } = useSession();
   const [mode, setMode] = useState<"entrar" | "cadastro" | "esqueci">(modo ?? "entrar");
   const [name, setName] = useState("");
@@ -60,7 +64,7 @@ function AuthPage() {
   const target = service ? safeRedirect(!inferred || inferred === service ? redirect : undefined, serviceDestination(service)) : safeRedirect(redirect, "/conta");
 
   useEffect(() => {
-    if (!ready || !session || !service) return;
+    if (!ready || !session || (!service && !redirect)) return;
     let cancelled = false;
     async function finish() {
       try {
@@ -75,7 +79,7 @@ function AuthPage() {
     }
     void finish();
     return () => { cancelled = true; };
-  }, [ready, session, navigate, target, service]);
+  }, [ready, session, navigate, target, service, redirect]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -86,7 +90,7 @@ function AuthPage() {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin, data: { name, ...terms } },
+          options: { emailRedirectTo: `${window.location.origin}/auth`, data: { name, ...terms } },
         });
         if (error) throw error;
         if (data.user && (data.user.identities ?? []).length === 0) {
@@ -114,7 +118,7 @@ function AuthPage() {
 
   const title = mode === "cadastro" ? "Crie sua conta" : mode === "entrar" ? "Bem-vindo de volta" : "Recuperar senha";
 
-  if (!ready || (session && service)) return <ServiceTransition service={service} />;
+  if (!ready || (session && (service || redirect))) return <ServiceTransition service={service} />;
 
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
@@ -123,18 +127,18 @@ function AuthPage() {
           <Logo />
         </Link>
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
-          <h1 className="text-3xl font-bold">{service ? `${title} · ${SERVICE_NAMES[service]}` : "Qual serviço você quer acessar?"}</h1>
+          <h1 className="text-3xl font-bold">{session ? "Qual serviço você quer acessar?" : service ? `${title} · ${SERVICE_NAMES[service]}` : title}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            {mode === "cadastro"
-              ? `Use tudo grátis por ${TRIAL_DAYS} dias.`
+            {session ? "Sua conta é a mesma nas três soluções. Os acessos são independentes." : mode === "cadastro"
+              ? service ? `Teste ${SERVICE_NAMES[service]} grátis por ${TRIAL_DAYS} dias.` : `Crie sua conta; depois escolha a solução e inicie seu teste de ${TRIAL_DAYS} dias.`
               : mode === "entrar"
-                ? "Escolha o serviço da sua assinatura. Sua conta é a mesma; os acessos são independentes."
+                ? "Entre com seu e-mail e senha para acessar a Contiva."
                 : "Informe seu e-mail para receber o link."}
           </p>
 
-          <div className="mt-6 grid gap-2" role="group" aria-label="Serviço de acesso">{([["finance", PiggyBank], ["restaurant", UtensilsCrossed], ["hospitality", BedDouble]] as const).map(([id, Icon]) => <Button key={id} variant={service === id ? "default" : "outline"} aria-pressed={service === id} disabled={busy} onClick={() => { setService(id); setAccepted(false); setSent(null); sessionStorage.removeItem(RKEY); sessionStorage.removeItem(AKEY); }}><Icon className="h-5 w-5" />{SERVICE_NAMES[id]}</Button>)}</div>
+          {session && <div className="mt-6 space-y-4"><AccountIdentity /><div className="grid gap-2" role="group" aria-label="Serviço de acesso">{([["finance", PiggyBank], ["restaurant", UtensilsCrossed], ["hospitality", BedDouble]] as const).map(([id, Icon]) => <Button key={id} variant={service === id ? "default" : "outline"} aria-pressed={service === id} disabled={busy} onClick={() => { setService(id); setAccepted(false); setSent(null); sessionStorage.removeItem(RKEY); sessionStorage.removeItem(AKEY); }}><Icon className="h-5 w-5" />{SERVICE_NAMES[id]}</Button>)}</div><Button variant="ghost" disabled={busy} onClick={() => { setBusy(true); void signOutAccount(qc).then(async () => { setService(undefined); setPassword(""); setMode("entrar"); await navigate({ to: "/auth", replace: true }); }).catch(e => toast.error(e instanceof Error ? e.message : "Não foi possível sair.")).finally(() => setBusy(false)); }}>Sair da conta</Button></div>}
 
-          {!service ? null : sent ? (
+          {session ? null : sent ? (
             <div className="mt-8 rounded-2xl border border-border bg-secondary p-5 text-sm text-secondary-foreground">
               {sent}
               <button type="button" className="mt-3 block font-semibold text-primary underline" onClick={() => { setSent(null); setMode("entrar"); }}>
@@ -143,7 +147,7 @@ function AuthPage() {
             </div>
           ) : (
             <>
-              {mode === "cadastro" && <div className="mt-6 flex items-start gap-3"><Checkbox id="terms-acceptance" checked={accepted} onCheckedChange={(value) => setAccepted(value === true)} /><Label htmlFor="terms-acceptance" className="block text-sm leading-6">Li e aceito os <Link to="/termos" target="_blank" className="text-primary underline">Termos de Uso</Link> para {service ? SERVICE_NAMES[service] : "o serviço escolhido"}, versão {TERMS_VERSION}.</Label></div>}
+              {mode === "cadastro" && <div className="mt-6 flex items-start gap-3"><Checkbox id="terms-acceptance" checked={accepted} onCheckedChange={(value) => setAccepted(value === true)} /><Label htmlFor="terms-acceptance" className="block text-sm leading-6">Li e aceito os <Link to="/termos" target="_blank" className="text-primary underline">Termos de Uso</Link> para {service ? SERVICE_NAMES[service] : "sua conta Contiva"}, versão {TERMS_VERSION}.</Label></div>}
               <form onSubmit={onSubmit} onInvalid={localizeInvalidInput} onInput={e => { if (e.target instanceof HTMLInputElement) e.target.setCustomValidity(""); }} className="mt-6 grid gap-4">
                 {mode === "cadastro" && (
                   <div className="grid gap-1.5">

@@ -1,0 +1,2 @@
+ALTER TABLE public.terms_acceptances DROP CONSTRAINT terms_acceptances_service_check;
+ALTER TABLE public.terms_acceptances ADD CONSTRAINT terms_acceptances_service_check CHECK (service IN ('account','finance','restaurant','hospitality'));
