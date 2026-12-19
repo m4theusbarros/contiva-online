@@ -21,6 +21,7 @@ import { SERVICE_NAMES, serviceDestination, serviceFromRedirect, type Service } 
 import { BedDouble, PiggyBank, UtensilsCrossed } from "lucide-react";
 import { authErrorMessage, localizeInvalidInput } from "@/lib/auth-errors";
 import { ServiceTransition } from "@/components/ServiceTransition";
+import { confirmationLinkState } from "@/lib/confirmation-link";
 
 const search = z.object({
   modo: z.enum(["entrar", "cadastro"]).optional(),
@@ -59,6 +60,33 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const [sent, setSent] = useState<string | null>(null);
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+  const [linkFailed, setLinkFailed] = useState(false);
+  const [resending, setResending] = useState(false);
+
+  useEffect(() => {
+    const state = confirmationLinkState(window.location.search, window.location.hash);
+    if (state === "confirmed") toast.success("E-mail confirmado! Sua conta está ativa.");
+    if (state !== "failed") return;
+    setLinkFailed(true);
+    setMode("entrar");
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+  }, []);
+
+  async function resendConfirmation(address: string) {
+    const to = address.trim();
+    if (!to) { toast.error("Informe seu e-mail para receber um novo link."); return; }
+    setResending(true);
+    try {
+      const { error } = await supabase.auth.resend({ type: "signup", email: to, options: { emailRedirectTo: `${window.location.origin}/auth` } });
+      if (error) throw error;
+      toast.success("Se houver um cadastro aguardando confirmação para " + to + ", enviamos um novo link.");
+    } catch (err) {
+      toast.error(authErrorMessage(err));
+    } finally {
+      setResending(false);
+    }
+  }
   const [service, setService] = useState<Service | undefined>(servico ?? serviceFromRedirect(redirect));
   const inferred = serviceFromRedirect(redirect);
   const target = service ? safeRedirect(!inferred || inferred === service ? redirect : undefined, serviceDestination(service)) : safeRedirect(redirect, "/conta");
@@ -98,10 +126,14 @@ function AuthPage() {
           setMode("entrar");
           return;
         }
+        if (!data.session) setPendingEmail(email);
         if (!data.session) setSent("Enviamos um link de confirmação para " + email + ". Abra seu e-mail para ativar a conta (pode levar alguns minutos — confira também o spam).");
       } else if (mode === "entrar") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
+        if (error) {
+          if (error.code === "email_not_confirmed") setPendingEmail(email);
+          throw error;
+        }
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
           redirectTo: `${window.location.origin}/reset-password`,
@@ -141,6 +173,7 @@ function AuthPage() {
           {session ? null : sent ? (
             <div className="mt-8 rounded-2xl border border-border bg-secondary p-5 text-sm text-secondary-foreground">
               {sent}
+              {mode === "cadastro" && pendingEmail && <button type="button" disabled={resending} className="mt-3 block font-semibold text-primary underline disabled:opacity-60" onClick={() => void resendConfirmation(pendingEmail)}>{resending ? "Enviando…" : "Reenviar e-mail de confirmação"}</button>}
               <button type="button" className="mt-3 block font-semibold text-primary underline" onClick={() => { setSent(null); setMode("entrar"); }}>
                 Voltar para entrar
               </button>
@@ -148,6 +181,7 @@ function AuthPage() {
           ) : (
             <>
               {mode === "cadastro" && <div className="mt-6 flex items-start gap-3"><Checkbox id="terms-acceptance" checked={accepted} onCheckedChange={(value) => setAccepted(value === true)} /><Label htmlFor="terms-acceptance" className="block text-sm leading-6">Li e aceito os <Link to="/termos" target="_blank" className="text-primary underline">Termos de Uso</Link> para {service ? SERVICE_NAMES[service] : "sua conta Contiva"}, versão {TERMS_VERSION}.</Label></div>}
+              {mode === "entrar" && (linkFailed || pendingEmail) && <div role="status" className="mt-6 rounded-2xl border border-border bg-secondary p-4 text-sm text-secondary-foreground">{linkFailed ? "Este link de confirmação expirou ou já foi usado. Se sua conta já foi confirmada, entre com sua senha. Caso contrário, informe seu e-mail e peça um novo link." : "Sua conta ainda aguarda a confirmação do e-mail. Abra o link que enviamos ou peça um novo."}<button type="button" disabled={resending} className="mt-2 block font-semibold text-primary underline disabled:opacity-60" onClick={() => void resendConfirmation(email || pendingEmail || "")}>{resending ? "Enviando…" : "Reenviar e-mail de confirmação"}</button></div>}
               <form onSubmit={onSubmit} onInvalid={localizeInvalidInput} onInput={e => { if (e.target instanceof HTMLInputElement) e.target.setCustomValidity(""); }} className="mt-6 grid gap-4">
                 {mode === "cadastro" && (
                   <div className="grid gap-1.5">
