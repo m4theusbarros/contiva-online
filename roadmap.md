@@ -143,6 +143,6 @@
 - [x] Movimento 3D discreto; mensal/anual, Casal, recursos, links, movimento reduzido e largura de celular conferidos. Pagamento real não executado; cobrança preservada.
 
 ## Conta e acesso — 17/12
-- [ ] Nome e foto compartilhados entre as três soluções, editáveis em Minha conta.
-- [ ] Minhas empresas, Restaurantes e Hospedagens com o visual de Minha conta, preservando ações.
-- [ ] Login antes da escolha de solução e saída direta para login em todos os serviços; verificar em conta fictícia.
+- [x] Nome e foto editáveis e persistentes; conferidos em Minha conta e nos três painéis com conta fictícia.
+- [x] Minhas empresas, Restaurantes e Hospedagens com o visual de Minha conta; empresas fictícias criadas e arquivadas, celular sem transbordamento.
+- [x] Login antes da escolha e saída para /auth; seleção após sessão e saída direta testadas. 11 testes passando; não testada confirmação de cadastro por e-mail.

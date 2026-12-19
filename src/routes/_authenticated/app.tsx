@@ -265,7 +265,7 @@ function AppPage() {
         <Link to="/" className="flex items-center gap-2 font-semibold">
           <Mark className="h-5 w-5" /> contiva<span className="-ml-2 text-leaf">.</span>
         </Link>
-        <Button variant="glass" size="sm" asChild><Link to="/conta" onClick={(event) => {
+        <Button variant="glass" size="sm" asChild><Link to="/conta" aria-label="Minha conta" onClick={(event) => {
           event.preventDefault();
           void (async () => {
             try { await flushFrame.current?.(); await navigate({ to: "/conta" }); }
