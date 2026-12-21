@@ -62,16 +62,28 @@ function AuthPage() {
   const [sent, setSent] = useState<string | null>(null);
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
   const [linkFailed, setLinkFailed] = useState(false);
+  const [confirmationReturned, setConfirmationReturned] = useState(false);
   const [resending, setResending] = useState(false);
 
   useEffect(() => {
     const state = confirmationLinkState(window.location.search, window.location.hash);
-    if (state === "confirmed") toast.success("E-mail confirmado! Sua conta está ativa.");
+    if (state === "confirmed") setConfirmationReturned(true);
     if (state !== "failed") return;
     setLinkFailed(true);
     setMode("entrar");
     window.history.replaceState(window.history.state, "", window.location.pathname);
   }, []);
+
+  useEffect(() => {
+    if (!confirmationReturned || !ready) return;
+    if (session) {
+      toast.success("E-mail confirmado! Sua conta está ativa.");
+    } else {
+      setLinkFailed(true);
+      setMode("entrar");
+    }
+    setConfirmationReturned(false);
+  }, [confirmationReturned, ready, session]);
 
   async function resendConfirmation(address: string) {
     const to = address.trim();
