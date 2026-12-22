@@ -153,11 +153,29 @@ h1,h2,.brand b{font-family:"Outfit","Plus Jakarta Sans",sans-serif;letter-spacin
 @media(max-width:600px){dialog{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto}.top>div{max-width:100%}.mes{min-width:0}.wrap{overflow-wrap:anywhere}#shareD input{min-width:0}}
  .overview-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:0 0 24px;padding:22px 0;border-bottom:1px solid var(--line)}.overview-summary .big{font-size:28px;letter-spacing:0;overflow-wrap:anywhere}.overview-summary h2{font-size:12px;color:var(--mut);margin:0 0 12px}.overview-focus{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:var(--soft);padding:16px;margin-bottom:24px;border-radius:8px}.overview-focus p{margin:0}.overview-summary>div{min-width:0}@media(max-width:700px){.overview-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{@page{size:A4;margin:12mm}.side,.top,#ctvPrint,.btns{display:none!important}.app{display:block}.wrap{margin:0!important;border:0!important;width:100%;max-width:none}.card{break-inside:avoid}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* Shared workspace appearance: neutral surfaces, green accents, one account. */
+:root{--bg:oklch(0.975 0.003 160);--bgm:oklch(1 0 0);--card:oklch(1 0 0);--soft:oklch(0.965 0.003 160);--ink:oklch(0.26 0.008 160);--mut:oklch(0.5 0.012 160);--line:oklch(0.91 0.005 160);--blue:oklch(0.37 0.075 165);--pri:oklch(0.37 0.075 165);--prit:oklch(0.98 0.01 160)}
+:root[data-theme="dark"]{--bg:oklch(0.18 0.03 166);--bgm:oklch(0.22 0.005 160);--card:oklch(0.22 0.005 160);--soft:oklch(0.27 0.04 166);--ink:oklch(0.95 0.015 158);--mut:oklch(0.7 0.03 160);--line:oklch(1 0 0 / 10%);--blue:oklch(0.7 0.15 155);--pri:oklch(0.7 0.15 155);--prit:oklch(0.22 0.05 165)}
+body,h1,h2,h3,.brand b{font-family:"Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:0}
+.app{max-width:none;min-height:100dvh}.side{width:220px;margin:0;padding:24px 14px;height:100dvh;top:0;border-radius:0;overflow-y:auto;scrollbar-width:thin;background:var(--soft)}
+.side .nv{font-size:13px;padding:10px 12px;min-height:42px;border-radius:8px;gap:10px;color:var(--mut)}
+.side .on{background:color-mix(in oklab,var(--pri) 10%,var(--card))!important;color:var(--blue)!important;box-shadow:none}
+.wrap{background:var(--card);margin:12px 12px 12px 0;padding:32px 36px 48px;border-radius:16px;min-height:calc(100dvh - 24px)}
+.top{padding:0 0 20px}.mes h1{font-size:26px;font-weight:600}.grid,.g2,.row2,.colL,.colR{gap:20px}
+.card{border-radius:8px;box-shadow:none;padding:20px}.card h2{text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;color:var(--ink)}
+button,input,select{border-radius:8px;font-size:13px}button{min-height:36px}.big{font-weight:600;letter-spacing:0}.brand b{font-size:21px}
+@media(max-width:1023px){.app{flex-direction:column}.side{width:100%;height:auto;position:static;flex-direction:row;overflow-x:auto;padding:12px;margin:0;border-radius:0}.side .grp,.brand,.thm{display:none}.side .nv{width:auto;flex-shrink:0;white-space:nowrap}.foot{margin:0;border:0;padding:0;flex-direction:row;white-space:nowrap}.wrap{margin:0 12px 12px;padding:20px 16px;min-height:80dvh}.top{flex-wrap:wrap}.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.overview-summary{gap:16px}.overview-summary .big{font-size:24px}.g2,.row2{grid-template-columns:minmax(0,1fr)}.g2 .s2{grid-column:auto}.mes h1{font-size:20px}}
+
+.finance-menu{display:none}
+@media(max-width:1023px){.finance-menu{display:block;align-self:flex-start;margin:12px;border:1px solid var(--line);background:var(--card)}.side{display:none}.side.is-open{display:flex;flex-direction:column;overflow:visible;padding:12px}.side.is-open .nv{width:100%;white-space:normal}.side.is-open .grp{display:block}.side.is-open .foot{display:flex;flex-direction:column;align-items:stretch}.side.is-open .brand{display:flex!important}.side.is-open .thm{display:flex}}
+@media print{.finance-menu{display:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
-<nav class="side"><div class="brand" style="flex-direction:row;align-items:center;gap:10px;margin-left:4px"><img class="ctvlogo" src="/financas/mark.png" alt=""><div style="display:flex;flex-direction:column"><b>contiva<i>.</i></b><span class="sub">Suas finanças, em ordem</span><span class="sub" id="sync"></span></div></div><div class="grp">Menu</div><button class="nv on" data-view="geral"><i>▦</i>Visão geral</button><button class="nv" data-view="fluxo"><i>⇄</i>Fluxo de caixa</button><button class="nv" data-view="prog"><i>🗓</i>Programados</button><button class="nv" data-view="cart"><i>▭</i>Cartões</button><button class="nv" data-view="casa"><i>▥</i>Nossa casa</button><button class="nv" data-view="res"><i>◫</i>Nossa reserva</button><button class="nv" data-view="plan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Orçamento e metas</button><button class="nv" data-view="rel"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Relatórios</button><div class="grp">Ajustes</div><button class="nv" data-view="reemb"><i>▤</i>Nossa renda</button><button class="nv" data-view="conta"><i>⌂</i>Contas a pagar</button><button class="nv" data-acc><i>☺</i>Minha conta</button><button class="nv" data-imp><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Importar extrato</button><span class="pill" id="papel" hidden style="margin:10px 0 0 4px;align-self:flex-start"></span><button class="nv" data-share style="background:var(--green);color:#fff;margin-top:6px;justify-content:center"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.600 10.500l6.800-4M8.600 13.500l6.800 4"/></svg>Compartilhar</button><div class="foot"><div class="thm">Tema<span><button id="thL" aria-label="Tema claro">☀</button><button id="thD" aria-label="Tema escuro">☾</button></span></div><div style="display:flex;align-items:center;gap:8px;padding:0 6px;flex-wrap:wrap"><span class="avs" id="avs"></span></div><div class="usr" data-acc role="button" tabindex="0" style="cursor:pointer"><span class="av" id="uA" style="background:var(--blue)">?</span><div><b id="uN" style="font-size:13px"></b><div class="sub" id="uS"></div></div></div></div></nav>
+<button id="financeMenu" class="finance-menu" aria-expanded="false" aria-controls="financeSide">☰ Abrir menu</button><nav class="side" id="financeSide" aria-label="Menu de Finanças"><div class="brand" style="flex-direction:row;align-items:center;gap:10px;margin-left:4px"><img class="ctvlogo" src="/financas/mark.png" alt=""><div style="display:flex;flex-direction:column"><b>contiva<i>.</i></b><span class="sub">Suas finanças, em ordem</span><span class="sub" id="sync"></span></div></div><div class="grp">Menu</div><button class="nv on" data-view="geral"><i>▦</i>Visão geral</button><button class="nv" data-view="fluxo"><i>⇄</i>Fluxo de caixa</button><button class="nv" data-view="prog"><i>🗓</i>Programados</button><button class="nv" data-view="cart"><i>▭</i>Cartões</button><button class="nv" data-view="casa"><i>▥</i>Nossa casa</button><button class="nv" data-view="res"><i>◫</i>Nossa reserva</button><button class="nv" data-view="plan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Orçamento e metas</button><button class="nv" data-view="rel"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Relatórios</button><div class="grp">Ajustes</div><button class="nv" data-view="reemb"><i>▤</i>Nossa renda</button><button class="nv" data-view="conta"><i>⌂</i>Contas a pagar</button><button class="nv" data-acc><i>☺</i>Minha conta</button><button class="nv" data-finance-tools><i>▤</i>Meus dados financeiros</button><button class="nv" data-imp><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Importar extrato</button><span class="pill" id="papel" hidden style="margin:10px 0 0 4px;align-self:flex-start"></span><button class="nv" data-share style="background:var(--green);color:#fff;margin-top:6px;justify-content:center"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.600 10.500l6.800-4M8.600 13.500l6.800 4"/></svg>Compartilhar</button><div class="foot"><div class="thm">Tema<span><button id="thL" aria-label="Tema claro">☀</button><button id="thD" aria-label="Tema escuro">☾</button></span></div><div style="display:flex;align-items:center;gap:8px;padding:0 6px;flex-wrap:wrap"><span class="avs" id="avs"></span></div><div class="usr" data-acc role="button" tabindex="0" style="cursor:pointer"><span class="av" id="uA" style="background:var(--blue)">?</span><div><b id="uN" style="font-size:13px"></b><div class="sub" id="uS"></div></div></div></div></nav>
 <div class="wrap">
   <div class="top">
     <div class="mes">
@@ -409,13 +427,11 @@ h1,h2,.brand b{font-family:"Outfit","Plus Jakarta Sans",sans-serif;letter-spacin
   <div style="display:flex;gap:8px;justify-content:space-between;margin-top:16px"><button id="edDel" style="color:var(--red)">Excluir</button><span style="display:flex;gap:8px"><button id="edX">Cancelar</button><button class="pri" id="edS">Salvar</button></span></div>
 </dialog>
 <dialog id="accD" aria-labelledby="accT">
-  <h2 id="accT" style="margin:0;font-size:18px">Minha conta</h2>
-  <div style="display:flex;align-items:center;gap:14px;margin:16px 0"><span class="av" id="accAv" style="width:72px;height:72px;font-size:26px"></span><div style="display:flex;flex-direction:column;gap:6px"><label class="btnA" style="background:var(--blue);cursor:pointer">Escolher foto<input id="accF" type="file" accept="image/*" hidden></label><button id="accRm">Remover foto</button></div></div>
-  <label class="lb">Nome de exibição<input id="accN" maxlength="40" placeholder="Como você quer aparecer"></label>
-  <div class="sub" id="accI" style="margin-top:12px"></div>
+  <h2 id="accT" style="margin:0;font-size:18px">Meus dados financeiros</h2>
+  <p class="sub">Exporte seus lançamentos ou gerencie os dados privados de Finanças. Perfil, senha e assinaturas ficam em Minha conta, a mesma para todas as soluções.</p>
   <button id="accDel" style="margin-top:10px;color:var(--red)">Apagar meus dados privados</button>
   <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button id="ctvExport">Exportar CSV</button><button id="ctvPlan">Plano e assinatura</button><button id="ctvOut">Sair da conta</button></div>
-  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button id="accX">Fechar</button><button class="pri" id="accS">Salvar</button></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button id="accX">Fechar</button></div>
 </dialog>
 <dialog id="shareD" aria-labelledby="shT">
   <h2 id="shT" style="margin:0 0 4px;font-size:18px">Compartilhar a casa</h2>
@@ -503,24 +519,21 @@ async function pessoas(){
   const a=$("avs"),l=$("shPeople");
   if(!SY||!ROLE){a.innerHTML="";l.innerHTML="";return}
   let ps={};
-  try{const us=await claude.use("user");ps=(await us.profiles([OID,PID].filter(Boolean)))||{}}catch(e){}
-  {const k=JSON.stringify(ps);if(k!==PSK){PSK=k;PSN=ps;render()}}
-  const mk=(id,t)=>{const f=(G.perfis||{})[id]||{};return{nm:f.nome||(ps[id]&&ps[id].name)||(id===uid?nmEu():nmPar()),t,eu:id===uid,foto:f.foto||""}};
+  try{const us=await claude.use("user");ps=(await us.profiles([...new Set([uid,OID,PID].filter(Boolean))]))||{}}catch(e){}
+  {const k=JSON.stringify(ps);if(k!==PSK){PSK=k;PSN=ps;render();foot()}}
+  const mk=(id,t)=>{const f=(G.perfis||{})[id]||{};return{nm:(ps[id]&&ps[id].name)||f.nome||(id===uid?nmEu():nmPar()),t,eu:id===uid,foto:ps[id]?ps[id].foto||"":f.foto||""}};
   const L=[mk(OID,"Titular")];if(PID)L.push(mk(PID,"Membro"));
   const ini=n=>(n.trim()[0]||"?").toUpperCase(),cor=["#034a37","#2cb574"],pend='background:var(--soft);color:var(--mut);border:2px dashed var(--mut)';
   const av=(p,i)=>`<span class="av" style="${p.foto?`background:url(${p.foto}) center/cover`:`background:${cor[i]}`}" title="${esc(p.nm)} · ${p.t}${p.eu?" (você)":""}">${p.foto?"":esc(ini(p.nm))}</span>`;
   a.innerHTML=L.map(av).join("")+(PID?"":`<span class="av" style="${pend}" title="Convite pendente">+</span>`);
   l.innerHTML=L.map((p,i)=>`<div class="mi" style="margin-bottom:8px">${av(p,i)}<div><b>${esc(p.nm)}${p.eu?" (você)":""}</b><div class="sub">${p.t}</div></div></div>`).join("")+(PID?"":`<div class="mi"><span class="av" style="${pend}">+</span><div><b>Convite pendente</b><div class="sub">Aguardando ${esc(nmPar())} entrar</div></div></div>`);
 }
-let accFoto="";
-function accAv(){const a=$("accAv");a.style.background=accFoto?`url(${accFoto}) center/cover`:"var(--blue)";a.textContent=accFoto?"":((($("accN").value||nmEu()).trim()[0])||"?").toUpperCase()}
-function accOpen(){const p=G.perfil||{};accFoto=p.foto||"";$("accN").value=p.nome||"";accAv();$("accI").textContent=SY?"Conta Contiva conectada · "+(PID?"casa compartilhada":"casa ainda não compartilhada"):"Sem sincronização: seus dados ficam só neste aparelho.";$("accD").showModal()}
-document.querySelectorAll("[data-acc]").forEach(b=>b.onclick=accOpen);
-$("accF").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement("canvas");c.width=c.height=160;c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);accFoto=c.toDataURL("image/jpeg",.8);accAv()};im.src=r.result};r.readAsDataURL(f)};
-$("accRm").onclick=()=>{accFoto="";accAv()};
-$("accN").oninput=accAv;
+$("financeMenu").onclick=()=>{const open=$("financeSide").classList.toggle("is-open");$("financeMenu").setAttribute("aria-expanded",String(open));$("financeMenu").textContent=open?"✕ Fechar menu":"☰ Abrir menu"};
+document.querySelectorAll(".side [data-view]").forEach(b=>b.addEventListener("click",()=>{$("financeSide").classList.remove("is-open");$("financeMenu").setAttribute("aria-expanded","false");$("financeMenu").textContent="☰ Abrir menu"}));
+function accOpen(){ctv.nav("conta")}
+document.querySelectorAll("[data-acc]").forEach(b=>{b.onclick=accOpen;b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();accOpen()}}});
 $("accX").onclick=()=>$("accD").close();
-$("accS").onclick=()=>{G.perfil={nome:$("accN").value.trim(),foto:accFoto};save();$("accD").close();papel()};
+document.querySelector("[data-finance-tools]").onclick=()=>$("accD").showModal();
 function reembMes(m,k){
   const out=[...(m.reemb||[])];
   G.prog.forEach(p=>{const i=kn(k)-kn(p.inicio);if(i>=0&&i<p.n)out.push({id:"p"+p.id,nome:`${p.nome} (${i+1}/${p.n})`,valor:p.valor,dia:p.dia,origem:"Programado",ok:!!(m.pst&&m.pst[p.id]),prog:1})});
@@ -559,7 +572,7 @@ function themeUI(){const d=document.documentElement,dk=d.dataset.theme?d.dataset
 $("thL").onclick=()=>{document.documentElement.dataset.theme="light";localStorage.setItem("contiva-theme","light");window.parent.dispatchEvent(new Event("contiva-theme"));themeUI()};
 $("thD").onclick=()=>{document.documentElement.dataset.theme="dark";localStorage.setItem("contiva-theme","dark");window.parent.dispatchEvent(new Event("contiva-theme"));themeUI()};
 themeUI();
-function foot(){const pf=G.perfil||{},f=pf.foto||"",nm=pf.nome||nmEu();$("uA").style.background=f?`url(${f}) center/cover`:"var(--blue)";$("uA").textContent=f?"":(nm.trim()[0]||"?").toUpperCase();$("uN").textContent=nm;const s=$("uS");s.textContent=!SY?"Só neste aparelho":PID?"Compartilhado":"Não compartilhado";s.style.color=SY&&PID?"var(--green)":"#b45309"}
+function foot(){const pf=PSN[uid]||G.perfil||{},f=pf.foto||"",nm=pf.name||pf.nome||nmEu();$("uA").style.background=f?`url(${f}) center/cover`:"var(--blue)";$("uA").textContent=f?"":(nm.trim()[0]||"?").toUpperCase();$("uN").textContent=nm;const s=$("uS");s.textContent=!SY?"Só neste aparelho":PID?"Compartilhado":"Não compartilhado";s.style.color=SY&&PID?"var(--green)":"#b45309"}
 function showView(v){V=v;$("vGeral").classList.toggle("hide",v!=="geral");$("vInv").classList.toggle("hide",v!=="inv");$("vReemb").classList.toggle("hide",v!=="reemb");$("vFluxo").classList.toggle("hide",v!=="fluxo");$("vProg").classList.toggle("hide",v!=="prog");$("vPlan").classList.toggle("hide",v!=="plan");$("vRel").classList.toggle("hide",v!=="rel");$("vCart").classList.toggle("hide",v!=="cart");$("vCasa").classList.toggle("hide",v!=="casa");$("vConta").classList.toggle("hide",v!=="conta");$("vRes").classList.toggle("hide",v!=="res");document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===v));if(v==="inv")renderInv();if(v==="reemb")renderReemb();if(v==="fluxo")renderFluxo();if(v==="prog")renderProg();if(v==="plan")renderPlan();if(v==="rel")renderRel();if(v==="res")renderRes()}
 function seg(el,opts,val,fn){
   el.innerHTML=opts.map(([v,t])=>`<button class="${v===val?"on":""}" data-v="${v}">${t}</button>`).join("");
@@ -920,8 +933,8 @@ async function pessoasOld(){
   const a=$("avs"),l=$("shPeople");
   if(!SY||!ROLE){a.innerHTML="";l.innerHTML="";return}
   let ps={};
-  try{const us=await claude.use("user");ps=(await us.profiles([OID,PID].filter(Boolean)))||{}}catch(e){}
-  {const k=JSON.stringify(ps);if(k!==PSK){PSK=k;PSN=ps;render()}}
+  try{const us=await claude.use("user");ps=(await us.profiles([...new Set([uid,OID,PID].filter(Boolean))]))||{}}catch(e){}
+  {const k=JSON.stringify(ps);if(k!==PSK){PSK=k;PSN=ps;render();foot()}}
   const mk=(id,t)=>({nm:(ps[id]&&ps[id].name)||(id===uid?nmEu():nmPar()),t,eu:id===uid});
   const L=[mk(OID,"Titular")];if(PID)L.push(mk(PID,"Membro"));
   const ini=n=>(n.trim()[0]||"?").toUpperCase(),cor=["#0b7a55","#f43f6e"],pend='background:var(--soft);color:var(--mut);border:2px dashed var(--mut)';
@@ -949,7 +962,7 @@ $("shRevoke")&&($("shRevoke").onclick=async()=>{if(!confirm("Cancelar o link atu
 async function ctvInvite(){try{const u=await ctv.call("invite");if(!u){$("shLink").value="Salvando sua casa… tente de novo em instantes";return}LINK=u;$("shLink").value=u;$("shWa").href="https://wa.me/?text="+encodeURIComponent("Entra na nossa casa na Contiva: "+u)}catch(e){}}
 document.querySelectorAll("[data-share]").forEach(b=>b.addEventListener("click",ctvInvite));
 $("ctvExport").onclick=()=>{const rows=[["Mês","Tipo","Descrição","Categoria","Valor","Dia","Situação"]];for(const [k,m] of Object.entries(G.meses)){rows.push([k,"Renda","Salário pessoal","",m.sal,"",""]);for(const x of m.itens||[])rows.push([k,x.casa?"Conta compartilhada":"Conta pessoal",x.nome,x.cat||"Outros",x.valor,x.dia,x.pago?"Pago":"Pendente"]);for(const x of m.reemb||[])rows.push([k,"Entrada",x.nome,"",x.valor,x.dia,x.ok?"Recebido":"Pendente"])}for(const x of G.compras)rows.push([x.mes,"Cartão",x.nome,x.cat||"Cartão",x.valor,"",""]);const u=URL.createObjectURL(new Blob([ContivaIO.csv(rows)],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download="contiva-financas.csv";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
-const accountLink=document.createElement("button");accountLink.textContent="Perfil, senha e assinatura";accountLink.onclick=()=>ctv.nav("conta");$("accD").append(accountLink);
+const accountLink=document.createElement("button");accountLink.textContent="Abrir Minha conta";accountLink.onclick=()=>ctv.nav("conta");$("accD").append(accountLink);
 $("ctvPlan").onclick=()=>ctv.nav("planos");$("ctvOut").onclick=()=>ctv.nav("sair");
 </script>
 </body>

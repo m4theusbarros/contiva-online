@@ -146,3 +146,8 @@
 - [x] Nome e foto editáveis e persistentes; conferidos em Minha conta e nos três painéis com conta fictícia.
 - [x] Minhas empresas, Restaurantes e Hospedagens com o visual de Minha conta; empresas fictícias criadas e arquivadas, celular sem transbordamento.
 - [x] Login antes da escolha e saída para /auth; seleção após sessão e saída direta testadas. 11 testes passando; não testada confirmação de cadastro por e-mail.
+
+## Padrão único — 21/12
+- [ ] Padronizar largura, cores, menus e cartões de Minha conta, empresas e três soluções.
+- [ ] Remover perfil separado de Finanças; abrir a única Minha conta com salvamento antes de sair.
+- [ ] Conferir computador, celular, tema e navegação com conta fictícia.

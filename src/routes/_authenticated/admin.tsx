@@ -1,3 +1,4 @@
+import { AccountNavigation } from "@/components/AccountNavigation";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -37,7 +38,7 @@ function Admin() {
   const setAccess = (user: string, service: AdminService | "all", grant: boolean) => run(grant ? "Acesso liberado." : "Liberação retirada.", () => supabase.rpc("admin_set_access", { _user: user, _service: service, _grant: grant }));
   const extend = (user: string, service: AdminService, days: number) => run(`Teste estendido em ${days} dias.`, () => supabase.rpc("admin_extend_trial", { _user: user, _service: service, _days: days }));
 
-  return <main className="mx-auto max-w-4xl space-y-8 p-4 sm:p-6">
+  return <main className="account-surface min-h-screen bg-background"><div className="account-workspace"><AccountNavigation current="admin" admin /><div className="min-w-0 space-y-6 p-5 sm:p-8">
     <header className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-2xl font-bold">Administração</h1><div className="flex gap-2"><ThemeToggle /><Button variant="outline" asChild><Link to="/conta">Minha conta</Link></Button></div></header>
     <p className="text-sm text-muted-foreground">Liberar ou retirar acesso aqui não altera cobranças: quem já paga continua sendo cobrado normalmente.</p>
     <form className="flex flex-wrap gap-3" onSubmit={e => { e.preventDefault(); void navigate({ to: ".", search: text.trim() ? { q: text.trim() } : {} }); }}>
@@ -59,5 +60,5 @@ function Admin() {
       {history.data && history.data.length > 0 ? <ul className="divide-y divide-border text-sm">{history.data.map((h, i) => { const d = h.details && typeof h.details === "object" && !Array.isArray(h.details) ? h.details : {}; const service = SERVICE_NAMES[String(d["service"])] ?? ""; const days = typeof d["days"] === "number" ? ` em ${d["days"]} dias` : "";
         return <li key={i} className="flex flex-wrap justify-between gap-2 py-2"><span>{ACTIONS[h.action] ?? h.action} {service}{days} · <span className="break-all">{h.target_email ?? "conta removida"}</span></span><span className="text-muted-foreground">{new Date(h.at).toLocaleString("pt-BR")}</span></li>; })}</ul> : <p className="text-sm text-muted-foreground">Nenhuma alteração registrada.</p>}
     </section>
-  </main>;
+  </div></div></main>;
 }

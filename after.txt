@@ -1,0 +1,1 @@
+/nix/store/k1ax4449dlh77czf9a6nzcj2pdlwwdap-sandbox-python-env/bin/python3.13: can't open file '/dev-server/shots.py': [Errno 2] No such file or directory

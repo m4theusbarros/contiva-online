@@ -1,4 +1,6 @@
-import { profileOptions, signOutAccount } from "@/lib/account-profile";
+import { leaveFinance } from "@/lib/finance-navigation";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { signOutAccount } from "@/lib/account-profile";
 import { AccountIdentity } from "@/components/AccountIdentity";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -13,7 +15,7 @@ import { getPaddleEnvironment } from "@/lib/paddle";
 import { customerPortal } from "@/utils/payments.functions";
 import { Pricing } from "@/components/site/Pricing";
 import { toast } from "sonner";
-import { Mark } from "@/components/site/Logo";
+
 import { Button } from "@/components/ui/button";
 import { SolutionSwitcher } from "@/components/SolutionSwitcher";
 import { ServiceTrialButton } from "@/components/ServiceTrialButton";
@@ -47,7 +49,7 @@ function AppPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const profile = useQuery(profileOptions(uid));
+
 
   const access = useQuery({
     queryKey: ["access", uid],
@@ -181,8 +183,8 @@ function AppPage() {
         case "user.profiles": {
           const ids = (Array.isArray(args["ids"]) ? (args["ids"] as unknown[]) : []).filter((x): x is string => typeof x === "string");
           if (!ids.length) return {};
-          const { data } = await supabase.from("profiles").select("id, name").in("id", ids);
-          return Object.fromEntries((data ?? []).map((p) => [p.id, { name: p.name }]));
+          const { data } = await supabase.from("profiles").select("id, name, avatar_data").in("id", ids);
+          return Object.fromEntries((data ?? []).map((p) => [p.id, { name: p.name, foto: p.avatar_data }]));
         }
         case "doc.sub":
           await pushSnap(String(args["path"]), true);
@@ -208,17 +210,13 @@ function AppPage() {
       if (child?.ctv?.flushBeforeLeave) await child.ctv.flushBeforeLeave();
     }
     flushFrame.current = flushBeforeLeave;
-    async function signOut() {
-      await flushBeforeLeave();
-      await signOutAccount(queryClient);
-      navigate({ to: "/auth", replace: true });
-    }
     async function leave(to: string | undefined) {
       try {
-        if (to === "sair") { await signOut(); return; }
-        await flushBeforeLeave();
-        if (to === "conta") await navigate({ to: "/conta" });
-        if (to === "planos") await navigate({ to: "/planos" });
+        await leaveFinance(flushBeforeLeave, async () => {
+          if (to === "sair") { await signOutAccount(queryClient); await navigate({ to: "/auth", replace: true }); }
+          if (to === "conta") await navigate({ to: "/conta" });
+          if (to === "planos") await navigate({ to: "/planos" });
+        });
       } catch {
         toast.error("Não foi possível salvar suas alterações. Você continua na conta; tente novamente antes de sair.");
       }
@@ -260,31 +258,23 @@ function AppPage() {
   const onTrial = access.data === "trial";
 
   return (
-    <div className="flex h-dvh flex-col bg-background">
-      <div className="flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-2 bg-deep px-4 py-2 text-xs text-deep-foreground">
-        <Link to="/" className="flex items-center gap-2 font-semibold">
-          <Mark className="h-5 w-5" /> contiva<span className="-ml-2 text-leaf">.</span>
-        </Link>
-        <Button variant="glass" size="sm" asChild><Link to="/conta" aria-label="Minha conta" onClick={(event) => {
-          event.preventDefault();
-          void (async () => {
-            try { await flushFrame.current?.(); await navigate({ to: "/conta" }); }
-            catch { toast.error("Não foi possível salvar suas alterações. Tente novamente antes de sair."); }
-          })();
-        }}><AccountIdentity compact />{profile.data?.name || "Minha conta"}</Link></Button>
-        <SolutionSwitcher current="finance" tone="dark" beforeLeave={async () => { try { await flushFrame.current?.(); } catch (error) { toast.error("Não foi possível salvar suas alterações. Tente novamente antes de sair."); throw error; } }} />
-        {!paid && !onTrial && (
-          <Link to="/planos" className="rounded-full bg-leaf px-3 py-1 font-semibold text-accent-foreground">
-            Planos
-          </Link>
-        )}
-        {entitlement.data?.permanent && <p>Acesso permanente · sem validade</p>}
-        {paid && !entitlement.data?.permanent && (
-          <Button type="button" variant="glass" size="sm" onClick={() => void openPortal()}>
-            Minha assinatura
-          </Button>
-        )}
-      </div>
+    <div className="account-surface flex h-dvh flex-col bg-background">
+      <header className="finance-topbar shrink-0">
+        <div><p className="text-xs text-muted-foreground">Seu espaço Contiva</p><h1>Finanças</h1></div>
+        <SolutionSwitcher current="finance" beforeLeave={async () => { try { await flushFrame.current?.(); } catch (error) { toast.error("Não foi possível salvar suas alterações. Tente novamente antes de sair."); throw error; } }} />
+        <div className="finance-topbar-actions">
+          <ThemeToggle />
+          <Link to="/conta" aria-label="Minha conta" className="inline-flex min-w-0 max-w-52 rounded-lg" onClick={event => {
+            event.preventDefault();
+            void leaveFinance(flushFrame.current, () => navigate({ to: "/conta" })).catch(() => toast.error("Não foi possível salvar suas alterações. Tente novamente antes de sair."));
+          }}><AccountIdentity /></Link>
+          {entitlement.data?.permanent && <p className="text-xs text-muted-foreground">Acesso permanente</p>}
+          {paid && !entitlement.data?.permanent && <Button variant="outline" size="sm" onClick={() => void openPortal()}>Minha assinatura</Button>}
+          {!paid && !onTrial && <Link to="/planos" className="text-sm text-primary" onClick={event => {
+            event.preventDefault(); void leaveFinance(flushFrame.current, () => navigate({ to: "/planos" })).catch(() => toast.error("Não foi possível salvar suas alterações."));
+          }}>Planos</Link>}
+        </div>
+      </header>
       {!paid && onTrial && !expired && <TrialNotice endsAt={entitlement.data?.trial_ends_at ?? null} service="finance" />}
       {expired ? (
         <div className="flex-1 overflow-auto grid-paper px-5 py-14">

@@ -1,3 +1,4 @@
+import { AccountNavigation } from "@/components/AccountNavigation";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -28,7 +29,7 @@ function Team() {
   const permsOf = (id: string) => permsFromRows(data.perms.filter(p => p.user_id === id));
   const canManage = (m: Member) => manage && (data.role === "owner" || !["owner", "manager"].includes(m.role));
   async function act(fn: () => PromiseLike<{ error: unknown }>, after?: () => void) { if (busy) return; setBusy(true); try { const r = await fn(); if (r.error) throw r.error; await qc.invalidateQueries({ queryKey: ["team", orgId] }); await qc.invalidateQueries({ queryKey: ["orgs"] }); await qc.invalidateQueries({ queryKey: ["my-perms", orgId] }); after?.(); toast.success("Alteração concluída."); } catch { toast.error("Ação não permitida ou indisponível. O último dono deve permanecer na empresa."); } finally { setBusy(false); } }
-  return <main className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6"><header className="flex flex-wrap justify-between gap-3"><div><p className="text-sm text-muted-foreground">{data.name}</p><h1 className="text-2xl font-bold">Equipe e permissões</h1></div><Button asChild variant="outline"><Link to="/empresas">Minhas empresas</Link></Button></header>
+  return <main className="account-surface min-h-screen bg-background"><div className="account-workspace"><AccountNavigation current={service ?? "companies"} /><div className="min-w-0 space-y-6 p-5 sm:p-8"><header className="flex flex-wrap justify-between gap-3"><div><p className="text-sm text-muted-foreground">{data.name}</p><h1 className="text-2xl font-bold">Equipe e permissões</h1></div><Button asChild variant="outline"><Link to="/empresas">Minhas empresas</Link></Button></header>
     {manage && <section className="space-y-3 border-y border-border py-5"><h2 className="font-semibold">Convidar integrante</h2><div className="flex flex-wrap gap-3"><select aria-label="Papel do convite" className="rounded-md border border-input bg-background p-2" value={role} onChange={e => setRole(e.target.value as Role)}>{(["operator", "finance", "viewer", ...(data.role === "owner" ? ["manager"] : [])] as Role[]).map(r => <option key={r} value={r}>{names[r]}</option>)}</select><Button disabled={busy} onClick={() => void act(async () => { const r = await supabase.rpc("org_invite_create", { _org: orgId, _role: role }); if (r.data) setLink(`${location.origin}/convite-equipe/${r.data}`); return r; })}>Gerar convite</Button></div>{link && <div className="space-y-2"><input aria-label="Link do convite" readOnly className="w-full rounded-md border border-input bg-background p-2 text-sm" value={link} /><Button variant="outline" onClick={() => void navigator.clipboard.writeText(link).then(() => toast.success("Convite copiado."), () => toast.error("Não foi possível copiar."))}>Copiar convite</Button><p className="text-sm text-muted-foreground">Válido por 7 dias e para uma única pessoa. Depois que a pessoa entrar, ajuste aqui o nome, o telefone e as permissões dela.</p></div>}</section>}
     <section className="space-y-3"><h2 className="font-semibold">Integrantes</h2>
       {data.members.map(m => <article key={m.user_id} className="space-y-3 border-b border-border py-3">
@@ -57,5 +58,5 @@ function Team() {
       </article>)}
     </section>
     {manage && <section className="space-y-3"><h2 className="font-semibold">Convites</h2>{!data.invites.length && <p className="text-muted-foreground">Nenhum convite.</p>}{data.invites.map(i => <div key={i.id} className="flex flex-wrap justify-between gap-2 border-b border-border py-3"><span>{names[i.role]} · {i.revoked_at ? "Cancelado" : i.accepted_at ? "Aceito" : new Date(i.expires_at) <= new Date() ? "Vencido" : `Até ${new Date(i.expires_at).toLocaleDateString("pt-BR")}`}</span>{!i.revoked_at && !i.accepted_at && <Button disabled={busy} variant="outline" onClick={() => void act(() => supabase.rpc("org_invite_revoke", { _id: i.id }))}>Cancelar convite</Button>}</div>)}</section>}
-  </main>;
+  </div></div></main>;
 }

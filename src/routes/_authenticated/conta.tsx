@@ -35,8 +35,8 @@ function Account() {
     const entries = await Promise.all(tables.map(async table => { const rows: unknown[] = []; let from = 0; while (true) { const r = await supabase.from(table).select("*").range(from, from + 999); if (r.error) throw new Error("Não foi possível baixar todos os dados permitidos."); rows.push(...(r.data ?? [])); if ((r.data?.length ?? 0) < 1000) break; from += 1000; } return [table, rows]; }));
     downloadText(JSON.stringify({ exported_at: new Date().toISOString(), data: Object.fromEntries(entries) }, null, 2), "contiva-meus-dados.json", "application/json"); toast.success("Seus dados acessíveis foram exportados.");
   }
-  return <main className="account-surface min-h-screen bg-background p-3 sm:p-6 lg:p-10">
-    <div className="mx-auto grid max-w-7xl overflow-hidden rounded-2xl border border-border bg-card shadow-soft lg:min-h-[780px] lg:grid-cols-[220px_minmax(0,1fr)]">
+  return <main className="account-surface min-h-screen bg-background">
+    <div className="account-workspace">
       <AccountNavigation current="account" admin={admin.data === true} />
       <div className="min-w-0">
         <header className="flex items-center justify-between gap-4 border-b border-border px-5 py-5 sm:px-8"><div><p className="mb-1 text-xs font-medium text-muted-foreground">Configurações</p><h1 className="text-2xl font-semibold">Minha conta</h1></div><ThemeToggle /></header>

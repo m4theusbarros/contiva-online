@@ -87,7 +87,7 @@ function Empresas() {
   });
 
   return (
-    <main className="account-surface min-h-screen bg-background p-3 sm:p-6 lg:p-10"><div className="mx-auto grid max-w-7xl overflow-hidden rounded-2xl border border-border bg-card shadow-soft lg:min-h-[780px] lg:grid-cols-[220px_minmax(0,1fr)]"><AccountNavigation current={tipo ?? "companies"} /><div className="min-w-0"><header className="flex items-center justify-between gap-4 border-b border-border px-5 py-5 sm:px-8"><div><p className="mb-1 text-xs font-medium text-muted-foreground">Seu espaço Contiva</p><h1 className="text-2xl font-semibold">{tipo ? KINDS[tipo] : "Minhas empresas"}</h1></div><ThemeToggle /></header><div className="space-y-6 p-5 sm:p-8">
+    <main className="account-surface min-h-screen bg-background"><div className="account-workspace"><AccountNavigation current={tipo ?? "companies"} /><div className="min-w-0"><header className="flex items-center justify-between gap-4 border-b border-border px-5 py-5 sm:px-8"><div><p className="mb-1 text-xs font-medium text-muted-foreground">Seu espaço Contiva</p><h1 className="text-2xl font-semibold">{tipo ? KINDS[tipo] : "Minhas empresas"}</h1></div><ThemeToggle /></header><div className="space-y-6 p-5 sm:p-8">
       <section className="space-y-4 rounded-xl border border-border bg-muted/30 p-5">
         <h2 className="font-semibold">Nova empresa</h2>
         <form className="flex flex-col gap-3 sm:flex-row" onSubmit={(e) => { e.preventDefault(); if (permission.data?.allowed && name.trim()) create.mutate(); }}>
