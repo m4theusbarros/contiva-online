@@ -148,6 +148,8 @@
 - [x] Login antes da escolha e saída para /auth; seleção após sessão e saída direta testadas. 11 testes passando; não testada confirmação de cadastro por e-mail.
 
 ## Padrão único — 21/12
-- [ ] Padronizar largura, cores, menus e cartões de Minha conta, empresas e três soluções.
-- [ ] Remover perfil separado de Finanças; abrir a única Minha conta com salvamento antes de sair.
-- [ ] Conferir computador, celular, tema e navegação com conta fictícia.
+- [x] Padronizar largura, cores, menus e cartões de Minha conta, empresas e três soluções.
+- [x] Remover perfil separado de Finanças; abrir a única Minha conta com salvamento antes de sair.
+- [x] Conferir computador, celular, tema e navegação com conta fictícia.
+
+- Conferido com conta fictícia: conta única nos três serviços, largura completa, exportação CSV, bloqueio de saída com salvamento rejeitado, temas, menus e 390px; empresas criadas na verificação final arquivadas. Não publicado.
