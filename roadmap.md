@@ -1,7 +1,7 @@
 # Ampliação atual
 - [ ] Barbearia: agenda, atendimentos, clientes, serviços/produtos, profissionais e comissões, financeiro, clube manual, metas e configurações; mesmo padrão visual, sem Conversas.
 - [ ] Integrar Barbearia em conta, empresas, administração, testes grátis, apresentação e planos.
-- [ ] Atualizar preços e catálogo para novas compras; anuais = dez mensalidades.
+- [ ] Atualizar preços e catálogo para novas compras e renovações existentes; anuais = dez mensalidades. Conferir comunicação prévia.
 - [ ] Testar regras, isolamento, telas e recarga; salvar alterações.
 
 # Contiva roadmap
