@@ -267,6 +267,13 @@
       "when": 1797553640571,
       "tag": "0037_account_consent_without_service_trial",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798076297022,
+      "tag": "0038_barbershop_company_kind",
+      "breakpoints": true
     }
   ]
 }

@@ -2363,7 +2363,7 @@ export type Database = {
         | "blocked"
       hosp_task_kind: "cleaning" | "maintenance"
       hosp_task_status: "open" | "in_progress" | "done"
-      org_kind: "hospitality" | "restaurant" | "business"
+      org_kind: "hospitality" | "restaurant" | "business" | "barbershop"
       org_role: "owner" | "manager" | "finance" | "operator" | "viewer"
     }
     CompositeTypes: {
@@ -2504,7 +2504,7 @@ export const Constants = {
       ],
       hosp_task_kind: ["cleaning", "maintenance"],
       hosp_task_status: ["open", "in_progress", "done"],
-      org_kind: ["hospitality", "restaurant", "business"],
+      org_kind: ["hospitality", "restaurant", "business", "barbershop"],
       org_role: ["owner", "manager", "finance", "operator", "viewer"],
     },
   },

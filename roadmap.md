@@ -1,3 +1,9 @@
+# Ampliação atual
+- [ ] Barbearia: agenda, atendimentos, clientes, serviços/produtos, profissionais e comissões, financeiro, clube manual, metas e configurações; mesmo padrão visual, sem Conversas.
+- [ ] Integrar Barbearia em conta, empresas, administração, testes grátis, apresentação e planos.
+- [ ] Atualizar preços e catálogo para novas compras; anuais = dez mensalidades.
+- [ ] Testar regras, isolamento, telas e recarga; salvar alterações.
+
 # Contiva roadmap
 - [x] Calendário: clique abre edição; dono/gerente excluem reservas não iniciadas mantendo pagamentos/histórico, e editam finalizadas. Restaurante: dono/gerente corrigem itens fechados com estoque, custo, receita e auditoria atualizados, sem mudar data/preço original. Testado em empresas fictícias: recarga, 0,450→0,600 kg, R$36, custo R$6, estoque 9,4 kg e pagamento R$20 preservado; 17 testes passaram, sem publicar.
 - [x] Restaurante: preço por kg no cardápio e peso líquido decimal (gramas) em pedidos, total automático e estoque proporcional; preço protegido e histórico preservado. Testado com conta e restaurante fictícios, sem publicar.
