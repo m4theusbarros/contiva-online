@@ -10,7 +10,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { ADMIN_SERVICES, accessStatus, readServiceState, statusLabel, type AdminService } from "@/lib/admin";
 
 const ACTIONS: Record<string, string> = { "admin.grant_access": "Liberou", "admin.revoke_access": "Retirou", "admin.extend_trial": "Estendeu o teste de" };
-const SERVICE_NAMES: Record<string, string> = { finance: "Finanças", hospitality: "Hospedagem", restaurant: "Restaurante", all: "todos os serviços" };
+const SERVICE_NAMES: Record<string, string> = { finance: "Finanças", hospitality: "Hospedagem", restaurant: "Restaurante", barbershop: "Barbearia", all: "todos os serviços" };
 
 export const Route = createFileRoute("/_authenticated/admin")({
   staticData: { sitemap: false },

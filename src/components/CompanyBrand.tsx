@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Logo } from "@/components/site/Logo";
 
-type Props = { org: string; name: string; service: "Hospedagem" | "Restaurante" };
+type Props = { org: string; name: string; service: "Hospedagem" | "Restaurante" | "Barbearia" };
 
 function CompanyImage({ name, logo }: { name: string; logo: string | null }) {
   const [failed, setFailed] = useState(false);

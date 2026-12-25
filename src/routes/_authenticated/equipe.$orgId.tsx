@@ -23,7 +23,7 @@ function Team() {
   const [editing, setEditing] = useState<{ id: string; name: string; phone: string; active: boolean } | null>(null);
   const [matrix, setMatrix] = useState<{ id: string; perms: Perms } | null>(null);
   const manage = data.role === "owner" || data.role === "manager";
-  const service: Service | null = data.kind === "hospitality" || data.kind === "restaurant" ? data.kind : null;
+  const service: Service | null = data.kind === "hospitality" || data.kind === "restaurant" || data.kind === "barbershop" ? data.kind : null;
   const areas = service ? AREAS[service] : [];
   const label = (m: Member) => m.display_name || (m.user_id === user.id ? "Você" : `Integrante ${m.user_id.slice(0, 8)}`);
   const permsOf = (id: string) => permsFromRows(data.perms.filter(p => p.user_id === id));

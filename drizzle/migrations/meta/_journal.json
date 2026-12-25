@@ -274,6 +274,13 @@
       "when": 1798076297022,
       "tag": "0038_barbershop_company_kind",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1798173762328,
+      "tag": "0039_barbershop_operations",
+      "breakpoints": true
     }
   ]
 }

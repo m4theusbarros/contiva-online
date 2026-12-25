@@ -2,13 +2,13 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Wallet, Building2, UtensilsCrossed, BedDouble, Settings2, ArrowLeft, ShieldCheck, LogOut } from "lucide-react";
+import { Wallet, Building2, UtensilsCrossed, BedDouble, Settings2, ArrowLeft, ShieldCheck, LogOut, Scissors } from "lucide-react";
 import { Logo } from "@/components/site/Logo";
 import { AccountIdentity } from "@/components/AccountIdentity";
 import { signOutAccount } from "@/lib/account-profile";
 import { Button } from "@/components/ui/button";
 
-export function AccountNavigation({ current, admin = false }: { current: "account" | "companies" | "restaurant" | "hospitality" | "admin"; admin?: boolean }) {
+export function AccountNavigation({ current, admin = false }: { current: "account" | "companies" | "restaurant" | "hospitality" | "barbershop" | "admin"; admin?: boolean }) {
   const navigate = useNavigate(); const qc = useQueryClient(); const [busy, setBusy] = useState(false);
   const cls = (selected: boolean) => `account-nav-link${selected ? " bg-secondary font-semibold text-primary" : ""}`;
   return <aside className="border-b border-border bg-muted/40 p-5 lg:border-r lg:border-b-0">
@@ -19,6 +19,7 @@ export function AccountNavigation({ current, admin = false }: { current: "accoun
       <Link to="/app" className="account-nav-link"><Wallet size={17} />Finanças</Link>
       <Link to="/empresas" search={{ tipo: "hospitality" }} className={cls(current === "hospitality")}><BedDouble size={17} />Hospedagem</Link>
       <Link to="/empresas" search={{ tipo: "restaurant" }} className={cls(current === "restaurant")}><UtensilsCrossed size={17} />Restaurante</Link>
+      <Link to="/empresas" search={{ tipo: "barbershop" }} className={cls(current === "barbershop")}><Scissors size={17} />Barbearia</Link>
       <Link to="/empresas" className={cls(current === "companies")}><Building2 size={17} />Minhas empresas</Link>
     </nav>
     <div className="mt-6 border-t border-border pt-5">

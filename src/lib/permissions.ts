@@ -3,7 +3,7 @@ export type Action = "view" | "create" | "edit" | "delete";
 export type AreaPerm = Record<Action, boolean>;
 export type Perms = Record<string, AreaPerm>;
 export type PermRow = { area: string; can_view: boolean; can_create: boolean; can_edit: boolean; can_delete: boolean };
-export type Service = "hospitality" | "restaurant";
+export type Service = "hospitality" | "restaurant" | "barbershop";
 export type Area = { id: string; label: string; hint: string; viewOnly?: boolean };
 
 export const ACTIONS: readonly (readonly [Action, string])[] = [["view", "Ver"], ["create", "Criar"], ["edit", "Editar"], ["delete", "Excluir"]];
@@ -13,6 +13,7 @@ const SHARED: Area[] = [
   { id: "relatorios", label: "Relatórios e indicadores", hint: "Relatórios, indicadores e PDFs", viewOnly: true },
 ];
 export const AREAS: Record<Service, Area[]> = {
+  barbershop: [{ id: "agenda", label: "Agenda e atendimentos", hint: "Agendar, chamar e cancelar" }, { id: "clientes", label: "Clientes", hint: "Cadastro de clientes" }, { id: "servicos", label: "Serviços e produtos", hint: "Catálogo e estoque" }, { id: "profissionais", label: "Profissionais", hint: "Cadastros dos profissionais" }, { id: "clube", label: "Clube", hint: "Planos e vínculos manuais" }, ...SHARED],
   hospitality: [
     { id: "reservas", label: "Reservas e check-in", hint: "Reservas, check-in, consumos e café da manhã" },
     { id: "quartos", label: "Quartos", hint: "Quartos, situação e tarifas" },

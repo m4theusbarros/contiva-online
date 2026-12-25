@@ -294,6 +294,557 @@ export type Database = {
           },
         ]
       }
+      bs_appointment_items: {
+        Row: {
+          appointment_id: string
+          catalog_id: string
+          duration: number
+          id: string
+          kind: string
+          name: string
+          org_id: string
+          price: number
+          quantity: number
+        }
+        ComputedFields: never
+        Insert: {
+          appointment_id: string
+          catalog_id: string
+          duration: number
+          id?: string
+          kind: string
+          name: string
+          org_id: string
+          price: number
+          quantity: number
+        }
+        Update: {
+          appointment_id?: string
+          catalog_id?: string
+          duration?: number
+          id?: string
+          kind?: string
+          name?: string
+          org_id?: string
+          price?: number
+          quantity?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bs_appointment_items_org_id_appointment_id_fkey"
+            columns: ["org_id", "appointment_id"]
+            isOneToOne: false
+            referencedRelation: "bs_appointments"
+            referencedColumns: ["org_id", "id"]
+          },
+          {
+            foreignKeyName: "bs_appointment_items_org_id_catalog_id_fkey"
+            columns: ["org_id", "catalog_id"]
+            isOneToOne: false
+            referencedRelation: "bs_catalog"
+            referencedColumns: ["org_id", "id"]
+          },
+        ]
+      }
+      bs_appointments: {
+        Row: {
+          client_id: string
+          completed_at: string | null
+          created_at: string
+          ends_at: string
+          id: string
+          notes: string
+          org_id: string
+          professional_id: string
+          starts_at: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          completed_at?: string | null
+          created_at?: string
+          ends_at: string
+          id?: string
+          notes?: string
+          org_id: string
+          professional_id: string
+          starts_at: string
+          status?: string
+        }
+        Update: {
+          client_id?: string
+          completed_at?: string | null
+          created_at?: string
+          ends_at?: string
+          id?: string
+          notes?: string
+          org_id?: string
+          professional_id?: string
+          starts_at?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bs_appointments_org_id_client_id_fkey"
+            columns: ["org_id", "client_id"]
+            isOneToOne: false
+            referencedRelation: "bs_clients"
+            referencedColumns: ["org_id", "id"]
+          },
+          {
+            foreignKeyName: "bs_appointments_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bs_appointments_org_id_professional_id_fkey"
+            columns: ["org_id", "professional_id"]
+            isOneToOne: false
+            referencedRelation: "bs_professionals"
+            referencedColumns: ["org_id", "id"]
+          },
+        ]
+      }
+      bs_blocks: {
+        Row: {
+          active: boolean
+          ends_at: string
+          id: string
+          org_id: string
+          professional_id: string
+          reason: string
+          starts_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          ends_at: string
+          id?: string
+          org_id: string
+          professional_id: string
+          reason: string
+          starts_at: string
+        }
+        Update: {
+          active?: boolean
+          ends_at?: string
+          id?: string
+          org_id?: string
+          professional_id?: string
+          reason?: string
+          starts_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bs_blocks_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bs_blocks_org_id_professional_id_fkey"
+            columns: ["org_id", "professional_id"]
+            isOneToOne: false
+            referencedRelation: "bs_professionals"
+            referencedColumns: ["org_id", "id"]
+          },
+        ]
+      }
+      bs_catalog: {
+        Row: {
+          active: boolean
+          created_at: string
+          duration: number
+          id: string
+          kind: string
+          name: string
+          org_id: string
+          price: number
+          stock: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          duration?: number
+          id?: string
+          kind?: string
+          name: string
+          org_id: string
+          price: number
+          stock?: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          duration?: number
+          id?: string
+          kind?: string
+          name?: string
+          org_id?: string
+          price?: number
+          stock?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bs_catalog_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bs_clients: {
+        Row: {
+          active: boolean
+          created_at: string
+          email: string
+          id: string
+          name: string
+          notes: string
+          org_id: string
+          phone: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          email?: string
+          id?: string
+          name: string
+          notes?: string
+          org_id: string
+          phone?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          email?: string
+          id?: string
+          name?: string
+          notes?: string
+          org_id?: string
+          phone?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bs_clients_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bs_club_members: {
+        Row: {
+          client_id: string
+          ends_on: string
+          id: string
+          org_id: string
+          plan_id: string
+          starts_on: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          ends_on: string
+          id?: string
+          org_id: string
+          plan_id: string
+          starts_on: string
+          status?: string
+        }
+        Update: {
+          client_id?: string
+          ends_on?: string
+          id?: string
+          org_id?: string
+          plan_id?: string
+          starts_on?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bs_club_members_org_id_client_id_fkey"
+            columns: ["org_id", "client_id"]
+            isOneToOne: false
+            referencedRelation: "bs_clients"
+            referencedColumns: ["org_id", "id"]
+          },
+          {
+            foreignKeyName: "bs_club_members_org_id_plan_id_fkey"
+            columns: ["org_id", "plan_id"]
+            isOneToOne: false
+            referencedRelation: "bs_club_plans"
+            referencedColumns: ["org_id", "id"]
+          },
+        ]
+      }
+      bs_club_payments: {
+        Row: {
+          amount: number
+          id: string
+          member_id: string
+          method: string
+          org_id: string
+          paid_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          id?: string
+          member_id: string
+          method: string
+          org_id: string
+          paid_at?: string
+        }
+        Update: {
+          amount?: number
+          id?: string
+          member_id?: string
+          method?: string
+          org_id?: string
+          paid_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bs_club_payments_org_id_member_id_fkey"
+            columns: ["org_id", "member_id"]
+            isOneToOne: false
+            referencedRelation: "bs_club_members"
+            referencedColumns: ["org_id", "id"]
+          },
+        ]
+      }
+      bs_club_plans: {
+        Row: {
+          active: boolean
+          amount: number
+          benefits: string
+          id: string
+          name: string
+          org_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          amount: number
+          benefits?: string
+          id?: string
+          name: string
+          org_id: string
+        }
+        Update: {
+          active?: boolean
+          amount?: number
+          benefits?: string
+          id?: string
+          name?: string
+          org_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bs_club_plans_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bs_commission_rates: {
+        Row: {
+          org_id: string
+          professional_id: string
+          rate: number
+        }
+        ComputedFields: never
+        Insert: {
+          org_id: string
+          professional_id: string
+          rate: number
+        }
+        Update: {
+          org_id?: string
+          professional_id?: string
+          rate?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bs_commission_rates_org_id_professional_id_fkey"
+            columns: ["org_id", "professional_id"]
+            isOneToOne: false
+            referencedRelation: "bs_professionals"
+            referencedColumns: ["org_id", "id"]
+          },
+        ]
+      }
+      bs_expenses: {
+        Row: {
+          amount: number
+          category: string
+          created_at: string
+          description: string
+          id: string
+          method: string
+          org_id: string
+          spent_on: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          category?: string
+          created_at?: string
+          description: string
+          id?: string
+          method?: string
+          org_id: string
+          spent_on: string
+        }
+        Update: {
+          amount?: number
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          method?: string
+          org_id?: string
+          spent_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bs_expenses_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bs_professionals: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          name: string
+          org_id: string
+          specialty: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name: string
+          org_id: string
+          specialty?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          name?: string
+          org_id?: string
+          specialty?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bs_professionals_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bs_sales: {
+        Row: {
+          amount: number
+          appointment_id: string
+          commission: number
+          commission_rate: number
+          id: string
+          method: string
+          org_id: string
+          paid_at: string
+          reversed_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          appointment_id: string
+          commission: number
+          commission_rate: number
+          id?: string
+          method: string
+          org_id: string
+          paid_at?: string
+          reversed_at?: string | null
+        }
+        Update: {
+          amount?: number
+          appointment_id?: string
+          commission?: number
+          commission_rate?: number
+          id?: string
+          method?: string
+          org_id?: string
+          paid_at?: string
+          reversed_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bs_sales_org_id_appointment_id_fkey"
+            columns: ["org_id", "appointment_id"]
+            isOneToOne: false
+            referencedRelation: "bs_appointments"
+            referencedColumns: ["org_id", "id"]
+          },
+        ]
+      }
+      bs_settings: {
+        Row: {
+          address: string
+          closing_time: string
+          opening_time: string
+          org_id: string
+          phone: string
+          working_days: number[]
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string
+          closing_time?: string
+          opening_time?: string
+          org_id: string
+          phone?: string
+          working_days?: number[]
+        }
+        Update: {
+          address?: string
+          closing_time?: string
+          opening_time?: string
+          org_id?: string
+          phone?: string
+          working_days?: number[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bs_settings_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hosp_breakfast: {
         Row: {
           day: string
@@ -2107,6 +2658,60 @@ export type Database = {
           _id: string
         }
         Returns: undefined
+      }
+      bs_allowed: {
+        Args: { _action: string; _area: string; _org: string }
+        Returns: boolean
+      }
+      bs_appointment_status: {
+        Args: { _id: string; _method?: string; _status: string }
+        Returns: undefined
+      }
+      bs_cancel_club: { Args: { _id: string }; Returns: undefined }
+      bs_club_payment: {
+        Args: { _id: string; _method: string }
+        Returns: undefined
+      }
+      bs_join_club: {
+        Args: {
+          _client: string
+          _end: string
+          _org: string
+          _plan: string
+          _start: string
+        }
+        Returns: string
+      }
+      bs_remove_block: { Args: { _id: string }; Returns: undefined }
+      bs_save_appointment: {
+        Args: {
+          _client: string
+          _id: string
+          _items: Json
+          _notes?: string
+          _org: string
+          _professional: string
+          _starts: string
+        }
+        Returns: string
+      }
+      bs_save_block: {
+        Args: {
+          _ends: string
+          _org: string
+          _professional: string
+          _reason: string
+          _starts: string
+        }
+        Returns: string
+      }
+      bs_set_commission: {
+        Args: { _org: string; _professional: string; _rate: number }
+        Returns: undefined
+      }
+      bs_summary: {
+        Args: { _from: string; _org: string; _to: string }
+        Returns: Json
       }
       can_create_organization: {
         Args: { _env?: string; _kind: Database["public"]["Enums"]["org_kind"] }

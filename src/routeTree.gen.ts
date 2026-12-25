@@ -34,6 +34,7 @@ import { Route as ConviteEquipeTokenRouteImport } from './routes/convite-equipe.
 import { Route as ConviteCodeRouteImport } from './routes/convite.$code'
 import { Route as PreCheckinTokenRouteImport } from './routes/pre-checkin.$token'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
+import { Route as AuthenticatedBarbeariaOrgIdRouteImport } from './routes/_authenticated/barbearia.$orgId'
 import { Route as AuthenticatedEquipeOrgIdRouteImport } from './routes/_authenticated/equipe.$orgId'
 import { Route as AuthenticatedGestaoOrgIdRouteImport } from './routes/_authenticated/gestao.$orgId'
 import { Route as AuthenticatedHospedagemOrgIdRouteImport } from './routes/_authenticated/hospedagem.$orgId'
@@ -167,6 +168,12 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedBarbeariaOrgIdRoute =
+  AuthenticatedBarbeariaOrgIdRouteImport.update({
+    id: '/barbearia/$orgId',
+    path: '/barbearia/$orgId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedEquipeOrgIdRoute =
   AuthenticatedEquipeOrgIdRouteImport.update({
     id: '/equipe/$orgId',
@@ -233,6 +240,7 @@ export interface FileRoutesByFullPath {
   '/convite/$code': typeof ConviteCodeRoute
   '/pre-checkin/$token': typeof PreCheckinTokenRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/barbearia/$orgId': typeof AuthenticatedBarbeariaOrgIdRoute
   '/equipe/$orgId': typeof AuthenticatedEquipeOrgIdRoute
   '/gestao/$orgId': typeof AuthenticatedGestaoOrgIdRoute
   '/hospedagem/$orgId': typeof AuthenticatedHospedagemOrgIdRoute
@@ -266,6 +274,7 @@ export interface FileRoutesByTo {
   '/convite/$code': typeof ConviteCodeRoute
   '/pre-checkin/$token': typeof PreCheckinTokenRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/barbearia/$orgId': typeof AuthenticatedBarbeariaOrgIdRoute
   '/equipe/$orgId': typeof AuthenticatedEquipeOrgIdRoute
   '/gestao/$orgId': typeof AuthenticatedGestaoOrgIdRoute
   '/hospedagem/$orgId': typeof AuthenticatedHospedagemOrgIdRoute
@@ -301,6 +310,7 @@ export interface FileRoutesById {
   '/convite/$code': typeof ConviteCodeRoute
   '/pre-checkin/$token': typeof PreCheckinTokenRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/_authenticated/barbearia/$orgId': typeof AuthenticatedBarbeariaOrgIdRoute
   '/_authenticated/equipe/$orgId': typeof AuthenticatedEquipeOrgIdRoute
   '/_authenticated/gestao/$orgId': typeof AuthenticatedGestaoOrgIdRoute
   '/_authenticated/hospedagem/$orgId': typeof AuthenticatedHospedagemOrgIdRoute
@@ -336,6 +346,7 @@ export interface FileRouteTypes {
     | '/convite/$code'
     | '/pre-checkin/$token'
     | '/.lovable/oauth/consent'
+    | '/barbearia/$orgId'
     | '/equipe/$orgId'
     | '/gestao/$orgId'
     | '/hospedagem/$orgId'
@@ -369,6 +380,7 @@ export interface FileRouteTypes {
     | '/convite/$code'
     | '/pre-checkin/$token'
     | '/.lovable/oauth/consent'
+    | '/barbearia/$orgId'
     | '/equipe/$orgId'
     | '/gestao/$orgId'
     | '/hospedagem/$orgId'
@@ -403,6 +415,7 @@ export interface FileRouteTypes {
     | '/convite/$code'
     | '/pre-checkin/$token'
     | '/.lovable/oauth/consent'
+    | '/_authenticated/barbearia/$orgId'
     | '/_authenticated/equipe/$orgId'
     | '/_authenticated/gestao/$orgId'
     | '/_authenticated/hospedagem/$orgId'
@@ -616,6 +629,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/barbearia/$orgId': {
+      id: '/_authenticated/barbearia/$orgId'
+      path: '/barbearia/$orgId'
+      fullPath: '/barbearia/$orgId'
+      preLoaderRoute: typeof AuthenticatedBarbeariaOrgIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/equipe/$orgId': {
       id: '/_authenticated/equipe/$orgId'
       path: '/equipe/$orgId'
@@ -673,6 +693,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAppRoute: typeof AuthenticatedAppRoute
   AuthenticatedContaRoute: typeof AuthenticatedContaRoute
   AuthenticatedEmpresasRoute: typeof AuthenticatedEmpresasRoute
+  AuthenticatedBarbeariaOrgIdRoute: typeof AuthenticatedBarbeariaOrgIdRoute
   AuthenticatedEquipeOrgIdRoute: typeof AuthenticatedEquipeOrgIdRoute
   AuthenticatedGestaoOrgIdRoute: typeof AuthenticatedGestaoOrgIdRoute
   AuthenticatedHospedagemOrgIdRoute: typeof AuthenticatedHospedagemOrgIdRoute
@@ -684,6 +705,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAppRoute: AuthenticatedAppRoute,
   AuthenticatedContaRoute: AuthenticatedContaRoute,
   AuthenticatedEmpresasRoute: AuthenticatedEmpresasRoute,
+  AuthenticatedBarbeariaOrgIdRoute: AuthenticatedBarbeariaOrgIdRoute,
   AuthenticatedEquipeOrgIdRoute: AuthenticatedEquipeOrgIdRoute,
   AuthenticatedGestaoOrgIdRoute: AuthenticatedGestaoOrgIdRoute,
   AuthenticatedHospedagemOrgIdRoute: AuthenticatedHospedagemOrgIdRoute,

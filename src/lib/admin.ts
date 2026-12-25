@@ -1,4 +1,4 @@
-export const ADMIN_SERVICES = [["finance", "Finanças"], ["hospitality", "Hospedagem"], ["restaurant", "Restaurante"]] as const;
+export const ADMIN_SERVICES = [["finance", "Finanças"], ["hospitality", "Hospedagem"], ["restaurant", "Restaurante"], ["barbershop", "Barbearia"]] as const;
 export type AdminService = (typeof ADMIN_SERVICES)[number][0];
 export type ServiceState = { permanent: boolean; trialEndsAt: string | null; subscription: string | null };
 export type AccessStatus = "liberado" | "pagando" | "teste" | "vencido" | "sem_acesso";

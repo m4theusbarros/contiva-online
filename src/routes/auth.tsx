@@ -18,7 +18,7 @@ import { useSession } from "@/hooks/session-context";
 import { safeRedirect } from "@/lib/safe-redirect";
 import { TRIAL_DAYS } from "@/lib/plans";
 import { SERVICE_NAMES, serviceDestination, serviceFromRedirect, type Service } from "@/lib/services";
-import { BedDouble, PiggyBank, UtensilsCrossed } from "lucide-react";
+import { BedDouble, Scissors, PiggyBank, UtensilsCrossed } from "lucide-react";
 import { authErrorMessage, localizeInvalidInput } from "@/lib/auth-errors";
 import { ServiceTransition } from "@/components/ServiceTransition";
 import { confirmationLinkState } from "@/lib/confirmation-link";
@@ -26,7 +26,7 @@ import { confirmationLinkState } from "@/lib/confirmation-link";
 const search = z.object({
   modo: z.enum(["entrar", "cadastro"]).optional(),
   redirect: z.string().optional(),
-  servico: z.enum(["finance", "restaurant", "hospitality"]).optional(),
+  servico: z.enum(["finance", "restaurant", "hospitality", "barbershop"]).optional(),
 });
 
 export const Route = createFileRoute("/auth")({
@@ -180,7 +180,7 @@ function AuthPage() {
                 : "Informe seu e-mail para receber o link."}
           </p>
 
-          {session && <div className="mt-6 space-y-4"><AccountIdentity /><div className="grid gap-2" role="group" aria-label="Serviço de acesso">{([["finance", PiggyBank], ["restaurant", UtensilsCrossed], ["hospitality", BedDouble]] as const).map(([id, Icon]) => <Button key={id} variant={service === id ? "default" : "outline"} aria-pressed={service === id} disabled={busy} onClick={() => { setService(id); setAccepted(false); setSent(null); sessionStorage.removeItem(RKEY); sessionStorage.removeItem(AKEY); }}><Icon className="h-5 w-5" />{SERVICE_NAMES[id]}</Button>)}</div><Button variant="ghost" disabled={busy} onClick={() => { setBusy(true); void signOutAccount(qc).then(async () => { setService(undefined); setPassword(""); setMode("entrar"); await navigate({ to: "/auth", replace: true }); }).catch(e => toast.error(e instanceof Error ? e.message : "Não foi possível sair.")).finally(() => setBusy(false)); }}>Sair da conta</Button></div>}
+          {session && <div className="mt-6 space-y-4"><AccountIdentity /><div className="grid gap-2" role="group" aria-label="Serviço de acesso">{([["finance", PiggyBank], ["restaurant", UtensilsCrossed], ["hospitality", BedDouble], ["barbershop", Scissors]] as const).map(([id, Icon]) => <Button key={id} variant={service === id ? "default" : "outline"} aria-pressed={service === id} disabled={busy} onClick={() => { setService(id); setAccepted(false); setSent(null); sessionStorage.removeItem(RKEY); sessionStorage.removeItem(AKEY); }}><Icon className="h-5 w-5" />{SERVICE_NAMES[id]}</Button>)}</div><Button variant="ghost" disabled={busy} onClick={() => { setBusy(true); void signOutAccount(qc).then(async () => { setService(undefined); setPassword(""); setMode("entrar"); await navigate({ to: "/auth", replace: true }); }).catch(e => toast.error(e instanceof Error ? e.message : "Não foi possível sair.")).finally(() => setBusy(false)); }}>Sair da conta</Button></div>}
 
           {session ? null : sent ? (
             <div className="mt-8 rounded-2xl border border-border bg-secondary p-5 text-sm text-secondary-foreground">

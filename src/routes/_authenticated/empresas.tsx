@@ -21,7 +21,7 @@ const ROLES: Record<string, string> = { owner: "Dono", manager: "Gerente", finan
 
 export const Route = createFileRoute("/_authenticated/empresas")({
   staticData: { sitemap: false },
-  validateSearch: (s) => z.object({ tipo: z.preprocess(value => value === "restaurant" || value === "hospitality" ? value : undefined, z.enum(["hospitality", "restaurant"]).optional()) }).parse(s),
+  validateSearch: (s) => z.object({ tipo: z.preprocess(value => value === "restaurant" || value === "hospitality" || value === "barbershop" ? value : undefined, z.enum(["hospitality", "restaurant", "barbershop"]).optional()) }).parse(s),
   head: () => ({
     meta: [
       { title: "Minhas empresas — Contiva" },
@@ -82,7 +82,7 @@ function Empresas() {
       if (error) throw error;
       return data;
     },
-    onSuccess: (id) => { setName(""); toast.success("Empresa criada."); qc.invalidateQueries({ queryKey: ["orgs"] }); if ((tipo ?? kind) === "hospitality" && id) void navigate({ to: "/hospedagem/$orgId", params: { orgId: id } }); if ((tipo ?? kind) === "restaurant" && id) void navigate({ to: "/restaurante/$orgId", params: { orgId: id } }); },
+    onSuccess: (id) => { if ((tipo ?? kind) === "barbershop" && id) void navigate({ to: "/barbearia/$orgId", params: { orgId: id } }); setName(""); toast.success("Empresa criada."); qc.invalidateQueries({ queryKey: ["orgs"] }); if ((tipo ?? kind) === "hospitality" && id) void navigate({ to: "/hospedagem/$orgId", params: { orgId: id } }); if ((tipo ?? kind) === "restaurant" && id) void navigate({ to: "/restaurante/$orgId", params: { orgId: id } }); },
     onError: () => { void qc.invalidateQueries({ queryKey: ["company-create-access"] }); toast.error("Não foi possível criar a empresa. Confira seu acesso ao serviço escolhido."); },
   });
 
@@ -105,7 +105,7 @@ function Empresas() {
           {(orgs.data ?? []).filter(o => !tipo || o.kind === tipo).map((o) => (
             <Card key={o.id} className="p-5 flex flex-wrap justify-between gap-4">
               <div><p className="font-medium">{o.name}</p><p className="text-sm text-muted-foreground">{KINDS[o.kind as Kind]} · {o.organization_members.length} pessoa(s)</p></div>
-              <div className="flex flex-wrap items-center gap-2"><Button variant="outline" asChild><Link to="/equipe/$orgId" params={{ orgId: o.id }}>Equipe</Link></Button><span className="text-sm">{ROLES[o.myRole ?? ""] ?? ""}</span>{o.kind === "hospitality" && <Button asChild><Link to="/hospedagem/$orgId" params={{ orgId: o.id }}>Abrir hospedagem</Link></Button>}{o.kind === "restaurant" && <Button asChild><Link to="/restaurante/$orgId" params={{ orgId: o.id }}>Abrir restaurante</Link></Button>}{["owner", "manager"].includes(o.myRole ?? "") && <Button size="icon" variant="outline" title="Editar empresa" aria-label={`Editar ${o.name}`} onClick={() => { setEditing(o); setNewName(o.name); }}><Pencil size={18} /></Button>}{o.myRole === "owner" && <Button size="icon" variant="outline" title="Apagar empresa" aria-label={`Apagar ${o.name}`} onClick={() => setRemoving(o)}><Trash2 size={18} className="text-destructive" /></Button>}</div>
+              <div className="flex flex-wrap items-center gap-2"><Button variant="outline" asChild><Link to="/equipe/$orgId" params={{ orgId: o.id }}>Equipe</Link></Button><span className="text-sm">{ROLES[o.myRole ?? ""] ?? ""}</span>{o.kind === "barbershop" && <Button asChild><Link to="/barbearia/$orgId" params={{ orgId: o.id }}>Abrir barbearia</Link></Button>}{o.kind === "hospitality" && <Button asChild><Link to="/hospedagem/$orgId" params={{ orgId: o.id }}>Abrir hospedagem</Link></Button>}{o.kind === "restaurant" && <Button asChild><Link to="/restaurante/$orgId" params={{ orgId: o.id }}>Abrir restaurante</Link></Button>}{["owner", "manager"].includes(o.myRole ?? "") && <Button size="icon" variant="outline" title="Editar empresa" aria-label={`Editar ${o.name}`} onClick={() => { setEditing(o); setNewName(o.name); }}><Pencil size={18} /></Button>}{o.myRole === "owner" && <Button size="icon" variant="outline" title="Apagar empresa" aria-label={`Apagar ${o.name}`} onClick={() => setRemoving(o)}><Trash2 size={18} className="text-destructive" /></Button>}</div>
             </Card>
           ))}
         </ul>

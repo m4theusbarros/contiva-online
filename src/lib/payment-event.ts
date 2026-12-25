@@ -4,7 +4,7 @@ import { checkoutPriceSchema, checkoutProduct } from "./payment-catalog";
 const price = checkoutPriceSchema;
 const item = z.object({
   price: z.object({ importMeta: z.object({ externalId: price }) }),
-  product: z.object({ importMeta: z.object({ externalId: z.enum(["individual_plan", "casal_plan", "restaurant_plan", "hospitality_plan"]) }) }),
+  product: z.object({ importMeta: z.object({ externalId: z.enum(["individual_plan", "casal_plan", "restaurant_plan", "hospitality_plan", "barbershop_plan"]) }) }),
 });
 const period = z.object({ startsAt: z.string().datetime({ offset: true }), endsAt: z.string().datetime({ offset: true }) });
 const schema = z.object({
