@@ -1,11 +1,11 @@
 import {useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {supabase} from '@/integrations/supabase/client';
-import {barberOptions,day,money,METHODS} from '@/lib/barbershop';
+import {day,money,METHODS,type BarberData} from '@/lib/barbershop';
 import {Button} from '@/components/ui/button';import {Input} from '@/components/ui/input';
 import {Field,selectClass,useBarberSave} from './Forms';
 import {Target,Repeat} from 'lucide-react';
-export function Club({org,data,onPlan}:{org:string;data:NonNullable<ReturnType<typeof useQuery<Awaited<ReturnType<NonNullable<ReturnType<typeof barberOptions>['queryFn']>>>>>['data']>;onPlan:()=>void}){
+export function Club({org,data,onPlan}:{org:string;data:BarberData;onPlan:()=>void}){
  const [client,setClient]=useState('');const [plan,setPlan]=useState('');const [start,setStart]=useState(day());const [end,setEnd]=useState(day());const [method,setMethod]=useState('Pix');const save=useBarberSave(org);
  const manage=['owner','manager'].includes(data.role);
  return <section className="space-y-6 py-5"><div className="flex flex-wrap justify-between gap-3"><p className="text-sm text-muted-foreground">Controle manual do clube. Sem cobrança automática ou desconto automático em atendimentos.</p>{manage&&<Button onClick={onPlan}>Novo plano do clube</Button>}</div><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{data.clubs.map(p=><article key={p.id} className="rounded-xl border border-border bg-card p-6"><Repeat className="text-primary"/><h3 className="mt-4 text-lg font-semibold">{p.name}</h3><p className="mt-3 text-3xl font-semibold">{money(p.amount)}</p><p className="mt-3 text-sm text-muted-foreground">{p.benefits}</p><p className="mt-2 text-xs">{p.active?'Ativo':'Inativo'}</p></article>)}</div>{!data.clubs.length&&<div className="rounded-xl border border-border p-10 text-center"><h2 className="font-semibold">Seu clube começa com um plano</h2><p className="mt-3 text-sm text-muted-foreground">Defina o valor e os benefícios, vincule um cliente e registre o pagamento recebido.</p></div>}

@@ -1,0 +1,3 @@
+import {createFileRoute} from '@tanstack/react-router';
+import {BusinessPlans} from '@/components/site/BusinessPlans';
+export const Route=createFileRoute('/planos-barbearia')({staticData:{sitemap:true},head:()=>({meta:[{title:'Plano Barbearia — Contiva'},{name:'description',content:'Conheça o plano da Barbearia. Mensal ou anual com 2 meses grátis.'},{property:'og:title',content:'Plano Barbearia — Contiva'},{property:'og:description',content:'Conheça o plano da Barbearia. Mensal ou anual com 2 meses grátis.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'}]}),component:()=> <BusinessPlans kind="barbershop"/>});

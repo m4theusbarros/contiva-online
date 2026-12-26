@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { checkoutPriceSchema, checkoutProduct, checkoutService, subscriptionIsActive } from "./payment-catalog";
 import { subscriptionEvent } from "./payment-event";
 describe("catálogo contratado", () => {
-  for (const [name, service] of [["individual", "finance"], ["casal", "finance"], ["restaurant", "restaurant"], ["hospitality", "hospitality"]] as const) {
+  for (const [name, service] of [["individual", "finance"], ["casal", "finance"], ["restaurant", "restaurant"], ["hospitality", "hospitality"], ["barbershop", "barbershop"]] as const) {
     for (const interval of ["monthly", "yearly"]) it(`${name} ${interval} libera apenas ${service}`, () => {
       const price = checkoutPriceSchema.parse(`${name}_${interval}`);
       expect(checkoutService(price)).toBe(service);

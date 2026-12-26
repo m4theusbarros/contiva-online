@@ -281,6 +281,20 @@
       "when": 1798173762328,
       "tag": "0039_barbershop_operations",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1798245414248,
+      "tag": "0040_barbershop_goals_and_settings_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1798245489227,
+      "tag": "0041_barbershop_create_appointment",
+      "breakpoints": true
     }
   ]
 }

@@ -28,4 +28,4 @@ export const barberOptions = (org:string) => queryOptions({queryKey:['barbershop
  if(company.data?.kind!=='barbershop'||!role.data)throw new Error('forbidden');
  return {name:company.data.name,role:role.data,clients:clients.data??[],professionals:professionals.data??[],catalog:catalog.data??[],settings:settings.data,clubs:clubs.data??[],members:members.data??[],rates:rates.data??[]};
 }});
-export type BarberData = Awaited<ReturnType<ReturnType<typeof barberOptions>['queryFn']>>;
+export type BarberData = Awaited<ReturnType<NonNullable<ReturnType<typeof barberOptions>['queryFn']>>>;

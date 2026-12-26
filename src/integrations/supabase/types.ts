@@ -728,6 +728,42 @@ export type Database = {
           },
         ]
       }
+      bs_goals: {
+        Row: {
+          ends_on: string
+          id: string
+          name: string
+          org_id: string
+          starts_on: string
+          target: number
+        }
+        ComputedFields: never
+        Insert: {
+          ends_on: string
+          id?: string
+          name: string
+          org_id: string
+          starts_on: string
+          target: number
+        }
+        Update: {
+          ends_on?: string
+          id?: string
+          name?: string
+          org_id?: string
+          starts_on?: string
+          target?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bs_goals_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bs_professionals: {
         Row: {
           active: boolean
@@ -2671,6 +2707,17 @@ export type Database = {
       bs_club_payment: {
         Args: { _id: string; _method: string }
         Returns: undefined
+      }
+      bs_create_appointment: {
+        Args: {
+          _client: string
+          _items: Json
+          _notes?: string
+          _org: string
+          _professional: string
+          _starts: string
+        }
+        Returns: string
       }
       bs_join_club: {
         Args: {

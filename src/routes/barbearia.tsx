@@ -1,0 +1,3 @@
+import {createFileRoute} from '@tanstack/react-router';
+import {ServicePage} from '@/components/site/ServicePage';
+export const Route=createFileRoute('/barbearia')({staticData:{sitemap:true},head:()=>({meta:[{title:'Contiva Barbearia — Agenda e atendimentos'},{name:'description',content:'Agenda, clientes, serviços, profissionais e financeiro. Teste grátis por 7 dias.'},{property:'og:title',content:'Contiva Barbearia — Agenda e atendimentos'},{property:'og:description',content:'Agenda, clientes, serviços, profissionais e financeiro. Teste grátis por 7 dias.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'}]}),component:()=> <ServicePage service="barbershop"/>});

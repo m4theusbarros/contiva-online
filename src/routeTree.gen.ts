@@ -12,11 +12,13 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BarbeariaRouteImport } from './routes/barbearia'
 import { Route as CheckoutSucessoRouteImport } from './routes/checkout-sucesso'
 import { Route as FinancasRouteImport } from './routes/financas'
 import { Route as HospedagemRouteImport } from './routes/hospedagem'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PlanosRouteImport } from './routes/planos'
+import { Route as PlanosBarbeariaRouteImport } from './routes/planos-barbearia'
 import { Route as PlanosHospedagemRouteImport } from './routes/planos-hospedagem'
 import { Route as PlanosRestauranteRouteImport } from './routes/planos-restaurante'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
@@ -57,6 +59,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BarbeariaRoute = BarbeariaRouteImport.update({
+  id: '/barbearia',
+  path: '/barbearia',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CheckoutSucessoRoute = CheckoutSucessoRouteImport.update({
   id: '/checkout-sucesso',
   path: '/checkout-sucesso',
@@ -80,6 +87,11 @@ const McpRoute = McpRouteImport.update({
 const PlanosRoute = PlanosRouteImport.update({
   id: '/planos',
   path: '/planos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlanosBarbeariaRoute = PlanosBarbeariaRouteImport.update({
+  id: '/planos-barbearia',
+  path: '/planos-barbearia',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlanosHospedagemRoute = PlanosHospedagemRouteImport.update({
@@ -218,11 +230,13 @@ const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/barbearia': typeof BarbeariaRoute
   '/checkout-sucesso': typeof CheckoutSucessoRoute
   '/financas': typeof FinancasRoute
   '/hospedagem': typeof HospedagemRoute
   '/mcp': typeof McpRoute
   '/planos': typeof PlanosRoute
+  '/planos-barbearia': typeof PlanosBarbeariaRoute
   '/planos-hospedagem': typeof PlanosHospedagemRoute
   '/planos-restaurante': typeof PlanosRestauranteRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -252,11 +266,13 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/barbearia': typeof BarbeariaRoute
   '/checkout-sucesso': typeof CheckoutSucessoRoute
   '/financas': typeof FinancasRoute
   '/hospedagem': typeof HospedagemRoute
   '/mcp': typeof McpRoute
   '/planos': typeof PlanosRoute
+  '/planos-barbearia': typeof PlanosBarbeariaRoute
   '/planos-hospedagem': typeof PlanosHospedagemRoute
   '/planos-restaurante': typeof PlanosRestauranteRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -288,11 +304,13 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/barbearia': typeof BarbeariaRoute
   '/checkout-sucesso': typeof CheckoutSucessoRoute
   '/financas': typeof FinancasRoute
   '/hospedagem': typeof HospedagemRoute
   '/mcp': typeof McpRoute
   '/planos': typeof PlanosRoute
+  '/planos-barbearia': typeof PlanosBarbeariaRoute
   '/planos-hospedagem': typeof PlanosHospedagemRoute
   '/planos-restaurante': typeof PlanosRestauranteRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -324,11 +342,13 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/barbearia'
     | '/checkout-sucesso'
     | '/financas'
     | '/hospedagem'
     | '/mcp'
     | '/planos'
+    | '/planos-barbearia'
     | '/planos-hospedagem'
     | '/planos-restaurante'
     | '/privacidade'
@@ -358,11 +378,13 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/barbearia'
     | '/checkout-sucesso'
     | '/financas'
     | '/hospedagem'
     | '/mcp'
     | '/planos'
+    | '/planos-barbearia'
     | '/planos-hospedagem'
     | '/planos-restaurante'
     | '/privacidade'
@@ -393,11 +415,13 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/barbearia'
     | '/checkout-sucesso'
     | '/financas'
     | '/hospedagem'
     | '/mcp'
     | '/planos'
+    | '/planos-barbearia'
     | '/planos-hospedagem'
     | '/planos-restaurante'
     | '/privacidade'
@@ -429,11 +453,13 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  BarbeariaRoute: typeof BarbeariaRoute
   CheckoutSucessoRoute: typeof CheckoutSucessoRoute
   FinancasRoute: typeof FinancasRoute
   HospedagemRoute: typeof HospedagemRoute
   McpRoute: typeof McpRoute
   PlanosRoute: typeof PlanosRoute
+  PlanosBarbeariaRoute: typeof PlanosBarbeariaRoute
   PlanosHospedagemRoute: typeof PlanosHospedagemRoute
   PlanosRestauranteRoute: typeof PlanosRestauranteRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
@@ -475,6 +501,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/barbearia': {
+      id: '/barbearia'
+      path: '/barbearia'
+      fullPath: '/barbearia'
+      preLoaderRoute: typeof BarbeariaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/checkout-sucesso': {
       id: '/checkout-sucesso'
       path: '/checkout-sucesso'
@@ -508,6 +541,13 @@ declare module '@tanstack/react-router' {
       path: '/planos'
       fullPath: '/planos'
       preLoaderRoute: typeof PlanosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/planos-barbearia': {
+      id: '/planos-barbearia'
+      path: '/planos-barbearia'
+      fullPath: '/planos-barbearia'
+      preLoaderRoute: typeof PlanosBarbeariaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/planos-hospedagem': {
@@ -719,11 +759,13 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  BarbeariaRoute: BarbeariaRoute,
   CheckoutSucessoRoute: CheckoutSucessoRoute,
   FinancasRoute: FinancasRoute,
   HospedagemRoute: HospedagemRoute,
   McpRoute: McpRoute,
   PlanosRoute: PlanosRoute,
+  PlanosBarbeariaRoute: PlanosBarbeariaRoute,
   PlanosHospedagemRoute: PlanosHospedagemRoute,
   PlanosRestauranteRoute: PlanosRestauranteRoute,
   PrivacidadeRoute: PrivacidadeRoute,

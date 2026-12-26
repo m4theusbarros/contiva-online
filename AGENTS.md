@@ -65,3 +65,5 @@ use the editor.
 
 
 - Shared personal identity uses profiles RLS; /auth selects solutions after login. Why: one private identity, no implicit service grants.
+
+- Barbearia uses tenant-scoped bs_* tables and role-checked RPCs for appointments, blocks, receipts and club membership; completion snapshots prices and commissions, cancellation retains history. Why: isolated service access and accurate historical results.

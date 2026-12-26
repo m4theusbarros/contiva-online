@@ -5,7 +5,7 @@ export type CheckoutPrice = z.infer<typeof checkoutPriceSchema>;
 export function checkoutProduct(price: CheckoutPrice) {
   return `${price.split("_")[0]}_plan`;
 }
-export function checkoutService(price: CheckoutPrice): "finance" | "restaurant" | "hospitality" | "barbershop" | "barbershop" {
+export function checkoutService(price: CheckoutPrice): "finance" | "restaurant" | "hospitality" | "barbershop" {
   return price.startsWith("barbershop_") ? "barbershop" : price.startsWith("restaurant_") ? "restaurant" : price.startsWith("hospitality_") ? "hospitality" : "finance";
 }
 export function subscriptionIsActive(status: string, endsAt: string | null, now = Date.now()) {
