@@ -173,7 +173,7 @@ function AuthPage() {
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
           <h1 className="text-3xl font-bold">{session ? "Qual serviço você quer acessar?" : service ? `${title} · ${SERVICE_NAMES[service]}` : title}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            {session ? "Sua conta é a mesma nas três soluções. Os acessos são independentes." : mode === "cadastro"
+            {session ? "Sua conta é a mesma nas quatro soluções. Os acessos são independentes." : mode === "cadastro"
               ? service ? `Teste ${SERVICE_NAMES[service]} grátis por ${TRIAL_DAYS} dias.` : `Crie sua conta; depois escolha a solução e inicie seu teste de ${TRIAL_DAYS} dias.`
               : mode === "entrar"
                 ? "Entre com seu e-mail e senha para acessar a Contiva."
