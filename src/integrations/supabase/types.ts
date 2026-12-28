@@ -848,6 +848,8 @@ export type Database = {
       bs_settings: {
         Row: {
           address: string
+          booking_code: string | null
+          booking_enabled: boolean
           closing_time: string
           opening_time: string
           org_id: string
@@ -857,6 +859,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           address?: string
+          booking_code?: string | null
+          booking_enabled?: boolean
           closing_time?: string
           opening_time?: string
           org_id: string
@@ -865,6 +869,8 @@ export type Database = {
         }
         Update: {
           address?: string
+          booking_code?: string | null
+          booking_enabled?: boolean
           closing_time?: string
           opening_time?: string
           org_id?: string
@@ -2703,6 +2709,10 @@ export type Database = {
         Args: { _id: string; _method?: string; _status: string }
         Returns: undefined
       }
+      bs_booking_link: {
+        Args: { _enabled: boolean; _org: string }
+        Returns: string
+      }
       bs_cancel_club: { Args: { _id: string }; Returns: undefined }
       bs_club_payment: {
         Args: { _id: string; _method: string }
@@ -2728,6 +2738,30 @@ export type Database = {
           _start: string
         }
         Returns: string
+      }
+      bs_public_book: {
+        Args: {
+          _code: string
+          _name: string
+          _phone: string
+          _professional: string
+          _services: string[]
+          _starts: string
+        }
+        Returns: Json
+      }
+      bs_public_info: { Args: { _code: string }; Returns: Json }
+      bs_public_org: { Args: { _code: string }; Returns: string }
+      bs_public_slots: {
+        Args: {
+          _code: string
+          _day: string
+          _professional: string
+          _services: string[]
+        }
+        Returns: {
+          starts_at: string
+        }[]
       }
       bs_remove_block: { Args: { _id: string }; Returns: undefined }
       bs_save_appointment: {
