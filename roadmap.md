@@ -1,8 +1,8 @@
 # Ampliação atual
-- [ ] Barbearia: agenda, atendimentos, clientes, serviços/produtos, profissionais e comissões, financeiro, clube manual, metas e configurações; mesmo padrão visual, sem Conversas.
-- [ ] Integrar Barbearia em conta, empresas, administração, testes grátis, apresentação e planos.
-- [ ] Atualizar preços e catálogo para novas compras e renovações existentes; anuais = dez mensalidades. Conferir comunicação prévia.
-- [ ] Testar regras, isolamento, telas e recarga; salvar alterações.
+- [x] Barbearia: agenda, atendimentos, clientes, serviços/produtos, profissionais e comissões, financeiro, clube manual, metas e configurações; mesmo padrão visual, sem Conversas.
+- [x] Integrar Barbearia em conta, empresas, administração, testes grátis, apresentação e planos.
+- [x] Atualizar preços e catálogo para novas compras e renovações existentes; anuais = dez mensalidades. Paddle não possui assinantes reais ativos para reajustar; catálogo de teste atualizado, sincronização no próximo publish.
+- [x] Testar regras, isolamento, telas e recarga: 68 testes passaram; navegador com conta fictícia verificou criação, agenda, recebimento R$50/comissão R$20/resultado R$30, recarga, celular, sobreposição e referência externa bloqueadas, exclusão removendo receita/comissão e acesso independente. Empresa fictícia arquivada. Clube, metas e configurações não exercitados de ponta a ponta.
 
 # Contiva roadmap
 - [x] Calendário: clique abre edição; dono/gerente excluem reservas não iniciadas mantendo pagamentos/histórico, e editam finalizadas. Restaurante: dono/gerente corrigem itens fechados com estoque, custo, receita e auditoria atualizados, sem mudar data/preço original. Testado em empresas fictícias: recarga, 0,450→0,600 kg, R$36, custo R$6, estoque 9,4 kg e pagamento R$20 preservado; 17 testes passaram, sem publicar.

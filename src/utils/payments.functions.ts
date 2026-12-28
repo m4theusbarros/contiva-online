@@ -13,7 +13,7 @@ export const resolvePaddlePrice = createServerFn({ method: "GET" })
   })
   .handler(async ({ data }) => {
     const { gatewayFetch } = await import("@/lib/paddle.server");
-    const response = await gatewayFetch(data.environment, `/prices?external_id=${encodeURIComponent(data.priceId)}`);
+    const response = await gatewayFetch(data.environment, `/prices?external_id=${encodeURIComponent(data.priceId)}&status=active&order_by=created_at%5BDESC%5D`);
     const result = (await response.json()) as { data?: { id: string }[] };
     if (!result.data?.length) throw new Error("Preço indisponível");
     const price = result.data?.[0];
@@ -28,7 +28,7 @@ export const prepareCheckout = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const environment = import.meta.env["VITE_PAYMENTS_CLIENT_TOKEN"]?.startsWith("test_") ? "sandbox" : "live";
     const { gatewayFetch, getWebhookSecret } = await import("@/lib/paddle.server");
-    const response = await gatewayFetch(environment, `/prices?external_id=${encodeURIComponent(data.priceId)}`);
+    const response = await gatewayFetch(environment, `/prices?external_id=${encodeURIComponent(data.priceId)}&status=active&order_by=created_at%5BDESC%5D`);
     const result = z.object({ data: z.array(z.object({ id: z.string().min(1) })) }).parse(await response.json());
     const price = result.data[0];
     if (!response.ok || !price) throw new Error("Preço indisponível");

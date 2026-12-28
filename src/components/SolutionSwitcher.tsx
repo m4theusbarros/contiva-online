@@ -5,7 +5,7 @@ import type { MouseEvent } from "react";
 export type Solution = "finance" | "hospitality" | "restaurant" | "barbershop";
 type Props = { current: Solution; tone?: "light" | "dark"; beforeLeave?: () => Promise<void> };
 
-/** Switches between the three Contiva solutions; each destination still checks its own access. */
+/** Switches between the Contiva solutions; each destination still checks its own access. */
 export function SolutionSwitcher({ current, tone = "light", beforeLeave }: Props) {
   const navigate = useNavigate();
   const go = (event: MouseEvent, run: () => Promise<void>) => {
