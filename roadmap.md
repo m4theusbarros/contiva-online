@@ -1,3 +1,6 @@
+# Agendamento público da Barbearia
+- [ ] Link exclusivo ativável em Configurações, reserva pública e validação de disponibilidade com gravação na agenda.
+
 # Ampliação atual
 - [x] Barbearia: agenda, atendimentos, clientes, serviços/produtos, profissionais e comissões, financeiro, clube manual, metas e configurações; mesmo padrão visual, sem Conversas.
 - [x] Integrar Barbearia em conta, empresas, administração, testes grátis, apresentação e planos.

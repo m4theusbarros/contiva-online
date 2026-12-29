@@ -32,6 +32,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as AuthenticatedContaRouteImport } from './routes/_authenticated/conta'
 import { Route as AuthenticatedEmpresasRouteImport } from './routes/_authenticated/empresas'
+import { Route as AgendarCodeRouteImport } from './routes/agendar.$code'
 import { Route as ConviteEquipeTokenRouteImport } from './routes/convite-equipe.$token'
 import { Route as ConviteCodeRouteImport } from './routes/convite.$code'
 import { Route as PreCheckinTokenRouteImport } from './routes/pre-checkin.$token'
@@ -160,6 +161,11 @@ const AuthenticatedEmpresasRoute = AuthenticatedEmpresasRouteImport.update({
   path: '/empresas',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AgendarCodeRoute = AgendarCodeRouteImport.update({
+  id: '/agendar/$code',
+  path: '/agendar/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ConviteEquipeTokenRoute = ConviteEquipeTokenRouteImport.update({
   id: '/convite-equipe/$token',
   path: '/convite-equipe/$token',
@@ -250,6 +256,7 @@ export interface FileRoutesByFullPath {
   '/app': typeof AuthenticatedAppRoute
   '/conta': typeof AuthenticatedContaRoute
   '/empresas': typeof AuthenticatedEmpresasRoute
+  '/agendar/$code': typeof AgendarCodeRoute
   '/convite-equipe/$token': typeof ConviteEquipeTokenRoute
   '/convite/$code': typeof ConviteCodeRoute
   '/pre-checkin/$token': typeof PreCheckinTokenRoute
@@ -286,6 +293,7 @@ export interface FileRoutesByTo {
   '/app': typeof AuthenticatedAppRoute
   '/conta': typeof AuthenticatedContaRoute
   '/empresas': typeof AuthenticatedEmpresasRoute
+  '/agendar/$code': typeof AgendarCodeRoute
   '/convite-equipe/$token': typeof ConviteEquipeTokenRoute
   '/convite/$code': typeof ConviteCodeRoute
   '/pre-checkin/$token': typeof PreCheckinTokenRoute
@@ -324,6 +332,7 @@ export interface FileRoutesById {
   '/_authenticated/app': typeof AuthenticatedAppRoute
   '/_authenticated/conta': typeof AuthenticatedContaRoute
   '/_authenticated/empresas': typeof AuthenticatedEmpresasRoute
+  '/agendar/$code': typeof AgendarCodeRoute
   '/convite-equipe/$token': typeof ConviteEquipeTokenRoute
   '/convite/$code': typeof ConviteCodeRoute
   '/pre-checkin/$token': typeof PreCheckinTokenRoute
@@ -362,6 +371,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/conta'
     | '/empresas'
+    | '/agendar/$code'
     | '/convite-equipe/$token'
     | '/convite/$code'
     | '/pre-checkin/$token'
@@ -398,6 +408,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/conta'
     | '/empresas'
+    | '/agendar/$code'
     | '/convite-equipe/$token'
     | '/convite/$code'
     | '/pre-checkin/$token'
@@ -435,6 +446,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app'
     | '/_authenticated/conta'
     | '/_authenticated/empresas'
+    | '/agendar/$code'
     | '/convite-equipe/$token'
     | '/convite/$code'
     | '/pre-checkin/$token'
@@ -469,6 +481,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermosRoute: typeof TermosRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  AgendarCodeRoute: typeof AgendarCodeRoute
   ConviteEquipeTokenRoute: typeof ConviteEquipeTokenRoute
   ConviteCodeRoute: typeof ConviteCodeRoute
   PreCheckinTokenRoute: typeof PreCheckinTokenRoute
@@ -641,6 +654,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEmpresasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/agendar/$code': {
+      id: '/agendar/$code'
+      path: '/agendar/$code'
+      fullPath: '/agendar/$code'
+      preLoaderRoute: typeof AgendarCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/convite-equipe/$token': {
       id: '/convite-equipe/$token'
       path: '/convite-equipe/$token'
@@ -776,6 +796,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermosRoute: TermosRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
+  AgendarCodeRoute: AgendarCodeRoute,
   ConviteEquipeTokenRoute: ConviteEquipeTokenRoute,
   ConviteCodeRoute: ConviteCodeRoute,
   PreCheckinTokenRoute: PreCheckinTokenRoute,
