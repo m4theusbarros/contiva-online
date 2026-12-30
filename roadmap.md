@@ -162,3 +162,6 @@
 - [x] Conferir computador, celular, tema e navegação com conta fictícia.
 
 - Conferido com conta fictícia: conta única nos três serviços, largura completa, exportação CSV, bloqueio de saída com salvamento rejeitado, temas, menus e 390px; empresas criadas na verificação final arquivadas. Não publicado.
+
+## Barbearia: recebimentos por profissional — 30/12
+- [ ] Totais, comissão, formas e lista de recebimentos separados por barbeiro; conferir na tela.

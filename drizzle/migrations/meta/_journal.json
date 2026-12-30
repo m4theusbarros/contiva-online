@@ -302,6 +302,13 @@
       "when": 1798428072159,
       "tag": "0042_barbershop_public_booking_link",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1798593332157,
+      "tag": "0043_barbershop_receipts_by_professional",
+      "breakpoints": true
     }
   ]
 }

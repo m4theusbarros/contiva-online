@@ -2739,6 +2739,20 @@ export type Database = {
         }
         Returns: string
       }
+      bs_professional_receipts: {
+        Args: {
+          _from: string
+          _org: string
+          _page?: number
+          _professional: string
+          _to: string
+        }
+        Returns: Json
+      }
+      bs_professional_totals: {
+        Args: { _from: string; _org: string; _to: string }
+        Returns: Json
+      }
       bs_public_book: {
         Args: {
           _code: string
