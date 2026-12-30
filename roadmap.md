@@ -1,5 +1,5 @@
 # Agendamento público da Barbearia
-- [ ] Link exclusivo ativável em Configurações, reserva pública e validação de disponibilidade com gravação na agenda.
+- [x] Link exclusivo ativável em Configurações, reserva pública e validação de disponibilidade com gravação na agenda. Verificado com conta fictícia: escolha de profissional, preço/duração, gravação como Aguardando e leitura na Agenda após recarga; bloqueios, horários ocupados, fechamento, datas inválidas, privacidade, celular e desativação do link. 11 testes passaram. Empresas fictícias arquivadas; falta publicar.
 
 # Ampliação atual
 - [x] Barbearia: agenda, atendimentos, clientes, serviços/produtos, profissionais e comissões, financeiro, clube manual, metas e configurações; mesmo padrão visual, sem Conversas.
